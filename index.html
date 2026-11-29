@@ -396,7 +396,7 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
           <button class="btn p" id="rGo">نمایش</button>
         </div>
         <div class="row" style="margin-top:10px;align-items:center" id="rQc" role="group" aria-label="مراحل QC"><b style="font-size:13px">نمایش ایستگاه کنترل کیفیت:</b><label class="ck"><input type="checkbox" value="asm" checked> QC مونتاژ</label><label class="ck"><input type="checkbox" value="test" checked> QC تست</label><label class="ck"><input type="checkbox" value="coil" checked> QC پیچش</label></div>
-        <div class="row" style="margin-top:12px" id="rView" role="group" aria-label="نوع گزارش"><button class="chip" data-view="p" aria-pressed="true">عملکرد بر اساس فرد</button><button class="chip" data-view="s" aria-pressed="false">عملکرد بر اساس شیفت</button><button class="chip" data-view="h" aria-pressed="false">هیستوری فرد</button><button class="chip" data-view="w" aria-pressed="false">دوباره‌کاری هر نفر</button><button class="chip" data-view="a" aria-pressed="false">ساعت کار</button><button class="chip" data-view="f" aria-pressed="false">🖨 برگه آمار روزانه</button></div>
+        <div class="row" style="margin-top:12px" id="rView" role="group" aria-label="نوع گزارش"><button class="chip" data-view="p" aria-pressed="true">عملکرد بر اساس فرد</button><button class="chip" data-view="s" aria-pressed="false">عملکرد بر اساس شیفت</button><button class="chip" data-view="h" aria-pressed="false">هیستوری فرد</button><button class="chip" data-view="w" aria-pressed="false">دوباره‌کاری هر نفر</button><button class="chip" data-view="a" aria-pressed="false">ساعت کار</button><button class="chip" data-view="f" aria-pressed="false">⎙ برگه آمار روزانه</button></div>
         <div id="rOut"></div>
       </div>
     </section>
@@ -577,7 +577,7 @@ const today=()=>jStr(new Date());
 const workDay=t=>{const d=String(t).slice(0,10),h=parseInt(String(t).slice(11,13),10);return h<6?addDays(d,-1):d;};
 // روز کاری هر ثبت: اگر برای روز کاری گذشته ثبت شده (برگه‌ی جامانده)، همان روز؛ وگرنه از زمان ثبت (۶ صبح تا ۶ صبح)
 const recDay=r=>r.wd||workDay(r.t);
-const SERVER_VER="1405.09.08-b";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.08-c";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1155,7 +1155,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.08-b";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.08-c";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -1719,7 +1719,7 @@ async function drawSheet(){const o=$("#rOut");const d0=(SH&&SH.day)||$("#rTo").v
     <div class="f"><label for="shShift">شیفت</label><select id="shShift" style="width:110px">${r.shifts.map(x=>`<option${x===r.cur&&r.day===r.today?" selected":""}>${esc(x)}</option>`).join("")}</select></div>
     <div class="f"><label for="shMode">نوع چاپ</label><select id="shMode" style="width:330px"><option value="auto">خودکار: برگه‌ی تازه کامل، برگه‌ی قبلاً چاپ‌شده فقط اعداد</option><option value="full">برگه‌ی کامل (فرم + اعداد تا این شیفت)</option><option value="ov">فقط اعداد این شیفت (روی برگه‌ی چاپ‌شده)</option></select></div>
     <div class="f"><label title="اگر اعداد روی برگه‌ی چاپ‌شده کمی جابه‌جا افتاد، این‌جا تنظیم کنید (میلی‌متر؛ روی همین کامپیوتر می‌ماند)">تنظیم جای چاپ (mm)</label><div style="display:flex;gap:4px"><input id="shX" type="number" step="0.5" class="ltr" style="width:70px" value="${off.x||0}" title="افقی: مثبت = به چپ"><input id="shY" type="number" step="0.5" class="ltr" style="width:70px" value="${off.y||0}" title="عمودی: مثبت = پایین"></div></div>
-    <button class="btn p" id="shPrint">🖨 چاپ</button></div>
+    <button class="btn p" id="shPrint">⎙ چاپ</button></div>
   <div id="shList"></div><div id="shPrevW"></div>`;
   {const i=$("#shDay");i.classList.add("jdate");i.setAttribute("autocomplete","off");i.addEventListener("focus",()=>jOpen(i));i.addEventListener("click",()=>jOpen(i));}
   $("#shDay").addEventListener("change",()=>{SH.day=normD($("#shDay").value)||SH.day;drawSheet();});
