@@ -465,8 +465,8 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
         <div class="row" style="align-items:flex-end">
           <div class="f"><label for="atShift">شیفت</label><select id="atShift" style="width:120px"></select></div>
           <div class="f"><label for="atQ">جستجوی نام</label><input id="atQ" placeholder="نام…" style="width:160px"></div>
+          <div class="f"><label for="atPr">محصول</label><select id="atPr" style="width:170px"></select></div>
           <div class="f"><label for="atSt">ایستگاه (برای شروع/جابه‌جایی)</label><select id="atSt" style="width:160px"></select></div>
-          <div class="f"><label for="atPr">محصول (اختیاری)</label><select id="atPr" style="width:170px"></select></div>
           <div class="f"><label for="atRs">علت توقف</label><select id="atRs" style="width:160px"></select></div>
           <div class="f"><label for="atTime">ساعت دستی <span class="hint">(خالی: شروع = ساعت شیفت، بقیه = الان)</span></label><input id="atTime" type="time" class="ltr" style="width:120px"></div>
         </div><p class="hint" id="atPosDesc" style="margin:4px 0 0"></p><div>
@@ -481,7 +481,7 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
           <div class="f"><label for="amN">نام</label><select id="amN" data-search="1" style="width:200px"></select></div>
           <div class="f"><label for="amD">روز کاری</label><select id="amD" style="width:170px"></select></div>
         </div>
-        <div class="tw" style="margin-top:10px"><table class="amT"><thead><tr><th>#</th><th>ایستگاه / پوزیشن</th><th>محصول</th><th>از ساعت</th><th>تا ساعت</th><th></th></tr></thead><tbody id="amRows"></tbody></table></div>
+        <div class="tw" style="margin-top:10px"><table class="amT"><thead><tr><th>#</th><th>محصول</th><th>ایستگاه / پوزیشن</th><th>از ساعت</th><th>تا ساعت</th><th></th></tr></thead><tbody id="amRows"></tbody></table></div>
         <div class="row" style="margin-top:8px"><button class="btn sm" id="amAdd">+ ایستگاه بعدی</button><button class="btn p" id="amGo">ثبت</button></div>
         <div id="amMsg"></div>
       </div>
@@ -519,7 +519,7 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
     <section id="v-set" class="view" hidden>
       <div class="card">
         <h2>محصولات</h2><p class="sub">کد محصول (۱ تا ۱۰ حرف انگلیسی یا عدد) ابتدای لات نامبر می‌آید؛ عوض کردنش روی ثبت‌های قبلی اثری ندارد و فقط لات‌های جدید با کد تازه ساخته می‌شوند. ستون «تعداد در بسته» پیش‌فرض خانه‌ی «تعداد در هر بسته» در فرم‌های سالن ۲ است (مثلاً ست سرم ۱۰۰، میکروست ۲۵) و آمارگیر در صورت نیاز عوضش می‌کند.</p>
-        <div class="tw"><table><thead><tr><th>کد</th><th>نام محصول</th><th>تعداد در بسته</th><th title="یک «لات + سریال» در پیچش چند بار می‌تواند ثبت شود. خالی = یک بار. مونتاژ و تست محدودیت ندارند.">تکرار مجاز لات+سریال</th><th>فعال</th></tr></thead><tbody id="pRows"></tbody></table></div>
+        <div class="tw"><table><thead><tr><th>کد</th><th>نام محصول</th><th>تعداد در بسته</th><th title="یک «لات + سریال» در پیچش چند بار می‌تواند ثبت شود. خالی = یک بار. مونتاژ و تست محدودیت ندارند.">تکرار مجاز لات+سریال</th><th title="ایستگاه‌هایی که این محصول دارد (برای ساعت کار)؛ با ویرگول جدا کنید. خالی = ایستگاه‌های پیش‌فرض.">ایستگاه‌ها (ساعت کار)</th><th>فعال</th></tr></thead><tbody id="pRows"></tbody></table></div>
         <button class="btn sm" id="pAdd" style="margin-top:8px">+ محصول جدید</button>
         <div class="actions"><button class="btn p setSaveBtn" data-msg="setMsgP">ذخیره‌ی تنظیمات</button></div><div id="setMsgP"></div>
         <h2 style="margin-top:22px">شیفت‌ها</h2><p class="sub">نام شیفت‌ها را با ویرگول جدا کنید (مثلاً: صبح، عصر، شب). در فرم‌های ثبت از همین فهرست انتخاب می‌شود.</p>
@@ -577,7 +577,7 @@ const today=()=>jStr(new Date());
 const workDay=t=>{const d=String(t).slice(0,10),h=parseInt(String(t).slice(11,13),10);return h<6?addDays(d,-1):d;};
 // روز کاری هر ثبت: اگر برای روز کاری گذشته ثبت شده (برگه‌ی جامانده)، همان روز؛ وگرنه از زمان ثبت (۶ صبح تا ۶ صبح)
 const recDay=r=>r.wd||workDay(r.t);
-const SERVER_VER="1405.09.09-b";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.09-c";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -677,7 +677,14 @@ const shiftOf=(r,n)=>r.shift||defShift(n);
 // عملکرد به تفکیک «روز|ایستگاه|نفر|شیفت». روز کاری از ۶ صبح تا ۶ صبح فردا است: مونتاژ با تاریخ تولید، تست و پیچش با روز کاریِ زمان ثبت (اگر تست/پیچش یک لات به روز بعد برود، در عملکرد همان روز می‌آید)
 // basis: "reg" = روز کاریِ زمان ثبت (پیش‌فرض)، "prod" = تاریخ تولید
 // ---------- ساعت کار: کمکی‌ها ----------
-const ATT_ST=["مونتاژ","تست","QC","پیچش","جت پرینتر","دوخت","کارتن‌گذاری"],attStations=()=>[...ATT_ST,...DB.attPos.map(p=>p.name).filter(n=>n&&!ATT_ST.includes(n))],ATT_RS=["خرابی دستگاه","نبود مواد","استراحت / ناهار","جلسه / آموزش","مرخصی ساعتی","سایر"];
+const ATT_ST=["مونتاژ","تست","QC","پیچش","جت پرینتر","دوخت","کارتن‌گذاری"],
+  // ایستگاه‌های هر محصول (تنظیمات › محصولات)؛ خالی = ایستگاه‌های پیش‌فرض
+  pStations=c=>{const p=(DB.products||[]).find(x=>x.code===c);const L=p?String(p.st||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean):[];return L.length?L:null;},
+  isAttPos=st=>(DB.attPos||[]).some(p=>p.name===st),
+  attStations=()=>[...new Set([...ATT_ST,...[].concat(...(DB.products||[]).map(p=>pStations(p.code)||[])),...DB.attPos.map(p=>p.name).filter(Boolean)])],
+  // شروع/جابه‌جایی: محصول اجباری است (جز پوزیشن‌هایی مثل «وسط کار») و ایستگاه باید از ایستگاه‌های همان محصول باشد
+  attStErr=(st,cd)=>{if(!st)return"ایستگاه / پوزیشن را انتخاب کنید.";if(cd&&!DB.products.some(p=>p.code===cd))return"محصول معتبر نیست.";if(isAttPos(st))return"";
+    if(!cd)return"محصول را انتخاب کنید.";const L=pStations(cd);if(L&&!L.includes(st))return`ایستگاه «${st}» برای محصول ${(prod(cd)||{}).name||cd} تعریف نشده (ایستگاه‌هایش: ${L.join("، ")}).`;if(!L&&!ATT_ST.includes(st))return`ایستگاه «${st}» معتبر نیست.`;return"";},ATT_RS=["خرابی دستگاه","نبود مواد","استراحت / ناهار","جلسه / آموزش","مرخصی ساعتی","سایر"];
 const ATT_T={start:"شروع",move:"جابه‌جایی",stop:"توقف",resume:"ادامه",end:"پایان",leave:"مرخصی روزانه"},ATT_SN={none:"شروع نشده",work:"در حال کار",stop:"توقف",ended:"پایان کار",leave:"مرخصی"};
 const jMin=t=>{const[y,m,dd]=String(t).slice(0,10).split("/").map(Number);const[gy,gm,gd]=j2g(y,m,dd);return Math.round(Date.UTC(gy,gm-1,gd)/60000)+(+String(t).slice(11,13)||0)*60+(+String(t).slice(14,16)||0);};
 const attSort=(a,b)=>a.at<b.at?-1:a.at>b.at?1:(+a.id)-(+b.id);
@@ -852,13 +859,13 @@ const H={
   // هر رویداد: شروع / جابه‌جایی (ایستگاه) / توقف (علت) / ادامه / پایان / مرخصی روزانه. روز کاری از ساعت رویداد (۶ صبح تا ۶ صبح).
   attBoard(d){return needP("entry",u=>{const day=normDate(d.day)||prodDay();const ops=DB.users.filter(x=>active(x)&&x.role==="اپراتور"&&!(has(x,"QC")&&ustations(x).length===1));   // نفراتی که فقط پوزیشن QC دارند ساعت کار ندارند
     const E=ATTL().filter(e=>e.day===day);const now=nowJ(),live=day===prodDay();
-    return ok({day,live,now,shifts:DB.shifts,stations:attStations(),products:DB.products.filter(active).map(p=>({code:p.code,name:p.name})),pos:DB.attPos,shiftStart:DB.shiftStart,reasons:ATT_RS,rows:ops.map(o=>{const ev=E.filter(e=>e.name===o.name).sort(attSort);const s=attSummary(ev,live?now:null);return{name:o.name,shift:o.shift||"",state:s.state,since:s.since,station:s.station,code:s.code,reason:s.reason,work:s.work,stop:s.stop,events:ev};})});});},
+    return ok({day,live,now,shifts:DB.shifts,stations:attStations(),products:DB.products.filter(active).map(p=>({code:p.code,name:p.name,st:pStations(p.code)||[]})),defSt:ATT_ST,pos:DB.attPos,shiftStart:DB.shiftStart,reasons:ATT_RS,rows:ops.map(o=>{const ev=E.filter(e=>e.name===o.name).sort(attSort);const s=attSummary(ev,live?now:null);return{name:o.name,shift:o.shift||"",state:s.state,since:s.since,station:s.station,code:s.code,reason:s.reason,work:s.work,stop:s.stop,events:ev};})});});},
   attEvent(d){return needP("entry",u=>{const names=(Array.isArray(d.names)?d.names:[d.name]).map(x=>String(x||"").trim()).filter(Boolean);if(!names.length)return err("نفر را انتخاب کنید.");
     const type=String(d.type||"");if(!ATT_T[type])return err("نوع رویداد معتبر نیست.");const now=nowJ();let at=now;
     if(d.time){const m=String(d.time).match(/^(\d{1,2}):(\d{2})$/);if(!m||+m[1]>23||+m[2]>59)return err("ساعت را به شکل ۰۷:۳۰ بنویسید.");const hh=p2(+m[1])+":"+m[2];
       // ساعت دستی: امروزِ تقویمی، و اگر از الان جلوتر بود یعنی دیروز (مثلاً ساعت ۲۳ شیفت شب)
       at=today()+" "+hh;if(at>now)at=addDays(today(),-1)+" "+hh;if(jMin(now)-jMin(at)>18*60)return err("ساعت دستی فقط تا ۱۸ ساعت قبل قابل ثبت است.");}
-    const st=String(d.station||"").trim(),rs=String(d.reason||"").trim(),cd=(type==="start"||type==="move")?String(d.code||"").trim():"";if((type==="start"||type==="move")&&!attStations().includes(st))return err("ایستگاه / پوزیشن را انتخاب کنید.");if(cd&&!DB.products.some(p=>p.code===cd))return err("محصول معتبر نیست.");if(type==="stop"&&!rs)return err("علت توقف را انتخاب کنید.");
+    const st=String(d.station||"").trim(),rs=String(d.reason||"").trim(),cd=(type==="start"||type==="move")?String(d.code||"").trim():"";if(type==="start"||type==="move"){const e0=attStErr(st,cd);if(e0)return err(e0);}if(type==="stop"&&!rs)return err("علت توقف را انتخاب کنید.");
     const day=workDay(at),bad=[],done=[];
     names.forEach(n=>{const o=DB.users.find(x=>x.name===n&&active(x));if(!o){bad.push(n+": پیدا نشد");return;}const ev=ATTL().filter(e=>e.day===day&&e.name===n).sort(attSort);
       const last=ev[ev.length-1];if(last&&last.at>at){bad.push(`${n}: رویداد بعدی (${last.at.slice(11)}) قبلاً ثبت شده؛ ساعت را درست کنید`);return;}const s=attSummary(ev,null).state;
@@ -880,8 +887,8 @@ const H={
       at=(+m[1]<6?addDays(e.day,1):e.day)+" "+p2(+m[1])+":"+m[2];if(at>nowJ())return err("ساعت نمی‌تواند بعد از الان باشد.");
       const L=ATTL().filter(x=>x.day===e.day&&x.name===e.name).sort(attSort),i=L.indexOf(e),pv=L[i-1],nx=L[i+1];
       if(pv&&at<pv.at)return err(`ساعت باید بعد از رویداد قبلی (${pv.at.slice(11)}) باشد.`);if(nx&&at>nx.at)return err(`ساعت باید قبل از رویداد بعدی (${nx.at.slice(11)}) باشد.`);if(at!==e.at)ch.at=at;}
-    if(e.type==="start"||e.type==="move"){if(d.station!==undefined){const st=String(d.station).trim();if(!attStations().includes(st))return err("ایستگاه / پوزیشن را انتخاب کنید.");if(st!==e.station)ch.station=st;}
-      if(d.code!==undefined){const cd=String(d.code).trim();if(cd&&!DB.products.some(p=>p.code===cd))return err("محصول معتبر نیست.");if(cd!==String(e.code||""))ch.code=cd;}}
+    if(e.type==="start"||e.type==="move"){const st=d.station!==undefined?String(d.station).trim():e.station,cd=d.code!==undefined?String(d.code).trim():String(e.code||"");
+      const e0=attStErr(st,cd);if(e0)return err(e0);if(st!==e.station)ch.station=st;if(cd!==String(e.code||""))ch.code=cd;}
     if(e.type==="stop"||e.type==="leave"){if(d.reason!==undefined){const rs=String(d.reason).trim();if(!rs)return err("علت را انتخاب کنید.");if(rs!==e.reason)ch.reason=rs;}}
     if(!Object.keys(ch).length)return ok({});DB.att[DB.att.indexOf(e)]=Object.assign({},e,ch);   // شیء تازه تا ذخیره‌ی برگه تغییر را ببیند
     const F={at:"ساعت",station:"ایستگاه",code:"محصول",reason:"علت"},sh=(k,v)=>k==="at"?String(v).slice(11):(v||"—");
@@ -892,7 +899,7 @@ const H={
     const S=(Array.isArray(d.segs)?d.segs:[]).filter(x=>x&&(x.station||x.from||x.to));if(!S.length)return err("حداقل یک ایستگاه وارد کنید.");
     const T=v=>{const m=String(v||"").trim().match(/^(\d{1,2}):(\d{2})$/);if(!m||+m[1]>23||+m[2]>59)return null;return(+m[1]<6?addDays(day,1):day)+" "+p2(+m[1])+":"+m[2];};   // قبل از ساعت ۶ یعنی بامداد همان روز کاری
     const now=nowJ(),stl=attStations(),L=[];
-    for(let i=0;i<S.length;i++){const x=S[i],k=`ردیف ${i+1}: `,last=i===S.length-1,st=String(x.station||"").trim(),cd=String(x.code||"").trim();if(!stl.includes(st))return err(k+"ایستگاه را انتخاب کنید.");if(cd&&!DB.products.some(p=>p.code===cd))return err(k+"محصول معتبر نیست.");
+    for(let i=0;i<S.length;i++){const x=S[i],k=`ردیف ${i+1}: `,last=i===S.length-1,st=String(x.station||"").trim(),cd=String(x.code||"").trim();{const e0=attStErr(st,cd);if(e0)return err(k+e0);}
       const f=T(x.from);if(!f)return err(k+"ساعت شروع را درست وارد کنید (مثل ۰۶:۰۰).");let t=null;
       if(String(x.to||"").trim()){t=T(x.to);if(!t)return err(k+"ساعت پایان را درست وارد کنید.");if(t<=f)return err(k+"ساعت پایان باید بعد از شروع باشد.");}
       else if(!last||day!==pd)return err(k+"ساعت پایان را وارد کنید."+(last?" (فقط برای امروز می‌شود پایانِ ردیف آخر را خالی گذاشت، یعنی هنوز سر کار است)":""));
@@ -1112,7 +1119,7 @@ const H={
         rows:DB.users.map(u=>[u.name,u.role,u.username||"",canLogin(u)?permsOf(u).map(k=>PERMS.find(x=>x[0]===k)[1]).join("، "):"",u.shift||"",ustations(u).map(st=>`${st}: ${stOf(u)[st]||"—"} ${unitOf(u.name,st,today())}`).join(" · "),u.active])}]});});},
   settings(){return needP("set",()=>ok({products:DB.products,users:DB.users.map(u=>Object.assign({},u,{pin:"",hasPin:!!u.pin})),shifts:DB.shifts,rwReasons:DB.rwReasons,rot:Object.assign({day:"شنبه",dir:"prev"},DB.rot||{}),rotNext:(()=>{const R=DB.rot||{},s=rotStart(prodDay(),R.day||"شنبه");return addDays(s,7);})(),h3t:DB.h3t||{},h3:H3K.map(x=>x[1]),attPos:DB.attPos,shiftStart:DB.shiftStart}));},
   saveSettings(d){return needP("set",()=>{if(d.rotN!==undefined&&+d.rotN!==(+(DB.rot||{}).n||0))return err("در این فاصله شیفت‌ها چرخیده‌اند (خودکار یا توسط کاربر دیگر). صفحه‌ی تنظیمات را دوباره باز کنید تا شیفت‌های جدید را ببینید، بعد تغییرتان را دوباره بزنید.");const seen=new Set(),prods=[];for(const p of d.products){const code=String(p.code||"").trim().toUpperCase(),name=String(p.name||"").trim();if(!code&&!name)continue;
-      if(!/^[A-Z0-9]{1,10}$/.test(code))return err(`کد «${code||"خالی"}» باید ۱ تا ۱۰ حرف انگلیسی یا عدد باشد (بدون فاصله).`);if(seen.has(code))return err(`کد «${code}» تکراری است.`);if(!name)return err(`نام محصول کد ${code} خالی است.`);seen.add(code);const rp=parseInt(p.rep,10);if(String(p.rep||"").trim()&&!(rp>=1&&rp<=20))return err(`تکرار مجاز لات/سریال برای ${code} باید عددی بین ۱ تا ۲۰ باشد (یا خالی).`);prods.push({code,name,pack:parseInt(p.pack,10)||100,rep:rp>=1?rp:"",active:p.active==="خیر"?"خیر":"بله"});}
+      if(!/^[A-Z0-9]{1,10}$/.test(code))return err(`کد «${code||"خالی"}» باید ۱ تا ۱۰ حرف انگلیسی یا عدد باشد (بدون فاصله).`);if(seen.has(code))return err(`کد «${code}» تکراری است.`);if(!name)return err(`نام محصول کد ${code} خالی است.`);seen.add(code);const rp=parseInt(p.rep,10);if(String(p.rep||"").trim()&&!(rp>=1&&rp<=20))return err(`تکرار مجاز لات/سریال برای ${code} باید عددی بین ۱ تا ۲۰ باشد (یا خالی).`);const stl=[...new Set(String(p.st||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean))];if(stl.some(x=>x.length>30))return err(`نام ایستگاه‌های ${code} خیلی بلند است.`);prods.push({code,name,pack:parseInt(p.pack,10)||100,rep:rp>=1?rp:"",active:p.active==="خیر"?"خیر":"بله",st:stl.join("، ")});}
     const shifts=[...new Set(String(d.shifts||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean))];if(!shifts.length)return err("حداقل یک شیفت تعریف کنید.");
     const seenU=new Set(),users=[];for(const x of d.users){const name=String(x.name||"").trim();if(!name)continue;if(seenU.has(name))return err(`نام «${name}» تکراری است.`);if(!ROLES.includes(x.role))return err(`نقش «${name}» را انتخاب کنید.`);
       const st={};for(const[k,v]of Object.entries(x.st||{})){if(!STATIONS.includes(k))continue;const t=String(v??"").trim();if(t!==""&&!(Number(t)>=0))return err(`تارگت «${name}» در ${k} باید عدد باشد.`);st[k]=t;}
@@ -1159,7 +1166,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.09-b";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.09-c";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -1456,12 +1463,14 @@ $("#qcOut").addEventListener("click",async e=>{const b=e.target.closest(".qcGo")
 /* ---------- ساعت کار نفرات ---------- */
 let ATB=null,ATSEL=new Set(),ATOPEN="";const PN=c=>{if(!c)return"";const p=((ATB&&ATB.products)||META.products||[]).find(x=>x.code===c);return p?p.name:c;};
 const atPrOpts=v=>`<option value="">— بدون محصول —</option>`+((ATB&&ATB.products)||META.products||[]).map(p=>`<option value="${esc(p.code)}"${p.code===v?" selected":""}>${esc(p.name)} (${esc(p.code)})</option>`).join("");
-const atStOpts=v=>{const PD=new Set(((ATB&&ATB.pos)||[]).map(p=>p.name));const st=(ATB&&ATB.stations)||[];return`<optgroup label="ایستگاه‌های تولید">${st.filter(x=>!PD.has(x)).map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("")}</optgroup>${PD.size?`<optgroup label="پوزیشن‌های دیگر">${[...PD].map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("")}</optgroup>`:""}`;};const hm=t=>t?String(t).slice(11,16):"",dur=m=>{m=Math.round(m||0);const h=Math.floor(m/60),mm=m%60;return h?`${fa(h)}:${p2(mm).replace(/\d/g,c=>"۰۱۲۳۴۵۶۷۸۹"[c])}`:`${fa(mm)} دقیقه`;};
+// ایستگاه‌ها بسته به محصول: ایستگاه‌های تعریف‌شده‌ی همان محصول (تنظیمات)، وگرنه ایستگاه‌های پیش‌فرض؛ پوزیشن‌ها همیشه هستند
+const atPSt=c=>{const p=((ATB&&ATB.products)||[]).find(x=>x.code===c);return p&&p.st&&p.st.length?p.st:null;};
+const atStOpts=(v,code)=>{const P=((ATB&&ATB.pos)||[]).map(p=>p.name);const own=atPSt(code);const st=(own||(ATB&&ATB.defSt)||[]).filter(x=>!P.includes(x));
+  const o=x=>`<option${x===v?" selected":""}>${esc(x)}</option>`;const has=st.includes(v)||P.includes(v)||!v;
+  return`${has?"":`<option selected>${esc(v)}</option>`}<optgroup label="${own?"ایستگاه‌های "+esc(PN(code)):"ایستگاه‌های تولید"}">${st.map(o).join("")}</optgroup>${P.length?`<optgroup label="پوزیشن‌های دیگر">${P.map(o).join("")}</optgroup>`:""}`;};const hm=t=>t?String(t).slice(11,16):"",dur=m=>{m=Math.round(m||0);const h=Math.floor(m/60),mm=m%60;return h?`${fa(h)}:${p2(mm).replace(/\d/g,c=>"۰۱۲۳۴۵۶۷۸۹"[c])}`:`${fa(mm)} دقیقه`;};
 async function initAtt(){const r=await api("attBoard",{});if(!r.ok)return msg("#atOut",esc(r.error),"bad");ATB=r;
   const k=$("#atShift").value;$("#atShift").innerHTML=`<option value="">همه</option>`+r.shifts.map(s=>`<option>${esc(s)}</option>`).join("");$("#atShift").value=k;
-  {const k=$("#atSt").value,PD=Object.fromEntries((r.pos||[]).map(p=>[p.name,p.desc]));const prodSt=r.stations.filter(s=>!(s in PD));
-   $("#atSt").innerHTML=`<option value="">انتخاب کنید</option><optgroup label="ایستگاه‌های تولید">${prodSt.map(s=>`<option>${esc(s)}</option>`).join("")}</optgroup>${(r.pos||[]).length?`<optgroup label="پوزیشن‌های دیگر">${r.pos.map(p=>`<option title="${esc(p.desc||"")}">${esc(p.name)}</option>`).join("")}</optgroup>`:""}`;$("#atSt").value=k;atPos();}
-  {const k=$("#atPr").value;$("#atPr").innerHTML=atPrOpts(k);$("#atPr").value=k;}
+  {const k=$("#atPr").value;$("#atPr").innerHTML=atPrOpts(k).replace("— بدون محصول —","انتخاب کنید");$("#atPr").value=k;}atStFill();
   if(!$("#atRs").options.length)$("#atRs").innerHTML=`<option value="">انتخاب کنید</option>`+r.reasons.map(s=>`<option>${esc(s)}</option>`).join("");atDraw();
   amInit();const first=!$("#atrFrom").value;atrInit();if(first)atrRun();}
 const ATCLS={none:"",work:"p-ok",stop:"p-warn",ended:"",leave:"p-bad"};
@@ -1784,11 +1793,10 @@ function shPrint(){const P=shPlan(),on=new Set($$("#shList .shC").filter(c=>c.ch
 let ATEDIT=0;
 // فرم اصلاح یک رویداد: ساعت + (ایستگاه و محصول) یا (علت توقف)
 function atEdForm(e){const sm=e.type==="start"||e.type==="move",rs=e.type==="stop"||e.type==="leave";const R=(ATB&&ATB.reasons)||[];
-  return`<span class="atEd nocombo"><label>ساعت <input type="time" class="atEdT ltr" value="${esc(hm(e.at))}"></label>${sm?` <label>ایستگاه <select class="atEdS">${atStOpts(e.station)}</select></label> <label>محصول <select class="atEdP">${atPrOpts(e.code||"")}</select></label>`:""}${rs?` <label>علت <select class="atEdR">${[...new Set([...R,e.reason||""])].filter(Boolean).map(x=>`<option${x===e.reason?" selected":""}>${esc(x)}</option>`).join("")}</select></label>`:""} <button class="btn sm p" data-atsave="${e.id}">ذخیره</button> <button class="lnk" data-atedit="0">انصراف</button></span>`;}
+  return`<span class="atEd nocombo"><label>ساعت <input type="time" class="atEdT ltr" value="${esc(hm(e.at))}"></label>${sm?` <label>محصول <select class="atEdP">${atPrOpts(e.code||"")}</select></label> <label>ایستگاه <select class="atEdS">${atStOpts(e.station,e.code||"")}</select></label>`:""}${rs?` <label>علت <select class="atEdR">${[...new Set([...R,e.reason||""])].filter(Boolean).map(x=>`<option${x===e.reason?" selected":""}>${esc(x)}</option>`).join("")}</select></label>`:""} <button class="btn sm p" data-atsave="${e.id}">ذخیره</button> <button class="lnk" data-atedit="0">انصراف</button></span>`;}
 /* ---- ثبت چند ایستگاه در یک شیفت ---- */
-function amStOpts(v){const PD=new Set(((ATB&&ATB.pos)||[]).map(p=>p.name));const st=(ATB&&ATB.stations)||[];
-  return`<option value="">انتخاب کنید</option><optgroup label="ایستگاه‌های تولید">${st.filter(x=>!PD.has(x)).map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("")}</optgroup>${PD.size?`<optgroup label="پوزیشن‌های دیگر">${[...PD].map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("")}</optgroup>`:""}`;}
-function amRowAdd(from){const tb=$("#amRows"),prev=tb.lastElementChild;const tr=document.createElement("tr");tr.innerHTML=`<td class="n amI"></td><td><select class="amS" style="width:170px">${amStOpts("")}</select></td><td><select class="amP" style="width:180px">${atPrOpts(prev?prev.querySelector(".amP").value:"")}</select></td><td><input type="time" class="amF ltr" style="width:115px" value="${esc(from||"")}"></td><td><input type="time" class="amT2 ltr" style="width:115px"></td><td><button class="lnk amX" title="حذف ردیف">✕</button></td>`;tb.appendChild(tr);amNum();}
+function amStOpts(v,code){return`<option value="">انتخاب کنید</option>`+atStOpts(v,code);}
+function amRowAdd(from){const tb=$("#amRows"),prev=tb.lastElementChild;const tr=document.createElement("tr");const pc=prev?prev.querySelector(".amP").value:"";tr.innerHTML=`<td class="n amI"></td><td><select class="amP" style="width:180px">${atPrOpts(pc)}</select></td><td><select class="amS" style="width:170px">${amStOpts("",pc)}</select></td><td><input type="time" class="amF ltr" style="width:115px" value="${esc(from||"")}"></td><td><input type="time" class="amT2 ltr" style="width:115px"></td><td><button class="lnk amX" title="حذف ردیف">✕</button></td>`;tb.appendChild(tr);amNum();}
 function amNum(){$$("#amRows tr").forEach((tr,i)=>{tr.querySelector(".amI").textContent=fa(i+1);});}
 function amInit(){if(!ATB)return;const k=$("#amN").value;const by={};ATB.rows.forEach(x=>(by[x.shift||"—"]=by[x.shift||"—"]||[]).push(x.name));
   $("#amN").innerHTML=`<option value="">انتخاب کنید</option>`+Object.entries(by).map(([sh,L])=>`<optgroup label="شیفت ${esc(sh)}">${L.map(n=>`<option>${esc(n)}</option>`).join("")}</optgroup>`).join("");$("#amN").value=k;
@@ -1796,6 +1804,7 @@ function amInit(){if(!ATB)return;const k=$("#amN").value;const by={};ATB.rows.fo
   if(!$("#amRows").children.length)amRowAdd("");}
 $("#amN").addEventListener("change",()=>{const r=ATB&&ATB.rows.find(x=>x.name===$("#amN").value);const f=$("#amRows .amF");if(r&&f&&!f.value&&ATB.shiftStart&&ATB.shiftStart[r.shift])f.value=ATB.shiftStart[r.shift];});
 $("#amAdd").addEventListener("click",()=>{const L=$$("#amRows .amT2");amRowAdd(L.length?L[L.length-1].value:"");});
+$("#amRows").addEventListener("change",e=>{const p=e.target.closest(".amP");if(!p)return;const tr=p.closest("tr"),S=tr.querySelector(".amS"),k=S.value;S.innerHTML=amStOpts("",p.value);S.value=[...S.options].some(o=>o.value===k)?k:"";if(typeof comboSync==="function")comboSync(S);});
 $("#amRows").addEventListener("click",e=>{const x=e.target.closest(".amX");if(!x)return;if($$("#amRows tr").length>1)x.closest("tr").remove();else x.closest("tr").querySelectorAll("input").forEach(i=>i.value="");amNum();});
 $("#amGo").addEventListener("click",async()=>{const segs=$$("#amRows tr").map(tr=>({station:tr.querySelector(".amS").value,code:tr.querySelector(".amP").value,from:tr.querySelector(".amF").value,to:tr.querySelector(".amT2").value}));
   const name=$("#amN").value;if(!name)return msg("#amMsg","نام را انتخاب کنید.","warn");const r=await api("attSegs",{name,day:$("#amD").value,segs});if(!r.ok)return msg("#amMsg",esc(r.error),"bad");
@@ -1830,10 +1839,12 @@ async function atrRun(){const o=$("#atrOut");o.innerHTML='<p class="hint">در �
     return`<tr data-g="${esc(k)}" class="${first?"atrFirst":"atrRep"}"><td class="mono">${esc(x.day)}</td><td>${esc(x.shift)}</td><td><b>${esc(x.name)}</b>${m?` <span class="pill p-warn" title="در این شیفت در چند ایستگاه کار کرده">${fa(multi[k].size)} ایستگاه</span>`:""}</td>
     <td>${x.kind==="work"?esc(x.station):`<span class="hint">⏸ توقف: ${esc(x.reason)}</span>`}</td><td>${x.kind==="work"&&x.code?esc(PNr(x.code)):'<span class="hint">—</span>'}</td><td class="mono">${esc(hm(x.from))}</td><td class="mono">${x.open?'<span class="hint">ادامه دارد</span>':esc(hm(x.to))}</td><td class="n">${x.min?dur(x.min):"—"}</td></tr>`;}).join("")}</tbody></table></div>`;}
 $("#atrGo").addEventListener("click",atrRun);["#atrShift","#atrSt","#atrPr","#atrStop"].forEach(id=>$(id).addEventListener("change",atrRun));
+function atStFill(){const S=$("#atSt"),k=S.value;S.innerHTML=`<option value="">انتخاب کنید</option>`+atStOpts("",$("#atPr").value);if([...S.options].some(o=>o.value===k))S.value=k;else S.value="";if(typeof comboSync==="function")comboSync(S);atPos();}
 function atPos(){const p=((ATB&&ATB.pos)||[]).find(x=>x.name===$("#atSt").value);$("#atPosDesc").innerHTML=p?`<b>${esc(p.name)}:</b> ${esc(p.desc||"")}`:"";}
-$("#atSt").addEventListener("change",atPos);
+$("#atSt").addEventListener("change",atPos);$("#atPr").addEventListener("change",atStFill);
 async function atSend(names,type){const d={names,type,station:$("#atSt").value,code:$("#atPr").value,reason:type==="leave"?"مرخصی روزانه":$("#atRs").value,time:$("#atTime").value.trim()};
-  if((type==="start"||type==="move")&&!d.station)return msg("#atMsg","اول «ایستگاه» را بالای جدول انتخاب کنید.","warn");if(type==="stop"&&!d.reason)return msg("#atMsg","اول «علت توقف» را بالای جدول انتخاب کنید.","warn");
+  if((type==="start"||type==="move")&&!d.station)return msg("#atMsg","اول «ایستگاه» را بالای جدول انتخاب کنید.","warn");
+  if((type==="start"||type==="move")&&!d.code&&!((ATB&&ATB.pos)||[]).some(p=>p.name===d.station))return msg("#atMsg","اول «محصول» را بالای جدول انتخاب کنید.","warn");if(type==="stop"&&!d.reason)return msg("#atMsg","اول «علت توقف» را بالای جدول انتخاب کنید.","warn");
   const r=await api("attEvent",d);if(!r.ok)return msg("#atMsg",esc(r.error),"bad");
   msg("#atMsg",`${r.done.length?`ثبت شد (${fa(r.done.length)} نفر · ${r.fromShift?"ساعت شروع شیفت هر نفر (اگر اولین شروع امروزش بود)":"ساعت "+esc(hm(r.at))}).`:""}${r.bad.length?`<br>ثبت نشد: ${r.bad.map(esc).join(" · ")}`:""}`,r.bad.length?"warn":"ok");if(r.done.length){$("#atTime").value="";ATSEL.clear();}initAtt().then(()=>{if($("#atrOut").innerHTML)atrRun();});}
 $("#atOut").addEventListener("click",e=>{const tr=e.target.closest("tr[data-n]");const b=e.target.closest("[data-at]");if(b&&tr)return atSend([tr.dataset.n],b.dataset.at);
@@ -1845,7 +1856,7 @@ $("#atOut").addEventListener("click",e=>{const tr=e.target.closest("tr[data-n]")
   const un=e.target.closest("[data-atundo]");if(un){if(!un.classList.contains("armed")){un.classList.add("armed");un.textContent="برداشته شود؟";setTimeout(()=>{if(un.isConnected){un.classList.remove("armed");un.textContent="↶ برگشت";}},4000);return;}
     api("attDel",{id:+un.dataset.atundo}).then(r=>{msg("#atMsg",r.ok?`آخرین ثبت ${esc(tr?tr.dataset.n:"")} برداشته شد.`:esc(r.error),r.ok?"ok":"bad");initAtt();});return;}
   const del=e.target.closest("[data-atdel]");if(del){if(!del.classList.contains("armed")){del.classList.add("armed");del.textContent="مطمئنید؟";return;}api("attDel",{id:+del.dataset.atdel}).then(r=>{if(!r.ok)msg("#atMsg",esc(r.error),"bad");initAtt();});}});
-$("#atOut").addEventListener("change",e=>{if(e.target.id==="atAll"){$$("#atOut tr[data-n]:not([hidden])").forEach(tr=>{e.target.checked?ATSEL.add(tr.dataset.n):ATSEL.delete(tr.dataset.n);});return atDraw();}
+$("#atOut").addEventListener("change",e=>{if(e.target.classList.contains("atEdP")){const S=$("#atOut .atEdS");if(S){const k=S.value;S.innerHTML=`<option value="">انتخاب کنید</option>`+atStOpts("",e.target.value);S.value=[...S.options].some(o=>o.value===k)?k:"";}return;}if(e.target.id==="atAll"){$$("#atOut tr[data-n]:not([hidden])").forEach(tr=>{e.target.checked?ATSEL.add(tr.dataset.n):ATSEL.delete(tr.dataset.n);});return atDraw();}
   if(e.target.classList.contains("atC")){const n=e.target.closest("tr").dataset.n;e.target.checked?ATSEL.add(n):ATSEL.delete(n);atDraw();}});
 $("#atBulk").addEventListener("click",async e=>{const b=e.target.closest("[data-ab]");if(b)return atSend([...ATSEL],b.dataset.ab);if(e.target.id==="atClr"){ATSEL.clear();atDraw();return;}
   // برگشت دسته‌جمعی: آخرین ثبت هر نفر انتخاب‌شده (با تأیید دوم)
@@ -2207,7 +2218,7 @@ function drawH3t(){const sh=SET.shifts||[],H=SET.h3t||{};$("#h3tHead").innerHTML
     P.map(p=>`<tr><td style="padding-right:22px">${esc(p.name)} <span class="hint">(${esc(p.code)})</span></td>${sh.map(x=>cell(st+"|"+x+"|"+p.code)).join("")}</tr>`).join("")).join("");}
 const readH3t=()=>{const o={};$$("#h3tRows [data-h3t]").forEach(i=>o[i.dataset.h3t]=i.value);return o;};
 const yn=v=>`<select data-f="active"><option${v!=="خیر"?" selected":""}>بله</option><option${v==="خیر"?" selected":""}>خیر</option></select>`;
-function drawSet(){$("#sShifts").value=SET.shifts.join("، ");$("#pRows").innerHTML=SET.products.map(p=>`<tr><td><input data-f="code" value="${esc(p.code)}" maxlength="10" class="ltr" style="width:120px;text-transform:uppercase"></td><td><input data-f="name" value="${esc(p.name)}" style="width:180px"></td><td><input data-f="pack" type="number" value="${esc(p.pack)}" style="width:90px"></td><td><input data-f="rep" type="number" min="1" max="20" value="${esc(p.rep??"")}" placeholder="${/میکرو\s*ست/.test(String(p.name||""))?"4":"—"}" style="width:80px"></td><td>${yn(p.active)}</td></tr>`).join("");
+function drawSet(){$("#sShifts").value=SET.shifts.join("، ");$("#pRows").innerHTML=SET.products.map(p=>`<tr><td><input data-f="code" value="${esc(p.code)}" maxlength="10" class="ltr" style="width:120px;text-transform:uppercase"></td><td><input data-f="name" value="${esc(p.name)}" style="width:180px"></td><td><input data-f="pack" type="number" value="${esc(p.pack)}" style="width:90px"></td><td><input data-f="rep" type="number" min="1" max="20" value="${esc(p.rep??"")}" placeholder="${/میکرو\s*ست/.test(String(p.name||""))?"4":"—"}" style="width:80px"></td><td><input data-f="st" value="${esc(p.st||"")}" placeholder="مثلاً: تیپ، پانچ، مونتاژ" style="width:230px"></td><td>${yn(p.active)}</td></tr>`).join("");
   const isL=u=>["مدیر","آمار"].includes(u.role);
   $("#lRows").innerHTML=SET.users.filter(isL).map(u=>{const pm=Array.isArray(u.perms)?u.perms:(u.role==="مدیر"?META.perms.map(x=>x[0]):["entry","trace","report"]);
     return`<tr><td><input data-f="name" value="${esc(u.name)}" style="width:150px"></td><td><select data-f="role" style="width:90px">${["مدیر","آمار"].map(r=>`<option${r===u.role?" selected":""}>${r}</option>`).join("")}</select></td>
@@ -2224,7 +2235,7 @@ const readRows=sel=>$$(sel+" tr").map(tr=>{const o={};tr.querySelectorAll("[data
 $("#lRows").addEventListener("focusin",e=>{if(e.target.classList.contains("pw"))e.target.type="text";});
 $("#lRows").addEventListener("focusout",e=>{if(e.target.classList.contains("pw"))e.target.type="password";});
 $("#uRows").addEventListener("change",e=>{const c=e.target.closest("[data-st]");if(!c)return;const t=c.parentElement.querySelector("[data-tg]");t.disabled=!c.checked;if(c.checked)t.focus();else t.value="";});
-$("#pAdd").onclick=()=>{SET.products=readRows("#pRows");SET.users=allUsers();SET.shifts=$("#sShifts").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);SET.products.push({code:"",name:"",pack:100,rep:"",active:"بله"});drawSet();};
+$("#pAdd").onclick=()=>{SET.products=readRows("#pRows");SET.users=allUsers();SET.shifts=$("#sShifts").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);SET.products.push({code:"",name:"",pack:100,rep:"",st:"",active:"بله"});drawSet();};
 $("#uAdd").onclick=()=>{SET.users=allUsers();SET.shifts=$("#sShifts").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);$("#uSearch").value="";$("#uFilter").value="";SET.users.push({name:"",role:"اپراتور",pin:"",st:{},active:"بله"});drawSet();const last=$("#uRows tr:last-child [data-f=name]");if(last){last.scrollIntoView({block:"center"});last.focus();}};
 $("#lAdd").onclick=()=>{SET.users=allUsers();SET.shifts=$("#sShifts").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);SET.users.push({name:"",role:"آمار",username:"",pin:"",perms:["entry","trace","report"],st:{},active:"بله"});drawSet();};
 // دکمه‌ی ذخیره زیر هر جدول؛ همه‌ی تنظیمات با هم ذخیره می‌شود و پیام کنار همان دکمه می‌آید
