@@ -414,7 +414,7 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
         <h2 style="margin-top:22px">برنامه‌ی تولید (تارگت هر شیفت)</h2>
         <p class="sub">برنامه‌ی هر شیفت برای هر محصول در هر ایستگاه (به واحد همان ایستگاه). ایستگاه‌های سالن ۳ (جت پرینتر، دوخت، کارتن‌گذاری) هم اینجا تارگت هر شیفت را می‌گیرند، به عدد. زیر هر خانه، عملکرد ثبت‌شده و انحراف از برنامه دیده می‌شود و همین عدد تارگت کارت‌های شیفت در گزارش عملکرد است.</p>
         <div id="plRows"></div>
-        <div class="actions" style="position:sticky;bottom:0;background:var(--card,#fff);padding:10px 0;z-index:5;border-top:1px solid var(--line)"><button class="btn p" id="gSave">ذخیره‌ی تارگت و برنامه</button><button class="btn" id="gCopy">کپی از روز قبل</button></div>
+        <div class="actions" style="position:sticky;bottom:0;background:var(--card,#fff);padding:10px 0;z-index:5;border-top:1px solid var(--line)"><button class="btn p" id="gSave">ذخیره‌ی تارگت و برنامه</button><button class="btn" id="gCopy" title="تارگت روز قبل را برای این روز ذخیره می‌کند (لازم نیست؛ تارگت خودکار از روز قبل ادامه پیدا می‌کند)">کپی از روز قبل</button></div>
         <div id="gMsg"></div>
       </div>
     </section>
@@ -577,7 +577,7 @@ const today=()=>jStr(new Date());
 const workDay=t=>{const d=String(t).slice(0,10),h=parseInt(String(t).slice(11,13),10);return h<6?addDays(d,-1):d;};
 // روز کاری هر ثبت: اگر برای روز کاری گذشته ثبت شده (برگه‌ی جامانده)، همان روز؛ وگرنه از زمان ثبت (۶ صبح تا ۶ صبح)
 const recDay=r=>r.wd||workDay(r.t);
-const SERVER_VER="1405.09.08-g";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.09-b";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -709,7 +709,11 @@ function actualsS(from,to,code,qs,basis){const m={};const Q=k=>!qs||qs.includes(
 // لات نامبر باید با کد همان محصول شروع شود (میکروست ← MIS…، ست سرم ← IS…). بلندترین کد منطبق حساب می‌شود.
 const lotCodeOf=lot=>{const L=String(lot||"").trim().toUpperCase();return(DB.products||[]).map(x=>String(x.code||"").toUpperCase()).filter(c=>c&&L.startsWith(c)).sort((a,b)=>b.length-a.length)[0]||"";};
 const lotCodeErr=(p,lot)=>{const L=normLot(lot);if(!L)return"";const c=lotCodeOf(L);if(c===String(p.code).toUpperCase())return"";return`لات نامبر ${L} با محصول «${p.name}» نمی‌خواند؛ لات این محصول باید با «${p.code}» شروع شود${c?` (این لات مال «${(prod(c)||{}).name||c}» است)`:""}.`;};
-const PT=d=>(DB.pTargets||{})[d]||{},PL=d=>(DB.plans||{})[d]||{};
+// تارگت خودکار از روز قبل ادامه پیدا می‌کند: روزی که تارگتش ذخیره نشده، تارگت آخرین روزِ قبل از خودش را می‌گیرد (تا وقتی برای خودش ذخیره شود)
+let TDC={};const TDreset=()=>{TDC={};};
+function TD(day){if(!day)return day;if(TDC[day]!==undefined)return TDC[day];const S=[DB.targets||{},DB.stTargets||{},DB.plans||{},DB.pTargets||{}];let r=day;
+  if(!S.some(o=>o[day]!==undefined)){let best="";S.forEach(o=>Object.keys(o).forEach(k=>{if(k<day&&k>best)best=k;}));if(best)r=best;}return TDC[day]=r;}
+const PT=d=>(DB.pTargets||{})[TD(d)]||{},PL=d=>(DB.plans||{})[TD(d)]||{};
 // مراحل موجودی لات (سالن ۲ ← سالن ۳) و مقدار هر ثبت به «عدد»
 const BST=[["asm","مونتاژ"],["test","تست و QC"],["coil","پیچش"],["jet","جت پرینتر"],["sew","دوخت"],["carton","کارتن‌گذاری"]],BKN=Object.fromEntries(BST);
 // نتیجه‌ی QC: «تحت بررسی» نه در عملکرد حساب می‌شود نه ریجکت؛ بعد از بررسی تقسیم می‌شود
@@ -723,8 +727,8 @@ function balSteps(l){const steps=BST.map(([k,name])=>{const R=DB[k].filter(r=>r.
 // عملکرد سالن ۳ هر «ایستگاه|محصول|شیفت» در روز کاری (تعداد تاییدشده، به عدد)
 const H3K=[["jet","جت پرینتر"],["sew","دوخت"],["carton","کارتن‌گذاری"]];
 function h3Act(day,into){const A=into||{};H3K.forEach(([k,st])=>(DB[k]||[]).forEach(r=>{if(recDay(r)!==day||!r.shift||r.result==="ریجکت"||r.result===PEND)return;const key=st+"|"+r.code+"|"+r.shift;const o=A[key]||(A[key]={packs:0,pcs:0});const n=+r.packs||0;o.packs+=n;o.pcs+=n;}));return A;}
-function tgFor(day,st,code){const p=PT(day)[st+"|"+code];if(p!==undefined&&p!=="")return +p;const s=(DB.stTargets[day]||{})[st];return s&&s.v!==undefined&&s.v!==""?+s.v:null;}
-const hasStT=(day,st)=>{const s=(DB.stTargets[day]||{})[st];return!!(s&&s.v!==undefined&&s.v!=="")||Object.keys(PT(day)).some(k=>k.startsWith(st+"|"));};
+function tgFor(day,st,code){const p=PT(day)[st+"|"+code];if(p!==undefined&&p!=="")return +p;const s=(DB.stTargets[TD(day)]||{})[st];return s&&s.v!==undefined&&s.v!==""?+s.v:null;}
+const hasStT=(day,st)=>{const s=(DB.stTargets[TD(day)]||{})[st];return!!(s&&s.v!==undefined&&s.v!=="")||Object.keys(PT(day)).some(k=>k.startsWith(st+"|"));};
 // کسی که در یک روز چند محصول کار کرده: کسر انجام‌شده = Σ(عملکرد هر محصول ÷ تارگت آن محصول)؛ تارگت معادل = عملکرد ÷ کسر
 function eqTarget(day,st,by,unit){let fr=0,base=0;const ts=[];Object.entries(by||{}).forEach(([c,o])=>{const t=tgFor(day,st,c);if(!t)return;const v=unit==="عدد"?o.pcs:o.packs;fr+=v/t;base+=v;ts.push(t);});
   if(!ts.length)return null;return fr>0?Math.round(base/fr):Math.round(ts.reduce((x,y)=>x+y,0)/ts.length);}
@@ -846,7 +850,7 @@ const H={
     logEv(u.name,"بررسی QC",`${QCN[k]} · لات ${r.lot}${r.serial?" · سریال "+r.serial:""} · ${bperson(k,r)||"—"} · ثبت ${r.t} · تایید ${okN} و ریجکت ${rjN} ${unit}${rjN?" · علت: "+reason:""}${note?" · "+note:""}`);save();return ok({okN,rjN});});},
   // ---------- ساعت کار نفرات ----------
   // هر رویداد: شروع / جابه‌جایی (ایستگاه) / توقف (علت) / ادامه / پایان / مرخصی روزانه. روز کاری از ساعت رویداد (۶ صبح تا ۶ صبح).
-  attBoard(d){return needP("entry",u=>{const day=normDate(d.day)||prodDay();const ops=DB.users.filter(x=>active(x)&&x.role==="اپراتور");
+  attBoard(d){return needP("entry",u=>{const day=normDate(d.day)||prodDay();const ops=DB.users.filter(x=>active(x)&&x.role==="اپراتور"&&!(has(x,"QC")&&ustations(x).length===1));   // نفراتی که فقط پوزیشن QC دارند ساعت کار ندارند
     const E=ATTL().filter(e=>e.day===day);const now=nowJ(),live=day===prodDay();
     return ok({day,live,now,shifts:DB.shifts,stations:attStations(),products:DB.products.filter(active).map(p=>({code:p.code,name:p.name})),pos:DB.attPos,shiftStart:DB.shiftStart,reasons:ATT_RS,rows:ops.map(o=>{const ev=E.filter(e=>e.name===o.name).sort(attSort);const s=attSummary(ev,live?now:null);return{name:o.name,shift:o.shift||"",state:s.state,since:s.since,station:s.station,code:s.code,reason:s.reason,work:s.work,stop:s.stop,events:ev};})});});},
   attEvent(d){return needP("entry",u=>{const names=(Array.isArray(d.names)?d.names:[d.name]).map(x=>String(x||"").trim()).filter(Boolean);if(!names.length)return err("نفر را انتخاب کنید.");
@@ -997,21 +1001,21 @@ const H={
     const stations=STATIONS.filter(s=>s!=="QC").map(st=>({st,workers:Object.values(act).filter(a=>a.station===st).map(a=>({name:a.name,shift:mainShift(a,a.name),packs:a.packs,pcs:a.pcs,by:a.by}))}));
     // عملکرد هر «ایستگاه|محصول|شیفت» برای مقایسه با برنامه
     const planAct={};Object.values(actualsS(date,date)).forEach(a=>{if(a.station.startsWith("QC"))return;Object.entries(a.by).forEach(([c,b])=>{const k=a.station+"|"+c+"|"+a.shift;const o=planAct[k]||(planAct[k]={packs:0,pcs:0});o.packs+=b.packs;o.pcs+=b.pcs;});});h3Act(date,planAct);
-    return ok({stations,h3:H3K.map(x=>x[1]),h3t:DB.h3t||{},products:DB.products.filter(p=>active(p)).map(p=>({code:p.code,name:p.name})),shifts:DB.shifts,pT:PT(date),plans:PL(date),planAct,date,weekday:weekday(date),stT:DB.stTargets[date]||{},prev:addDays(date,-1),next:addDays(date,1)});});},
-  setTargets(d){return needP("target",()=>{const date=normDate(d.date);if(!date)return err("تاریخ معتبر نیست.");const t={};
+    return ok({stations,h3:H3K.map(x=>x[1]),h3t:DB.h3t||{},products:DB.products.filter(p=>active(p)).map(p=>({code:p.code,name:p.name})),shifts:DB.shifts,pT:PT(date),plans:PL(date),planAct,date,weekday:weekday(date),stT:DB.stTargets[TD(date)]||{},from:TD(date)!==date?TD(date):"",prev:addDays(date,-1),next:addDays(date,1)});});},
+  setTargets(d){return needP("target",()=>{const date=normDate(d.date);if(!date)return err("تاریخ معتبر نیست.");const t={};const src=TD(date);TDreset();
     for(const[k,v]of Object.entries(d.values||{})){if(String(v).trim()==="")continue;const n=Number(v);if(!(n>=0))return err(`تارگت «${k.replace("|"," در ")}» باید عدد باشد.`);t[k]=String(n);}
     for(const v of Object.values(d.units||{}))if(!UNITS.includes(v))return err("واحد سنجش معتبر نیست.");for(const[k,v]of Object.entries(d.units||{}))setUnit(k,date,v);
     const stT={};for(const[st,o]of Object.entries(d.st||{})){if(!STATIONS.includes(st)||st==="QC")continue;const t=String(o.v??"").trim();const n=Number(t);if(t!==""&&!(n>=0))return err(`تارگت ایستگاه ${st} باید عدد باشد.`);stT[st]={v:t===""?"":String(n),u:UNITS.includes(o.u)?o.u:"عدد"};}
     const pn={};for(const[k,v]of Object.entries(d.pt||{})){const t=String(v??"").trim();if(t==="")continue;const n=Number(t);const[st,c]=k.split("|");if(!(n>=0))return err(`تارگت ${st} برای ${(prod(c)||{}).name||c} باید عدد باشد.`);pn[k]=String(n);}
     const pl={};for(const[k,v]of Object.entries(d.plans||{})){const t=String(v??"").trim();if(t==="")continue;const n=Number(t);const[st,c,sh]=k.split("|");if(!(n>=0))return err(`برنامه‌ی ${st} / ${(prod(c)||{}).name||c} / شیفت ${sh} باید عدد باشد.`);pl[k]=String(n);}
     const old=DB.targets[date]||{};const ch=[];if(d.values){new Set([...Object.keys(old),...Object.keys(t)]).forEach(k=>{if(old[k]!==t[k])ch.push(`${k.replace("|"," در ")}: از ${old[k]??"—"} به ${t[k]??"—"}`);});DB.targets[date]=t;}
-    else{const o=DB.stTargets[date]||{};new Set([...Object.keys(o),...Object.keys(stT)]).forEach(s=>{const a=o[s]?(o[s].v||"—")+" "+o[s].u:"—",b=stT[s]?(stT[s].v||"—")+" "+stT[s].u:"—";if(a!==b)ch.push(`${s}: از ${a} به ${b}`);});
+    else{const o=DB.stTargets[src]||{};new Set([...Object.keys(o),...Object.keys(stT)]).forEach(s=>{const a=o[s]?(o[s].v||"—")+" "+o[s].u:"—",b=stT[s]?(stT[s].v||"—")+" "+stT[s].u:"—";if(a!==b)ch.push(`${s}: از ${a} به ${b}`);});
       const op=PT(date);new Set([...Object.keys(op),...Object.keys(pn)]).forEach(k=>{if(op[k]!==pn[k]){const[st,c]=k.split("|");ch.push(`${st}/${c}: از ${op[k]??"—"} به ${pn[k]??"—"}`);}});
       const ol=PL(date);let np=0;new Set([...Object.keys(ol),...Object.keys(pl)]).forEach(k=>{if(ol[k]!==pl[k])np++;});if(np)ch.push(`برنامه‌ی تولید: ${np} خانه`);
-      if(!DB.targets[date])DB.targets[date]={};DB.pTargets[date]=pn;DB.plans[date]=pl;}
+      if(!DB.targets[date])DB.targets[date]=Object.assign({},DB.targets[src]||{});DB.pTargets[date]=pn;DB.plans[date]=pl;}
     DB.stTargets[date]=stT;
     logEv(me().name,"ذخیره‌ی تارگت",`روز ${date}${Object.keys(stT).length?" · تارگت ایستگاه: "+Object.entries(stT).map(([s,o])=>s+" "+o.v+" "+o.u).join("، "):""} · ${ch.length?ch.length+" تغییر: "+ch.slice(0,12).join(" | ")+(ch.length>12?" …":""):"بدون تغییر عدد"}`);save();return ok();});},
-  copyTargets(d){return needP("target",()=>{const date=normDate(d.date);const prev=DB.targets[addDays(date,-1)]||{},prevS=DB.stTargets[addDays(date,-1)]||{};if(!Object.keys(prev).length&&!Object.keys(prevS).length&&!Object.keys(PT(addDays(date,-1))).length&&!Object.keys(PL(addDays(date,-1))).length)return err("برای روز قبل تارگتی ثبت نشده.");DB.targets[date]=Object.assign({},prev);DB.stTargets[date]=Object.assign({},DB.stTargets[addDays(date,-1)]||{});DB.pTargets[date]=Object.assign({},PT(addDays(date,-1)));DB.plans[date]=Object.assign({},PL(addDays(date,-1)));logEv(me().name,"کپی تارگت",`از ${addDays(date,-1)} به ${date}`);save();return ok();});},
+  copyTargets(d){return needP("target",()=>{const date=normDate(d.date);TDreset();const pd=TD(addDays(date,-1));const prev=DB.targets[pd]||{},prevS=DB.stTargets[pd]||{};if(!Object.keys(prev).length&&!Object.keys(prevS).length&&!Object.keys(PT(pd)).length&&!Object.keys(PL(pd)).length)return err("برای روز قبل تارگتی ثبت نشده.");DB.targets[date]=Object.assign({},prev);DB.stTargets[date]=Object.assign({},DB.stTargets[pd]||{});DB.pTargets[date]=Object.assign({},PT(pd));DB.plans[date]=Object.assign({},PL(pd));logEv(me().name,"کپی تارگت",`از ${pd} به ${date}`);save();return ok();});},
   report(d){return needP("report",()=>{let f=normDate(d.from)||prodDay(),t=normDate(d.to)||prodDay();if(f>t)[f,t]=[t,f];
     // فیلتر محصول: فقط عملکرد همان محصول؛ تارگت‌ها به تفکیک محصول نیستند، پس با فیلتر محصول تارگت/انحراف حساب نمی‌شود
     const code=prod(String(d.product||""))?String(d.product):"";
@@ -1022,7 +1026,7 @@ const H={
     const pairs=new Map();DB.users.forEach(u=>ustations(u).forEach(st=>pairs.set(u.name+"|"+st,{u,name:u.name,station:st})));
     Object.values(act).forEach(a=>{const k=a.name+"|"+a.station;if(!pairs.has(k))pairs.set(k,{u:DB.users.find(x=>x.name===a.name),name:a.name,station:a.station});});
     const daily=[];
-    days.forEach(day=>pairs.forEach((p,k)=>{const a=act[day+"|"+p.station+"|"+p.name];const dayT=DB.targets[day]||{};
+    days.forEach(day=>pairs.forEach((p,k)=>{const a=act[day+"|"+p.station+"|"+p.name];const dayT=DB.targets[TD(day)]||{};
       const set=(k in dayT)?+dayT[k]:null;const dv=p.u&&has(p.u,p.station)&&stOf(p.u)[p.station]!==""?+stOf(p.u)[p.station]:null;
       const hasDay=Object.keys(dayT).length>0;const unit=unitOf(p.name,p.station,day);
       // تارگت ایستگاه/محصول = تارگت هر نفری که آن روز در آن ایستگاه کار کرده؛ QC تارگت ندارد
@@ -1033,7 +1037,7 @@ const H={
     const people2=Object.values(sum).map(o=>({station:o.station,name:o.name,unit:o.unit,days:o.days,packs:o.packs,rej:o.rej,pend:o.pend,target:o.hasT?o.target:null,dev:o.hasT?o.packs-o.target:null,pct:o.hasT&&o.target?Math.round(o.packs/o.target*1000)/10:null})).sort((a,b)=>(uo(a.name)-uo(b.name))||(order[a.station]-order[b.station]));
     // عملکرد شیفت: تارگت نفرات در شیفت غالبشان + عملکرد ثبت‌شده در هر شیفت (هر کدام با واحد خود نفر)
     // برنامه‌ی تولید هر شیفت
-    const plan={},planSh={};days.forEach(day=>Object.entries(PL(day)).forEach(([k,v])=>{const[st,c,sh]=k.split("|");if(code&&c!==code)return;const u=((DB.stTargets[day]||{})[st]||{}).u||"عدد";
+    const plan={},planSh={};days.forEach(day=>Object.entries(PL(day)).forEach(([k,v])=>{const[st,c,sh]=k.split("|");if(code&&c!==code)return;const u=((DB.stTargets[TD(day)]||{})[st]||{}).u||"عدد";
       plan[st+"|"+u]=(plan[st+"|"+u]||0)+ +v;const k2=day+"|"+st+"|"+sh+"|"+u;planSh[k2]=(planSh[k2]||0)+ +v;}));
     const sb={};const B=(date,st,sh,unit)=>{const k=date+"|"+st+"|"+sh+"|"+unit;return sb[k]||(sb[k]={date,station:st,shift:sh,unit,target:0,hasT:false,packs:0,rej:0,pend:0,people:new Set()});};
     // تارگت شیفت فقط از «برنامه‌ی تولید» (هر محصول × شیفت × ایستگاه) و برای سالن ۳ از تنظیمات می‌آید؛ از جمع تارگت افراد ساخته نمی‌شود
@@ -1155,7 +1159,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.08-g";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.09-b";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -2111,6 +2115,8 @@ function drawReport(){if(RVIEW==="a")return drawAtt();if(RVIEW==="f")return draw
 /* ---------- تارگت روزانه ---------- */
 let TG=null;
 async function initTarget(date){const r=await api("targets",{date:date||$("#gDate").value||META.prodDay||META.today});if(!r.ok)return msg("#gMsg",esc(r.error),"bad");TG=r;$("#gDate").value=r.date;$("#gDay").textContent=r.weekday;
+  // تارگت ذخیره‌نشده: خودکار از آخرین روز قبلی آمده و همین حالا برای گزارش‌ها حساب می‌شود
+  $("#gMsg").innerHTML=r.from?`<div class="msg ok">تارگت این روز جدا ذخیره نشده؛ تارگت و برنامه‌ی <b>${esc(r.from)}</b> خودکار برای این روز هم حساب می‌شود و نیازی به «کپی از روز قبل» نیست. اگر تغییری لازم است، عددها را عوض کنید و «ذخیره» بزنید.</div>`:"";
   const canEdit=ME.role==="مدیر";$("#gSave").hidden=$("#gCopy").hidden=!canEdit;const pn=c=>(r.products.find(p=>p.code===c)||{}).name||c;
   const ust=o=>["عدد","بسته"].map(u=>`<option${u===o?" selected":""}>${u}</option>`).join("");
   const inp=(attr,v,ph,w)=>canEdit?`<input type="number" min="0" ${attr} value="${esc(v)}" placeholder="${esc(ph)}" style="width:${w||100}px">`:(v===""?`<span class="hint">${esc(ph)}</span>`:fa(v));
