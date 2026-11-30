@@ -193,7 +193,7 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
 .btn.atUndo{color:var(--warn);border-color:#f0d9a8}.btn.atUndo.armed{background:var(--warn);color:#fff;border-color:var(--warn)}
 .atHist td{white-space:normal;line-height:2}
 .atEd{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--soft);padding:4px 8px;border-radius:8px}.atEd label{display:inline-flex;gap:4px;align-items:center;font-size:12px;color:var(--muted)}.atEd input,.atEd select{width:auto;padding:2px 6px;font-size:13px}
-.atrT tr.atrFirst td{border-top:2px solid var(--line)}.amT td{vertical-align:middle}.atHist td .atEv{white-space:nowrap}
+.atrT tr.atrFirst td{border-top:2px solid var(--line)}.atrT tr.atrRep td:nth-child(-n+3){color:transparent}.atrT tr.atrRep td:nth-child(-n+3) .pill{visibility:hidden}.amT td{vertical-align:middle}.atHist td .atEv{white-space:nowrap}
 .lnk{border:0;background:none;color:var(--bad);cursor:pointer;font:inherit;font-size:12px;padding:0 2px}
 </style>
 </head>
@@ -577,7 +577,7 @@ const today=()=>jStr(new Date());
 const workDay=t=>{const d=String(t).slice(0,10),h=parseInt(String(t).slice(11,13),10);return h<6?addDays(d,-1):d;};
 // روز کاری هر ثبت: اگر برای روز کاری گذشته ثبت شده (برگه‌ی جامانده)، همان روز؛ وگرنه از زمان ثبت (۶ صبح تا ۶ صبح)
 const recDay=r=>r.wd||workDay(r.t);
-const SERVER_VER="1405.09.08-f";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.08-g";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1155,7 +1155,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.08-f";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.08-g";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -1486,8 +1486,10 @@ function tApply(tb){const st=TSTATE[tb.dataset.tkey];if(!st)return;const body=tb
   sorted.forEach(r=>{body.appendChild(r);(kids.get(r)||[]).forEach(k=>{k.hidden=r.hidden;body.appendChild(k);});});
   [...tb.tHead.rows[0].cells].forEach((th,i)=>{th.classList.toggle("asc",st.col===i&&st.dir===1);th.classList.toggle("desc",st.col===i&&st.dir===-1);});
   if(tb.closest("#atOut"))atAllSync();
+  // جدول جزئیات ساعت کار: روز/شیفت/نامِ تکراریِ ردیف‌های پشت‌سرهم کم‌رنگ می‌شود
+  if(tb.classList.contains("atrT")){let pv="";rows.filter(r=>!r.hidden).forEach(r=>{const g=r.dataset.g||"";r.classList.toggle("atrFirst",g!==pv);r.classList.toggle("atrRep",g===pv);pv=g;});}
   const n=rows.filter(r=>!r.hidden).length,cnt=tb.parentElement.nextElementSibling;if(cnt&&cnt.classList.contains("tcnt"))cnt.textContent=st.f.some(Boolean)?`${fa(n)} ردیف از ${fa(rows.length)} (با فیلتر)`:"";}
-function tEnhance(tb){if(tb.dataset.tkey||!tb.tHead||!tb.tBodies[0]||tb.classList.contains("atrT")||tb.closest(".nosortT"))return;const hr=tb.tHead.rows[0];if(!hr||[...hr.cells].some(c=>c.colSpan>1))return;
+function tEnhance(tb){if(tb.dataset.tkey||!tb.tHead||!tb.tBodies[0]||tb.closest(".nosortT"))return;const hr=tb.tHead.rows[0];if(!hr||[...hr.cells].some(c=>c.colSpan>1))return;
   const rows=[...tb.tBodies[0].rows].filter(r=>!tKid(r));if(rows.length<2||rows.some(r=>[...r.cells].some(c=>c.colSpan>1)))return;
   const key=(tb.closest("[id]")||{}).id+"|"+[...hr.cells].map(c=>c.textContent.trim()).join("|");tb.dataset.tkey=key;rows.forEach((r,i)=>r.dataset.ti=i);
   const st=TSTATE[key]||(TSTATE[key]={col:-1,dir:0,f:[...hr.cells].map(()=>"")});
@@ -1821,7 +1823,7 @@ async function atrRun(){const o=$("#atrOut");o.innerHTML='<p class="hint">در �
   <h3 style="margin-top:14px">جزئیات: هر نفر از چه ساعتی تا چه ساعتی در کدام ایستگاه</h3>
   <div class="tw"><table class="atrT"><thead><tr><th>روز</th><th>شیفت</th><th>نام</th><th>ایستگاه</th><th>محصول</th><th>از</th><th>تا</th><th class="n">مدت</th></tr></thead><tbody>
   ${L.map(x=>{const k=x.day+"|"+x.name,first=k!==prev;prev=k;const m=multi[k]&&multi[k].size>1;
-    return`<tr class="${first?"atrFirst":""}"><td class="mono">${first?esc(x.day):""}</td><td>${first?esc(x.shift):""}</td><td>${first?`<b>${esc(x.name)}</b>${m?` <span class="pill p-warn" title="در این شیفت در چند ایستگاه کار کرده">${fa(multi[k].size)} ایستگاه</span>`:""}`:""}</td>
+    return`<tr data-g="${esc(k)}" class="${first?"atrFirst":"atrRep"}"><td class="mono">${esc(x.day)}</td><td>${esc(x.shift)}</td><td><b>${esc(x.name)}</b>${m?` <span class="pill p-warn" title="در این شیفت در چند ایستگاه کار کرده">${fa(multi[k].size)} ایستگاه</span>`:""}</td>
     <td>${x.kind==="work"?esc(x.station):`<span class="hint">⏸ توقف: ${esc(x.reason)}</span>`}</td><td>${x.kind==="work"&&x.code?esc(PNr(x.code)):'<span class="hint">—</span>'}</td><td class="mono">${esc(hm(x.from))}</td><td class="mono">${x.open?'<span class="hint">ادامه دارد</span>':esc(hm(x.to))}</td><td class="n">${x.min?dur(x.min):"—"}</td></tr>`;}).join("")}</tbody></table></div>`;}
 $("#atrGo").addEventListener("click",atrRun);["#atrShift","#atrSt","#atrPr","#atrStop"].forEach(id=>$(id).addEventListener("change",atrRun));
 function atPos(){const p=((ATB&&ATB.pos)||[]).find(x=>x.name===$("#atSt").value);$("#atPosDesc").innerHTML=p?`<b>${esc(p.name)}:</b> ${esc(p.desc||"")}`:"";}
