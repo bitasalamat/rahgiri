@@ -87,6 +87,11 @@ input.ltr{direction:ltr;text-align:left;font-family:Consolas,"Vazirmatn",monospa
   #printArea .shPg.ov.ghost .shT td{border-color:transparent!important;color:transparent}#printArea .shPg.ov.ghost img{visibility:hidden}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .tw thead{position:sticky;top:0;z-index:4}
+details.pst{position:relative;min-width:200px}details.pst summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-height:34px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:var(--card)}
+details.pst summary::-webkit-details-marker{display:none}details.pst[open] summary{border-color:var(--acc)}.pstc{background:var(--acc-soft);color:var(--acc);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
+.pstBox{position:absolute;z-index:30;top:calc(100% + 4px);inset-inline-start:0;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,26,36,.15);padding:8px 10px;display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:4px 12px;min-width:270px}
+.pstBox label{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer;white-space:nowrap}.pstBox input{width:auto}
+#pRows td{overflow:visible}
 th.tsort{cursor:pointer;user-select:none}th.tsort:hover{color:var(--acc)}th.tsort::after{content:" ⇅";opacity:.35;font-size:11px}th.tsort.asc::after{content:" ▲";opacity:1;color:var(--acc)}th.tsort.desc::after{content:" ▼";opacity:1;color:var(--acc)}
 tr.tflt th{padding:3px 4px 6px}tr.tflt input{text-align:right;width:100%;min-width:52px;padding:3px 6px;font-size:12px;border-radius:6px;font-weight:400}tr.tflt input.on{border-color:var(--acc);background:var(--acc-soft)}
 .tcnt{font-size:12px;color:var(--muted);margin:4px 2px 0}.tw thead th{background:var(--soft);box-shadow:inset 0 -1px 0 var(--line)}
@@ -539,8 +544,11 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
     <!-- تنظیمات -->
     <section id="v-set" class="view" hidden>
       <div class="card">
-        <h2>محصولات</h2><p class="sub">کد محصول (۱ تا ۱۰ حرف انگلیسی یا عدد) ابتدای لات نامبر می‌آید؛ عوض کردنش روی ثبت‌های قبلی اثری ندارد و فقط لات‌های جدید با کد تازه ساخته می‌شوند. ستون «تعداد در بسته» پیش‌فرض خانه‌ی «تعداد در هر بسته» در فرم‌های سالن ۲ است (مثلاً ست سرم ۱۰۰، میکروست ۲۵) و آمارگیر در صورت نیاز عوضش می‌کند.</p>
-        <div class="tw"><table><thead><tr><th>کد</th><th>نام محصول</th><th>تعداد در بسته</th><th title="یک «لات + سریال» در پیچش چند بار می‌تواند ثبت شود. خالی = یک بار. مونتاژ و تست محدودیت ندارند.">تکرار مجاز لات+سریال</th><th title="ایستگاه‌هایی که این محصول دارد (برای ساعت کار)؛ با ویرگول جدا کنید. خالی = ایستگاه‌های پیش‌فرض.">ایستگاه‌ها (ساعت کار)</th><th>فعال</th></tr></thead><tbody id="pRows"></tbody></table></div>
+        <h2>ایستگاه‌های کاری</h2><p class="sub">فهرست همه‌ی ایستگاه‌های کارخانه. برای هر محصول در جدول پایین، ایستگاه‌هایش را از همین فهرست انتخاب کنید؛ ترتیب این فهرست، ترتیب ردیف‌ها در برگه‌ی آمار روزانه هم هست. مونتاژ، تست، QC، پیچش، جت پرینتر، دوخت و کارتن‌گذاری فرم ثبت جدا دارند؛ بقیه (مثل تیپ و پانچ) در کارت «ثبت ایستگاه‌های محصول» ثبت می‌شوند.</p>
+        <div class="tw" style="max-width:520px"><table class="nosortT"><thead><tr><th>#</th><th>نام ایستگاه</th><th>استفاده در محصولات</th><th></th></tr></thead><tbody id="wsRows"></tbody></table></div>
+        <div class="actions"><button class="btn sm" id="wsAdd" type="button">+ ایستگاه کاری</button></div>
+        <h2 style="margin-top:22px">محصولات</h2><p class="sub">کد محصول (۱ تا ۱۰ حرف انگلیسی یا عدد) ابتدای لات نامبر می‌آید؛ عوض کردنش روی ثبت‌های قبلی اثری ندارد و فقط لات‌های جدید با کد تازه ساخته می‌شوند. ستون «تعداد در بسته» پیش‌فرض خانه‌ی «تعداد در هر بسته» در فرم‌های سالن ۲ است (مثلاً ست سرم ۱۰۰، میکروست ۲۵) و آمارگیر در صورت نیاز عوضش می‌کند.</p>
+        <div class="tw"><table><thead><tr><th>کد</th><th>نام محصول</th><th>تعداد در بسته</th><th title="یک «لات + سریال» در پیچش چند بار می‌تواند ثبت شود. خالی = یک بار. مونتاژ و تست محدودیت ندارند.">تکرار مجاز لات+سریال</th><th title="ایستگاه‌هایی که این محصول دارد؛ از فهرست «ایستگاه‌های کاری» انتخاب کنید. خالی = ایستگاه‌های پیش‌فرض.">ایستگاه‌ها</th><th>فعال</th></tr></thead><tbody id="pRows"></tbody></table></div>
         <button class="btn sm" id="pAdd" style="margin-top:8px">+ محصول جدید</button>
         <div class="actions"><button class="btn p setSaveBtn" data-msg="setMsgP">ذخیره‌ی تنظیمات</button></div><div id="setMsgP"></div>
         <h2 style="margin-top:22px">شیفت‌ها</h2><p class="sub">نام شیفت‌ها را با ویرگول جدا کنید (مثلاً: صبح، عصر، شب). در فرم‌های ثبت از همین فهرست انتخاب می‌شود.</p>
@@ -598,7 +606,7 @@ const today=()=>jStr(new Date());
 const workDay=t=>{const d=String(t).slice(0,10),h=parseInt(String(t).slice(11,13),10);return h<6?addDays(d,-1):d;};
 // روز کاری هر ثبت: اگر برای روز کاری گذشته ثبت شده (برگه‌ی جامانده)، همان روز؛ وگرنه از زمان ثبت (۶ صبح تا ۶ صبح)
 const recDay=r=>r.wd||workDay(r.t);
-const SERVER_VER="1405.09.09-e";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.10-a";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1152,9 +1160,10 @@ const H={
       {name:"محصولات",header:["کد","نام محصول","تعداد در بسته","فعال"],rows:DB.products.map(p=>[p.code,p.name,+p.pack,p.active])},
       {name:"کاربران",header:["نام","نقش","نام کاربری","دسترسی‌ها","شیفت پیش‌فرض","ایستگاه‌ها (واحد و تارگت پیش‌فرض)","فعال"],
         rows:DB.users.map(u=>[u.name,u.role,u.username||"",canLogin(u)?permsOf(u).map(k=>PERMS.find(x=>x[0]===k)[1]).join("، "):"",u.shift||"",ustations(u).map(st=>`${st}: ${stOf(u)[st]||"—"} ${unitOf(u.name,st,today())}`).join(" · "),u.active])}]});});},
-  settings(){return needP("set",()=>ok({products:DB.products,users:DB.users.map(u=>Object.assign({},u,{pin:"",hasPin:!!u.pin})),shifts:DB.shifts,rwReasons:DB.rwReasons,rot:Object.assign({day:"شنبه",dir:"prev"},DB.rot||{}),rotNext:(()=>{const R=DB.rot||{},s=rotStart(prodDay(),R.day||"شنبه");return addDays(s,7);})(),h3t:DB.h3t||{},h3:H3K.map(x=>x[1]),attPos:DB.attPos,shiftStart:DB.shiftStart}));},
-  saveSettings(d){return needP("set",()=>{if(d.rotN!==undefined&&+d.rotN!==(+(DB.rot||{}).n||0))return err("در این فاصله شیفت‌ها چرخیده‌اند (خودکار یا توسط کاربر دیگر). صفحه‌ی تنظیمات را دوباره باز کنید تا شیفت‌های جدید را ببینید، بعد تغییرتان را دوباره بزنید.");const seen=new Set(),prods=[];for(const p of d.products){const code=String(p.code||"").trim().toUpperCase(),name=String(p.name||"").trim();if(!code&&!name)continue;
-      if(!/^[A-Z0-9]{1,10}$/.test(code))return err(`کد «${code||"خالی"}» باید ۱ تا ۱۰ حرف انگلیسی یا عدد باشد (بدون فاصله).`);if(seen.has(code))return err(`کد «${code}» تکراری است.`);if(!name)return err(`نام محصول کد ${code} خالی است.`);seen.add(code);const rp=parseInt(p.rep,10);if(String(p.rep||"").trim()&&!(rp>=1&&rp<=20))return err(`تکرار مجاز لات/سریال برای ${code} باید عددی بین ۱ تا ۲۰ باشد (یا خالی).`);const stl=[...new Set(String(p.st||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean))];if(stl.some(x=>x.length>30))return err(`نام ایستگاه‌های ${code} خیلی بلند است.`);prods.push({code,name,pack:parseInt(p.pack,10)||100,rep:rp>=1?rp:"",active:p.active==="خیر"?"خیر":"بله",st:stl.join("، ")});}
+  settings(){return needP("set",()=>ok({workSt:DB.workSt,products:DB.products,users:DB.users.map(u=>Object.assign({},u,{pin:"",hasPin:!!u.pin})),shifts:DB.shifts,rwReasons:DB.rwReasons,rot:Object.assign({day:"شنبه",dir:"prev"},DB.rot||{}),rotNext:(()=>{const R=DB.rot||{},s=rotStart(prodDay(),R.day||"شنبه");return addDays(s,7);})(),h3t:DB.h3t||{},h3:H3K.map(x=>x[1]),attPos:DB.attPos,shiftStart:DB.shiftStart}));},
+  saveSettings(d){return needP("set",()=>{let WS=DB.workSt;if(Array.isArray(d.workSt)){const seen=new Set();WS=d.workSt.map(x=>String(x||"").trim()).filter(x=>x&&!seen.has(x)&&seen.add(x));
+      if(!WS.length)return err("حداقل یک ایستگاه کاری لازم است.");if(WS.some(x=>x.length>30))return err("نام ایستگاه کاری خیلی بلند است.");}if(d.rotN!==undefined&&+d.rotN!==(+(DB.rot||{}).n||0))return err("در این فاصله شیفت‌ها چرخیده‌اند (خودکار یا توسط کاربر دیگر). صفحه‌ی تنظیمات را دوباره باز کنید تا شیفت‌های جدید را ببینید، بعد تغییرتان را دوباره بزنید.");const seen=new Set(),prods=[];for(const p of d.products){const code=String(p.code||"").trim().toUpperCase(),name=String(p.name||"").trim();if(!code&&!name)continue;
+      if(!/^[A-Z0-9]{1,10}$/.test(code))return err(`کد «${code||"خالی"}» باید ۱ تا ۱۰ حرف انگلیسی یا عدد باشد (بدون فاصله).`);if(seen.has(code))return err(`کد «${code}» تکراری است.`);if(!name)return err(`نام محصول کد ${code} خالی است.`);seen.add(code);const rp=parseInt(p.rep,10);if(String(p.rep||"").trim()&&!(rp>=1&&rp<=20))return err(`تکرار مجاز لات/سریال برای ${code} باید عددی بین ۱ تا ۲۰ باشد (یا خالی).`);const stw=[...new Set(String(p.st||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean))],bad=stw.filter(x=>!WS.includes(x));if(bad.length)return err(`ایستگاه «${bad.join("، ")}» برای ${code} در فهرست ایستگاه‌های کاری نیست.`);const stl=WS.filter(x=>stw.includes(x));prods.push({code,name,pack:parseInt(p.pack,10)||100,rep:rp>=1?rp:"",active:p.active==="خیر"?"خیر":"بله",st:stl.join("، ")});}
     const shifts=[...new Set(String(d.shifts||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean))];if(!shifts.length)return err("حداقل یک شیفت تعریف کنید.");
     const seenU=new Set(),users=[];for(const x of d.users){const name=String(x.name||"").trim();if(!name)continue;if(seenU.has(name))return err(`نام «${name}» تکراری است.`);if(!ROLES.includes(x.role))return err(`نقش «${name}» را انتخاب کنید.`);
       const st={};for(const[k,v]of Object.entries(x.st||{})){if(!STATIONS.includes(k))continue;const t=String(v??"").trim();if(t!==""&&!(Number(t)>=0))return err(`تارگت «${name}» در ${k} باید عدد باشد.`);st[k]=t;}
@@ -1165,6 +1174,7 @@ const H={
       const perms=login?PERM_KEYS.filter(k=>(x.perms||[]).includes(k)):[];seenU.add(name);const sh=String(x.shift||"").trim();if(sh&&!shifts.includes(sh))return err(`شیفت «${name}» در فهرست شیفت‌ها نیست.`);users.push({name,role:x.role,username:login?un:"",perms,shift:sh,pin:login?(x.pin?hashPin_(String(x.pin)):oldPin):"",st,active:x.active==="خیر"?"خیر":"بله"});}
     if(!users.some(x=>x.role==="مدیر"&&x.active==="بله"))return err("حداقل یک کاربر فعال با نقش «مدیر» لازم است.");if(!users.some(x=>x.active==="بله"&&x.perms.includes("set")))return err("حداقل یک کاربر فعال باید به تب «تنظیمات» دسترسی داشته باشد، وگرنه کسی نمی‌تواند تنظیمات را باز کند.");let h3t=null;if(d.h3t){h3t={};for(const[k,v]of Object.entries(d.h3t)){const t=String(v??"").trim();if(t==="")continue;const[st,sh,pc]=k.split("|");if(!H3K.some(x=>x[1]===st)||(pc&&!prod(pc)))continue;const n=Number(t);if(!(n>=0))return err(`تارگت ${st} شیفت ${sh} باید عدد باشد.`);h3t[k]=String(n);}}
     DB.products=prods;DB.users=users;DB.shifts=shifts;if(h3t)DB.h3t=h3t;
+    if(Array.isArray(d.workSt))DB.workSt=WS;
     if(Array.isArray(d.attPos)){const seen=new Set();DB.attPos=d.attPos.map(p=>({name:String(p.name||"").trim(),desc:String(p.desc||"").trim()})).filter(p=>p.name&&!seen.has(p.name)&&seen.add(p.name));}
     if(d.shiftStart&&typeof d.shiftStart==="object"){const o={};for(const[k,v]of Object.entries(d.shiftStart)){if(/^\d{1,2}:\d{2}$/.test(String(v).trim()))o[k]=String(v).trim().padStart(5,"0");}DB.shiftStart=o;}
     if(d.rot){const R0=DB.rot||{},on=!!d.rot.on,day=WEEK.includes(d.rot.day)?d.rot.day:"شنبه",dir=d.rot.dir==="next"?"next":"prev";
@@ -1201,7 +1211,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.09-e";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.10-a";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -2240,13 +2250,43 @@ $("#lgGo").onclick=loadLog;$("#lgBy").onchange=loadLog;$("#lgAct").onchange=load
 
 /* ---------- تنظیمات ---------- */
 let SET=null;
-async function initSet(){const r=await api("settings");if(!r.ok)return msg("#setMsg",esc(r.error),"bad");SET=r;drawSet();drawH3t();rotDraw();posDraw();$("#sRwR").value=(r.rwReasons||[]).join("، ");}
+async function initSet(){const r=await api("settings");if(!r.ok)return msg("#setMsg",esc(r.error),"bad");SET=r;wsDraw();drawSet();drawH3t();rotDraw();posDraw();wsUse();$("#sRwR").value=(r.rwReasons||[]).join("، ");}
 // ساعت شروع شیفت‌ها و پوزیشن‌های ساعت کار
 function posDraw(){const S=SET.shiftStart||{};$("#ssRow").innerHTML=(SET.shifts||[]).map(s=>`<div class="f"><label>شیفت ${esc(s)}</label><input type="time" data-ss="${esc(s)}" value="${esc(S[s]||"")}" style="width:120px"></div>`).join("");
   $("#posRows").innerHTML=(SET.attPos||[]).map(p=>posRow(p)).join("");}
 const posRow=p=>`<tr><td><input class="posN" value="${esc(p.name||"")}" placeholder="مثلاً وسط کار"></td><td><input class="posD" value="${esc(p.desc||"")}" placeholder="شرح وظیفه"></td><td><button class="btn sm" type="button" data-posdel>حذف</button></td></tr>`;
 $("#posAdd").onclick=()=>$("#posRows").insertAdjacentHTML("beforeend",posRow({}));
 $("#posRows").addEventListener("click",e=>{if(e.target.closest("[data-posdel]"))e.target.closest("tr").remove();});
+/* ---- ایستگاه‌های کاری (تنظیمات) و انتخاب ایستگاه‌های هر محصول ---- */
+const wsList=()=>$$("#wsRows .wsN").map(i=>i.value.trim()).filter(Boolean);
+const pStSplit=v=>String(v||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+function pStCell(v){const sel=pStSplit(v),L=(document.getElementById("wsRows")&&wsList().length?wsList():(SET&&SET.workSt)||[]);
+  return`<details class="pst"><summary>${sel.length?sel.map(x=>`<span class="pstc">${esc(x)}</span>`).join(""):'<span class="hint">انتخاب ایستگاه‌ها</span>'}</summary><div class="pstBox">${L.map(x=>`<label><input type="checkbox" value="${esc(x)}"${sel.includes(x)?" checked":""}> ${esc(x)}</label>`).join("")||'<span class="hint">اول ایستگاه کاری تعریف کنید</span>'}</div></details><input type="hidden" data-f="st" value="${esc(sel.join("، "))}">`;}
+function pStSync(td){const L=wsList(),ch=[...td.querySelectorAll(".pstBox input:checked")].map(x=>x.value);const v=L.filter(x=>ch.includes(x));td.querySelector('input[data-f="st"]').value=v.join("، ");
+  td.querySelector("summary").innerHTML=v.length?v.map(x=>`<span class="pstc">${esc(x)}</span>`).join(""):'<span class="hint">انتخاب ایستگاه‌ها</span>';}
+let PSTSIG="";function pStRedraw(force){const sig=wsList().join("|")+"#"+$$('#pRows input[data-f="st"]').map(h=>h.value).join("|");if(!force&&sig===PSTSIG){wsUse();return;}PSTSIG=sig;$$("#pRows td").forEach(td=>{const h=td.querySelector('input[data-f="st"]');if(!h)return;const op=td.querySelector("details").open;td.innerHTML=pStCell(h.value);td.querySelector("details").open=op;});wsUse();}
+function wsUse(){const n={};$$('#pRows input[data-f="st"]').forEach(h=>pStSplit(h.value).forEach(x=>n[x]=(n[x]||0)+1));$$("#wsRows tr").forEach(tr=>{const x=tr.querySelector(".wsN").value.trim();tr.querySelector(".wsU").textContent=n[x]?fa(n[x])+" محصول":"—";});}
+const wsRow=x=>`<tr><td class="n wsI"></td><td><input class="wsN" value="${esc(x||"")}" data-old="${esc(x||"")}" placeholder="مثلاً تیپ" style="width:170px"></td><td class="wsU hint">—</td><td style="white-space:nowrap"><button class="btn sm" type="button" data-wsup title="بالا">▲</button><button class="btn sm" type="button" data-wsdn title="پایین">▼</button><button class="btn sm" type="button" data-wsdel>حذف</button></td></tr>`;
+function wsDraw(){$("#wsRows").innerHTML=(SET.workSt||[]).map(wsRow).join("");wsNum();}
+function wsNum(){$$("#wsRows tr").forEach((tr,i)=>tr.querySelector(".wsI").textContent=fa(i+1));wsUse();}
+$("#wsAdd").onclick=()=>{$("#wsRows").insertAdjacentHTML("beforeend",wsRow(""));wsNum();const L=$$("#wsRows .wsN");L[L.length-1].focus();};
+$("#wsRows").addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;
+  if(e.target.closest("[data-wsup]")&&tr.previousElementSibling){tr.previousElementSibling.before(tr);}
+  else if(e.target.closest("[data-wsdn]")&&tr.nextElementSibling){tr.nextElementSibling.after(tr);}
+  else if(e.target.closest("[data-wsdel]")){const x=tr.querySelector(".wsN").value.trim(),n=$$('#pRows input[data-f="st"]').filter(h=>pStSplit(h.value).includes(x)).length;
+    if(n&&!confirmTwice(e.target.closest("[data-wsdel]"),`از ${fa(n)} محصول هم برداشته شود؟`))return;
+    $$('#pRows input[data-f="st"]').forEach(h=>{h.value=pStSplit(h.value).filter(y=>y!==x).join("، ");});tr.remove();}
+  else return;wsNum();pStRedraw();});
+// تغییر نام ایستگاه: در محصولاتی که انتخابش کرده‌اند هم عوض می‌شود
+$("#wsRows").addEventListener("change",e=>{const i=e.target.closest(".wsN");if(!i)return;const o=i.dataset.old,n=i.value.trim();if(o&&n&&o!==n)$$('#pRows input[data-f="st"]').forEach(h=>{h.value=pStSplit(h.value).map(y=>y===o?n:y).join("، ");});i.dataset.old=n;pStRedraw();});
+$("#pRows").addEventListener("change",e=>{if(e.target.closest(".pstBox")){pStSync(e.target.closest("td"));wsUse();}});
+document.addEventListener("click",e=>{$$("#pRows details.pst[open]").forEach(d=>{if(!d.contains(e.target))d.open=false;});});
+// فهرست انتخاب بیرون از جدولِ اسکرولی باز شود (fixed) و اگر پایین جا نیست رو به بالا
+function pstPlace(d){const b=d.querySelector(".pstBox"),r=d.querySelector("summary").getBoundingClientRect();
+  b.style.position="fixed";b.style.insetInlineStart="auto";b.style.left=Math.max(8,Math.min(r.right-Math.max(270,b.offsetWidth),innerWidth-b.offsetWidth-8))+"px";const h=b.offsetHeight,up=innerHeight-r.bottom<h+12&&r.top>h+12;b.style.top=(up?r.top-h-4:r.bottom+4)+"px";}
+document.addEventListener("toggle",e=>{const d=e.target;if(d instanceof HTMLElement&&d.matches("details.pst")&&d.open)pstPlace(d);},true);
+window.addEventListener("scroll",()=>{$$("#pRows details.pst[open]").forEach(pstPlace);},true);
+function confirmTwice(b,txt){if(b.classList.contains("armed"))return true;b.classList.add("armed");const t=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.isConnected){b.classList.remove("armed");b.textContent=t;}},4000);return false;}
 const readPos=()=>$$("#posRows tr").map(tr=>({name:tr.querySelector(".posN").value.trim(),desc:tr.querySelector(".posD").value.trim()})).filter(p=>p.name);
 const readSS=()=>{const o={};$$("#ssRow [data-ss]").forEach(i=>o[i.dataset.ss]=i.value);return o;};
 let ROTNOW=false;
@@ -2262,7 +2302,7 @@ function drawH3t(){const sh=SET.shifts||[],H=SET.h3t||{};$("#h3tHead").innerHTML
     P.map(p=>`<tr><td style="padding-right:22px">${esc(p.name)} <span class="hint">(${esc(p.code)})</span></td>${sh.map(x=>cell(st+"|"+x+"|"+p.code)).join("")}</tr>`).join("")).join("");}
 const readH3t=()=>{const o={};$$("#h3tRows [data-h3t]").forEach(i=>o[i.dataset.h3t]=i.value);return o;};
 const yn=v=>`<select data-f="active"><option${v!=="خیر"?" selected":""}>بله</option><option${v==="خیر"?" selected":""}>خیر</option></select>`;
-function drawSet(){$("#sShifts").value=SET.shifts.join("، ");$("#pRows").innerHTML=SET.products.map(p=>`<tr><td><input data-f="code" value="${esc(p.code)}" maxlength="10" class="ltr" style="width:120px;text-transform:uppercase"></td><td><input data-f="name" value="${esc(p.name)}" style="width:180px"></td><td><input data-f="pack" type="number" value="${esc(p.pack)}" style="width:90px"></td><td><input data-f="rep" type="number" min="1" max="20" value="${esc(p.rep??"")}" placeholder="${/میکرو\s*ست/.test(String(p.name||""))?"4":"—"}" style="width:80px"></td><td><input data-f="st" value="${esc(p.st||"")}" placeholder="مثلاً: تیپ، پانچ، مونتاژ" style="width:230px"></td><td>${yn(p.active)}</td></tr>`).join("");
+function drawSet(){$("#sShifts").value=SET.shifts.join("، ");$("#pRows").innerHTML=SET.products.map(p=>`<tr><td><input data-f="code" value="${esc(p.code)}" maxlength="10" class="ltr" style="width:120px;text-transform:uppercase"></td><td><input data-f="name" value="${esc(p.name)}" style="width:180px"></td><td><input data-f="pack" type="number" value="${esc(p.pack)}" style="width:90px"></td><td><input data-f="rep" type="number" min="1" max="20" value="${esc(p.rep??"")}" placeholder="${/میکرو\s*ست/.test(String(p.name||""))?"4":"—"}" style="width:80px"></td><td>${pStCell(p.st||"")}</td><td>${yn(p.active)}</td></tr>`).join("");
   const isL=u=>["مدیر","آمار"].includes(u.role);
   $("#lRows").innerHTML=SET.users.filter(isL).map(u=>{const pm=Array.isArray(u.perms)?u.perms:(u.role==="مدیر"?META.perms.map(x=>x[0]):["entry","trace","report"]);
     return`<tr><td><input data-f="name" value="${esc(u.name)}" style="width:150px"></td><td><select data-f="role" style="width:90px">${["مدیر","آمار"].map(r=>`<option${r===u.role?" selected":""}>${r}</option>`).join("")}</select></td>
@@ -2284,7 +2324,7 @@ $("#uAdd").onclick=()=>{SET.users=allUsers();SET.shifts=$("#sShifts").value.spli
 $("#lAdd").onclick=()=>{SET.users=allUsers();SET.shifts=$("#sShifts").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);SET.users.push({name:"",role:"آمار",username:"",pin:"",perms:["entry","trace","report"],st:{},active:"بله"});drawSet();};
 // دکمه‌ی ذخیره زیر هر جدول؛ همه‌ی تنظیمات با هم ذخیره می‌شود و پیام کنار همان دکمه می‌آید
 $$(".setSaveBtn").forEach(b=>b.onclick=async()=>{const m="#"+b.dataset.msg;$$(".setSaveBtn").forEach(x=>x.disabled=true);
-  const r=await api("saveSettings",{products:readRows("#pRows"),users:allUsers(),shifts:$("#sShifts").value,h3t:readH3t(),rwReasons:$("#sRwR").value,attPos:readPos(),shiftStart:readSS(),rot:{on:$("#rotOn").checked,day:$("#rotDay").value,dir:$("#rotDir").value},rotNow:ROTNOW,rotN:+((SET.rot||{}).n||0)});ROTNOW=false;$$(".setSaveBtn").forEach(x=>x.disabled=false);
+  const r=await api("saveSettings",{workSt:wsList(),products:readRows("#pRows"),users:allUsers(),shifts:$("#sShifts").value,h3t:readH3t(),rwReasons:$("#sRwR").value,attPos:readPos(),shiftStart:readSS(),rot:{on:$("#rotOn").checked,day:$("#rotDay").value,dir:$("#rotDir").value},rotNow:ROTNOW,rotN:+((SET.rot||{}).n||0)});ROTNOW=false;$$(".setSaveBtn").forEach(x=>x.disabled=false);
   if(!r.ok)return msg(m,esc(r.error),"bad");META=await api("meta");ME=META.user;showApp();if(current==="set"){["#setMsgP","#setMsgS","#setMsgL","#setMsg"].forEach(x=>msg(x,""));msg(m,"تنظیمات ذخیره شد."+(r.warn?"<br>"+esc(r.warn):""),r.warn?"warn":"ok");}});
 // جستجو و فیلتر اپراتورها (ردیف‌های پنهان هم ذخیره می‌شوند)
 function uFilter(){const q=$("#uSearch").value.trim().replace(/ي/g,"ی").replace(/ك/g,"ک"),f=$("#uFilter").value;let n=0,all=0;
