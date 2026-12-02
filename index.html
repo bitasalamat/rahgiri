@@ -606,7 +606,7 @@ const today=()=>jStr(new Date());
 const workDay=t=>{const d=String(t).slice(0,10),h=parseInt(String(t).slice(11,13),10);return h<6?addDays(d,-1):d;};
 // روز کاری هر ثبت: اگر برای روز کاری گذشته ثبت شده (برگه‌ی جامانده)، همان روز؛ وگرنه از زمان ثبت (۶ صبح تا ۶ صبح)
 const recDay=r=>r.wd||workDay(r.t);
-const SERVER_VER="1405.09.10-a";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.11-a";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1047,14 +1047,17 @@ const H={
     return ok({own:!isMgr(u),lots:lots.slice(0,50).map(l=>({lot:l,info:lotInfo(l),asm:DB.asm.filter(r=>r.lot===l&&mine(u,r)),test:DB.test.filter(r=>r.lot===l&&mine(u,r)),coil:DB.coil.filter(r=>r.lot===l&&mine(u,r)),jet:DB.jet.filter(r=>r.lot===l&&mine(u,r)),sew:DB.sew.filter(r=>r.lot===l&&mine(u,r)),carton:DB.carton.filter(r=>r.lot===l&&mine(u,r)),gen:(DB.gen||[]).filter(r=>r.lot===l&&mine(u,r))}))});});},
   // تارگت ایستگاهی: یک عدد برای هر ایستگاه که تارگت تک‌تک کسانی است که آن روز (روز تولید) در آن ایستگاه کار کرده‌اند. QC تارگت ندارد.
   targets(d){return needP("target",()=>{const date=normDate(d.date)||prodDay();const act=actuals(date,date);
-    const stations=STATIONS.filter(s=>s!=="QC").map(st=>({st,workers:Object.values(act).filter(a=>a.station===st).map(a=>({name:a.name,shift:mainShift(a,a.name),packs:a.packs,pcs:a.pcs,by:a.by}))}));
+    // ایستگاه‌ها: سالن ۲ + ایستگاه‌های تعریف‌شده‌ی محصولات (تیپ، پانچ و…)؛ هر ایستگاه فقط محصولاتی را دارد که در تنظیمات آن را انتخاب کرده‌اند
+    const AP=DB.products.filter(p=>active(p)),GS=DB.workSt.filter(st=>!OWN_ST.includes(st)&&AP.some(p=>(pStations(p.code)||[]).includes(st)));
+    const stCodes={};[...STATIONS.filter(s=>s!=="QC"),...GS,...H3K.map(x=>x[1])].forEach(st=>{stCodes[st]=AP.filter(p=>{const L=pStations(p.code);return L?L.includes(st):OWN_ST.includes(st);}).map(p=>p.code);});
+    const stations=[...STATIONS.filter(s=>s!=="QC"),...GS].map(st=>({st,gen:GS.includes(st),workers:Object.values(act).filter(a=>a.station===st).map(a=>({name:a.name,shift:mainShift(a,a.name),packs:a.packs,pcs:a.pcs,by:a.by}))}));
     // عملکرد هر «ایستگاه|محصول|شیفت» برای مقایسه با برنامه
     const planAct={};Object.values(actualsS(date,date)).forEach(a=>{if(a.station.startsWith("QC"))return;Object.entries(a.by).forEach(([c,b])=>{const k=a.station+"|"+c+"|"+a.shift;const o=planAct[k]||(planAct[k]={packs:0,pcs:0});o.packs+=b.packs;o.pcs+=b.pcs;});});h3Act(date,planAct);
-    return ok({stations,h3:H3K.map(x=>x[1]),h3t:DB.h3t||{},products:DB.products.filter(p=>active(p)).map(p=>({code:p.code,name:p.name})),shifts:DB.shifts,pT:PT(date),plans:PL(date),planAct,date,weekday:weekday(date),stT:DB.stTargets[TD(date)]||{},from:TD(date)!==date?TD(date):"",prev:addDays(date,-1),next:addDays(date,1)});});},
+    return ok({stations,stCodes,h3:H3K.map(x=>x[1]),h3t:DB.h3t||{},products:DB.products.filter(p=>active(p)).map(p=>({code:p.code,name:p.name})),shifts:DB.shifts,pT:PT(date),plans:PL(date),planAct,date,weekday:weekday(date),stT:DB.stTargets[TD(date)]||{},from:TD(date)!==date?TD(date):"",prev:addDays(date,-1),next:addDays(date,1)});});},
   setTargets(d){return needP("target",()=>{const date=normDate(d.date);if(!date)return err("تاریخ معتبر نیست.");const t={};const src=TD(date);TDreset();
     for(const[k,v]of Object.entries(d.values||{})){if(String(v).trim()==="")continue;const n=Number(v);if(!(n>=0))return err(`تارگت «${k.replace("|"," در ")}» باید عدد باشد.`);t[k]=String(n);}
     for(const v of Object.values(d.units||{}))if(!UNITS.includes(v))return err("واحد سنجش معتبر نیست.");for(const[k,v]of Object.entries(d.units||{}))setUnit(k,date,v);
-    const stT={};for(const[st,o]of Object.entries(d.st||{})){if(!STATIONS.includes(st)||st==="QC")continue;const t=String(o.v??"").trim();const n=Number(t);if(t!==""&&!(n>=0))return err(`تارگت ایستگاه ${st} باید عدد باشد.`);stT[st]={v:t===""?"":String(n),u:UNITS.includes(o.u)?o.u:"عدد"};}
+    const stT={};for(const[st,o]of Object.entries(d.st||{})){if((!STATIONS.includes(st)&&!DB.workSt.includes(st))||st==="QC")continue;const t=String(o.v??"").trim();const n=Number(t);if(t!==""&&!(n>=0))return err(`تارگت ایستگاه ${st} باید عدد باشد.`);stT[st]={v:t===""?"":String(n),u:UNITS.includes(o.u)?o.u:"عدد"};}
     const pn={};for(const[k,v]of Object.entries(d.pt||{})){const t=String(v??"").trim();if(t==="")continue;const n=Number(t);const[st,c]=k.split("|");if(!(n>=0))return err(`تارگت ${st} برای ${(prod(c)||{}).name||c} باید عدد باشد.`);pn[k]=String(n);}
     const pl={};for(const[k,v]of Object.entries(d.plans||{})){const t=String(v??"").trim();if(t==="")continue;const n=Number(t);const[st,c,sh]=k.split("|");if(!(n>=0))return err(`برنامه‌ی ${st} / ${(prod(c)||{}).name||c} / شیفت ${sh} باید عدد باشد.`);pl[k]=String(n);}
     const old=DB.targets[date]||{};const ch=[];if(d.values){new Set([...Object.keys(old),...Object.keys(t)]).forEach(k=>{if(old[k]!==t[k])ch.push(`${k.replace("|"," در ")}: از ${old[k]??"—"} به ${t[k]??"—"}`);});DB.targets[date]=t;}
@@ -1211,7 +1214,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.10-a";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.11-a";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -2185,18 +2188,20 @@ async function initTarget(date){const r=await api("targets",{date:date||$("#gDat
   const canEdit=ME.role==="مدیر";$("#gSave").hidden=$("#gCopy").hidden=!canEdit;const pn=c=>(r.products.find(p=>p.code===c)||{}).name||c;
   const ust=o=>["عدد","بسته"].map(u=>`<option${u===o?" selected":""}>${u}</option>`).join("");
   const inp=(attr,v,ph,w)=>canEdit?`<input type="number" min="0" ${attr} value="${esc(v)}" placeholder="${esc(ph)}" style="width:${w||100}px">`:(v===""?`<span class="hint">${esc(ph)}</span>`:fa(v));
-  $("#gRows").innerHTML=r.stations.map(({st,workers})=>{const T=r.stT[st]||{v:"",u:"عدد"};
-    return`<div class="stbox" data-st="${st}"><div class="sthd"><span class="pill p-acc">${st}</span>
+  const PS=st=>r.products.filter(p=>!r.stCodes||(r.stCodes[st]||[]).includes(p.code));   // فقط محصولاتی که این ایستگاه را دارند
+  const noP=n=>`<tr><td colspan="${n}" class="hint">هیچ محصولی این ایستگاه را ندارد (تنظیمات › محصولات › ایستگاه‌ها).</td></tr>`;
+  $("#gRows").innerHTML=r.stations.map(({st,workers,gen},si)=>{const T=r.stT[st]||{v:"",u:"عدد"};const prev=r.stations[si-1];
+    return`${gen&&!(prev&&prev.gen)?`<h3 class="hallhd">ایستگاه‌های محصول</h3>`:""}<div class="stbox" data-st="${st}"><div class="sthd"><span class="pill p-acc">${st}</span>
       <label>واحد ${canEdit?`<select data-stu="${st}" style="width:84px">${ust(T.u)}</select>`:`<b>${T.u}</b>`}</label>
       <label>تارگت هر نفر برای همه‌ی محصولات ${inp(`data-stv="${st}"`,T.v,"—")}</label><div class="stsum"></div></div>
       <div class="tw"><table><thead><tr><th>محصول</th><th>تارگت هر نفر</th><th>نفرات</th><th>عملکرد</th><th>تارگت کل</th><th>انحراف</th><th>تحقق</th></tr></thead><tbody>
-      ${r.products.map(p=>`<tr data-code="${p.code}"><td>${esc(p.name)} <span class="hint mono">${p.code}</span></td><td>${inp(`data-pt="${st}|${p.code}"`,r.pT[st+"|"+p.code]??"","همه",90)}</td><td class="n nn"></td><td class="n act"></td><td class="n tt"></td><td class="n dv"></td><td class="n pc"></td></tr>`).join("")}</tbody></table></div>
+      ${PS(st).length?"":noP(7)}${PS(st).map(p=>`<tr data-code="${p.code}"><td>${esc(p.name)} <span class="hint mono">${p.code}</span></td><td>${inp(`data-pt="${st}|${p.code}"`,r.pT[st+"|"+p.code]??"","همه",90)}</td><td class="n nn"></td><td class="n act"></td><td class="n tt"></td><td class="n dv"></td><td class="n pc"></td></tr>`).join("")}</tbody></table></div>
       <details${workers.length?"":" hidden"}><summary>نفرات کارکرده در این روز (${fa(workers.length)} نفر)</summary><div class="tw"><table><thead><tr><th>نام</th><th>محصولات</th><th>عملکرد</th><th>تارگت</th><th>انحراف</th><th>تحقق</th></tr></thead><tbody>
       ${workers.map((w,i)=>`<tr data-wi="${i}"><td>${esc(w.name)} <span class="hint">${esc(w.shift)}</span></td><td class="hint">${Object.keys(w.by).map(pn).join("، ")}</td><td class="n act"></td><td class="n tt"></td><td class="n dv"></td><td class="n pc"></td></tr>`).join("")}</tbody></table></div></details></div>`;}).join("");
   // برنامه‌ی تولید: هر ایستگاه یک جدول، ردیف = محصول، ستون = شیفت
-  const H3S=r.h3||[];$("#plRows").innerHTML=[...r.stations.map(x=>x.st),...H3S].map((st,i,all)=>(i===0?`<h3 class="hallhd">سالن ۲</h3>`:st===H3S[0]?`<h3 class="hallhd">سالن ۳ <span class="hint">(تارگت هر شیفت، به عدد)</span></h3>`:"")+`<div class="stbox" data-pst="${st}"><div class="sthd"><span class="pill p-acc">${st}</span><span class="hint pu"></span><div class="stsum"></div></div>
+  const H3S=r.h3||[],G1=(r.stations.find(x=>x.gen)||{}).st;$("#plRows").innerHTML=[...r.stations.map(x=>x.st),...H3S].map((st,i,all)=>(i===0?`<h3 class="hallhd">سالن ۲</h3>`:st===G1?`<h3 class="hallhd">ایستگاه‌های محصول</h3>`:st===H3S[0]?`<h3 class="hallhd">سالن ۳ <span class="hint">(تارگت هر شیفت، به عدد)</span></h3>`:"")+`<div class="stbox" data-pst="${st}"><div class="sthd"><span class="pill p-acc">${st}</span><span class="hint pu"></span><div class="stsum"></div></div>
     <div class="tw"><table><thead><tr><th>محصول</th>${r.shifts.map(sh=>`<th>شیفت ${esc(sh)}</th>`).join("")}<th>جمع روز</th></tr></thead><tbody>
-    ${r.products.map(p=>`<tr data-code="${p.code}"><td>${esc(p.name)}</td>${r.shifts.map(sh=>`<td class="plc" data-k="${st}|${p.code}|${esc(sh)}">${inp(`data-pl="${st}|${p.code}|${esc(sh)}"`,r.plans[st+"|"+p.code+"|"+sh]??"","—",90)}<small></small></td>`).join("")}<td class="plc tot"><small></small></td></tr>`).join("")}
+    ${PS(st).length?"":noP(r.shifts.length+2)}${PS(st).map(p=>`<tr data-code="${p.code}"><td>${esc(p.name)}</td>${r.shifts.map(sh=>`<td class="plc" data-k="${st}|${p.code}|${esc(sh)}">${inp(`data-pl="${st}|${p.code}|${esc(sh)}"`,r.plans[st+"|"+p.code+"|"+sh]??"","—",90)}<small></small></td>`).join("")}<td class="plc tot"><small></small></td></tr>`).join("")}
     <tr class="subtot"><td>جمع</td>${r.shifts.map(sh=>`<td class="plc stot" data-sh="${esc(sh)}"><small></small></td>`).join("")}<td class="plc gt"><small></small></td></tr></tbody></table></div></div>`).join("");
   r.stations.forEach(x=>tgSt(x.st));H3S.forEach(st=>{plSt(st,"عدد");const df=r.shifts.map(sh=>(r.h3t||{})[st+"|"+sh]!==undefined?`${sh} ${fa((r.h3t||{})[st+"|"+sh])}`:"").filter(Boolean);const pu=$(`#plRows .stbox[data-pst="${st}"] .pu`);if(pu)pu.textContent="واحد: عدد · "+(df.length?"پیش‌فرض تنظیمات: "+df.join("، ")+" (اگر اینجا برنامه بزنید، برنامه جایگزین می‌شود)":"پیش‌فرض در تنظیمات ثبت نشده");});msg("#gMsg","");}
 const tgPct=(a,t)=>t?`${fa(Math.round(a/t*1000)/10)}٪`:'<span class="hint">—</span>';
