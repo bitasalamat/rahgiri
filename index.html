@@ -87,6 +87,8 @@ input.ltr{direction:ltr;text-align:left;font-family:Consolas,"Vazirmatn",monospa
   #printArea .shPg.ov.ghost .shT td{border-color:transparent!important;color:transparent}#printArea .shPg.ov.ghost img{visibility:hidden}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .tw thead{position:sticky;top:0;z-index:4}
+.ctGrid{display:flex;flex-wrap:wrap;gap:6px 14px}.ctGrid label{display:inline-flex;align-items:center;gap:5px;background:var(--soft);border-radius:8px;padding:3px 8px;font-size:13px}.ctGrid input{width:74px;padding:3px 6px}.ctGrid i{font-style:normal;color:var(--muted);font-size:11px}.ctGrid em{font-style:normal;font-size:11px}
+.ctLines{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.ctBott td{background:#fdecec}
 details.pst{position:relative;min-width:200px}details.pst summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-height:34px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:var(--card)}
 details.pst summary::-webkit-details-marker{display:none}details.pst[open] summary{border-color:var(--acc)}.pstc{background:var(--acc-soft);color:var(--acc);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
 .pstBox{position:absolute;z-index:30;top:calc(100% + 4px);inset-inline-start:0;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,26,36,.15);padding:8px 10px;display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:4px 12px;min-width:270px}
@@ -428,6 +430,26 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
     </section>
 
     <!-- تارگت -->
+    <section id="v-ct" class="view" hidden>
+      <div class="card">
+        <h2>زمان‌سنجی و بالانس آنلاین خط</h2>
+        <p class="sub">برای هر ایستگاه و محصول «زمان استاندارد» (ثانیه برای هر عدد) تعریف کنید. سامانه از «ساعت کار» می‌داند هر نفر از چه ساعتی در کدام ایستگاه و روی کدام محصول کار کرده، و از «ثبت تولید» می‌داند چقدر تولید کرده؛ پس تا همین لحظه نشان می‌دهد چقدر جلو یا عقب است. اگر زمان استاندارد نزده باشید، از تارگت روزانه‌ی هر نفر (برای ۸ ساعت) حساب می‌شود.</p>
+        <div class="row" style="align-items:flex-end;gap:10px">
+          <div class="f"><label for="ctDay">روز کاری</label><input id="ctDay" class="ltr" style="width:130px"></div>
+          <button class="btn p" id="ctGo">به‌روزرسانی</button><span class="hint" id="ctNow"></span>
+        </div>
+        <div id="ctMsg"></div>
+        <h3 style="margin-top:14px">بالانس خط (نفراتی که همین الان سر کارند)</h3><div id="ctLine"></div>
+        <h3 style="margin-top:16px">هر نفر: جلو / عقب از زمان استاندارد</h3><div id="ctLive"></div>
+      </div>
+      <div class="card" id="ctEditCard">
+        <h2>زمان استاندارد هر ایستگاه (ثانیه برای هر عدد)</h2>
+        <p class="sub">ایستگاه‌های هر محصول از تنظیمات › محصولات می‌آید. خانه‌ی خالی یعنی زمان‌سنجی نشده.</p>
+        <div id="ctEdit"></div>
+        <div class="actions"><button class="btn p" id="ctSave">ذخیره‌ی زمان‌ها</button></div><div id="ctSaveMsg"></div>
+      </div>
+    </section>
+
     <section id="v-target" class="view" hidden>
       <div class="card">
         <h2>تارگت روزانه</h2>
@@ -606,7 +628,7 @@ const today=()=>jStr(new Date());
 const workDay=t=>{const d=String(t).slice(0,10),h=parseInt(String(t).slice(11,13),10);return h<6?addDays(d,-1):d;};
 // روز کاری هر ثبت: اگر برای روز کاری گذشته ثبت شده (برگه‌ی جامانده)، همان روز؛ وگرنه از زمان ثبت (۶ صبح تا ۶ صبح)
 const recDay=r=>r.wd||workDay(r.t);
-const SERVER_VER="1405.09.11-b";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.11-c";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -964,6 +986,27 @@ const H={
     // شیفت جاری از روی ساعت شروع شیفت‌ها
     const now=nowJ().slice(11),SS=DB.shiftStart||{},ord=S.map(x=>[x,SS[x]||"06:00"]).sort((a,b)=>a[1]<b[1]?-1:1);let cur=ord[ord.length-1][0];ord.forEach(([x,t])=>{if(t<=now)cur=x;});
     return ok({day,today:prodDay(),shifts:S,cur,rows:[...DEF,...TAIL],lots:Object.values(L).sort((a,b)=>a.lot<b.lot?-1:1)});});},
+  // ---------- زمان‌سنجی و بالانس آنلاین خط ----------
+  ctGet(){const u0=me();return needP(u0&&permsOf(u0).includes("target")?"target":"report",u=>{const DEF=["مونتاژ","تست","پیچش","جت پرینتر","دوخت","کارتن‌گذاری"];
+    return ok({ct:DB.ctimes,canEdit:permsOf(u).includes("target"),products:DB.products.filter(active).map(p=>({code:p.code,name:p.name,st:(pStations(p.code)||DEF).filter(x=>x!=="QC"),own:!!pStations(p.code)}))});});},
+  ctSave(d){return needP("target",u=>{const o={},old=DB.ctimes;for(const[k,v]of Object.entries(d.ct||{})){const t=String(v??"").trim();if(t==="")continue;const n=Number(t);const[st,c]=k.split("|");
+      if(!(n>0)||n>36000)return err(`زمان ${st} برای ${(prod(c)||{}).name||c} باید عددی بزرگ‌تر از صفر (ثانیه) باشد.`);o[k]=Math.round(n*10)/10;}
+    const ch=[...new Set([...Object.keys(old),...Object.keys(o)])].filter(k=>old[k]!==o[k]).map(k=>`${k.replace("|"," / ")}: ${old[k]??"—"} ← ${o[k]??"—"}`);DB.ctimes=o;if(ch.length)logEv(u.name,"زمان‌سنجی",ch.join(" · "));save();return ok({n:Object.keys(o).length});});},
+  // هر نفر در هر ایستگاه/محصول: زمان کار (از ساعت کار) در برابر زمانِ «کسب‌شده» = تولید × زمان استاندارد → چقدر جلو یا عقب است
+  lineLive(d){const u0=me();return needP(u0&&permsOf(u0).includes("report")?"report":"target",u=>{const day=normDate(d.day)||prodDay(),pd=prodDay(),now=nowJ(),CT=DB.ctimes;
+    const ctOf=(st,c,name)=>{const v=+CT[st+"|"+c];if(v>0)return{ct:v,src:"ct"};const t=tgFor(day,st,c);if(t>0&&unitOf(name,st,day)==="عدد")return{ct:Math.round(8*3600/t*10)/10,src:"tg"};return null;};
+    const R={},key=(n,st,c)=>n+"|"+st+"|"+c,row=(n,st,c,sh)=>R[key(n,st,c)]||(R[key(n,st,c)]={name:n,station:st,code:c,shift:sh||"",work:0,act:0,now:false});
+    const by={};ATTL().forEach(e=>{if(e.day===day)(by[e.name]=by[e.name]||[]).push(e);});const live={};
+    Object.entries(by).forEach(([n,ev])=>{ev.sort(attSort);const s=attSummary(ev,day===pd?now:null);s.segs.forEach(g=>{if(g.kind!=="work"||!g.station)return;const r=row(n,g.station,g.code||"",ev[0].shift);r.work+=g.min||0;if(g.open)r.now=true;});
+      if(s.state==="work"&&day===pd){const k=s.station+"|"+(s.code||"");(live[k]=live[k]||[]).push(n);}});
+    Object.values(actualsS(day,day,"",null,"reg")).forEach(a=>{if(a.station.startsWith("QC"))return;Object.entries(a.by||{}).forEach(([c,b])=>{const r=row(a.name,a.station,c,a.shift);r.act+=b.pcs||0;if(!r.shift)r.shift=a.shift;});});
+    const rows=Object.values(R).map(r=>{const p=prod(r.code),c=r.code?ctOf(r.station,r.code,r.name):null;const earned=c?r.act*c.ct/60:null;
+      return Object.assign(r,{product:p?p.name:"",ct:c?c.ct:null,src:c?c.src:"",std:c&&r.work?Math.floor(r.work*60/c.ct):null,earned:earned===null?null:Math.round(earned),gap:earned===null||!r.work?null:Math.round(earned-r.work),eff:earned===null||!r.work?null:Math.round(earned/r.work*1000)/10});});
+    // بالانس خط هر محصول: نفرات الان در هر ایستگاه، زمان مؤثر = زمان استاندارد ÷ تعداد نفر، گلوگاه = بیشترین زمان مؤثر
+    const codes=[...new Set([...rows.map(r=>r.code),...Object.keys(live).map(k=>k.split("|")[1])].filter(Boolean))];
+    const line=codes.map(c=>{const p=prod(c);const L=(pStations(c)||[...new Set(rows.filter(r=>r.code===c).map(r=>r.station))]).filter(x=>x!=="QC").map(st=>{const ppl=live[st+"|"+c]||[],v=+CT[st+"|"+c]||null;return{station:st,ct:v,ppl,eff:v&&ppl.length?Math.round(v/ppl.length*10)/10:null};});
+      const w=L.filter(x=>x.eff!==null),bott=w.length?w.reduce((m,x)=>x.eff>m.eff?x:m):null;return{code:c,product:p?p.name:c,stations:L,bott:bott?bott.station:"",cap:bott?Math.floor(3600/bott.eff):null,idle:L.filter(x=>x.ct&&!x.ppl.length).map(x=>x.station)};}).filter(x=>x.stations.some(s=>s.ppl.length||s.ct));
+    return ok({day,today:pd,now:now.slice(11),rows:rows.sort((a,b)=>(a.gap===null)-(b.gap===null)||(a.gap||0)-(b.gap||0)),line,ctN:Object.keys(CT).length});});},
   // گزارش ساعت کار: هم در تب گزارش (دسترسی گزارش) و هم پایین تب ساعت کار (دسترسی ثبت)
   attReport(d){const u0=me();return needP(u0&&permsOf(u0).includes("entry")?"entry":"report",u=>{let f=normDate(d.from)||prodDay(),t=normDate(d.to)||f;if(f>t)[f,t]=[t,f];const who=String(d.who||"").trim(),now=nowJ(),pd=prodDay();
     const by={};ATTL().forEach(e=>{if(e.day<f||e.day>t||(who&&e.name!==who))return;(by[e.name+"|"+e.day]=by[e.name+"|"+e.day]||[]).push(e);});
@@ -1214,7 +1257,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.11-b";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.11-c";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -1229,16 +1272,16 @@ $("#lPin").addEventListener("keydown",e=>{if(e.key==="Enter")$("#lGo").click();}
 // خروج: هر چه از کاربر قبلی روی صفحه مانده پاک می‌شود
 $("#logout").onclick=async()=>{await api("logout");["#recent","#qOut","#rOut","#lgRows","#gRows","#lRows","#uRows","#pRows"].forEach(x=>{const e=$(x);if(e)e.innerHTML="";});$$("[id$=_msg]").forEach(x=>x.innerHTML="");current="entry";boot();};
 
-const TABS=[["entry","ثبت تولید"],["att","ساعت کار"],["rework","دوباره‌کاری"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["log","لاگ فعالیت"],["set","تنظیمات"]];
+const TABS=[["entry","ثبت تولید"],["att","ساعت کار"],["rework","دوباره‌کاری"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["ct","زمان‌سنجی"],["log","لاگ فعالیت"],["set","تنظیمات"]];
 const can=p=>!!ME&&ME.perms.includes(p);
 const ONLINE=!!document.getElementById("cOff");   // اپ گوشی: بخش بررسی QC ندارد؛ ساعت کار و دوباره‌کاری روی خود گوشی ثبت و بعد ارسال می‌شوند
 let current="entry";
 function showApp(){verCheck();$("#loginView").hidden=true;$("#appView").hidden=false;$("#whoName").textContent=`${ME.name} · ${ME.role}`;
-  const mine=TABS.filter(t=>t[0]==="rework"||t[0]==="att"?can("entry"):can(t[0]));if(!mine.length){$("#tabs").innerHTML="";$$(".view").forEach(x=>x.hidden=true);return;}$("#tabs").innerHTML=mine.map(t=>`<button class="tab" role="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
+  const mine=TABS.filter(t=>t[0]==="rework"||t[0]==="att"?can("entry"):t[0]==="ct"?((can("report")||can("target"))&&ONLINE):can(t[0]));if(!mine.length){$("#tabs").innerHTML="";$$(".view").forEach(x=>x.hidden=true);return;}$("#tabs").innerHTML=mine.map(t=>`<button class="tab" role="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
   $("#xlsx").hidden=!can("xlsx");if(!mine.some(t=>t[0]===current))current="entry";open(current);}
 $("#xlsx").onclick=exportXlsx;
 $("#tabs").onclick=e=>{const b=e.target.closest(".tab");if(b)open(b.dataset.v);};
-function open(v){current=v;$$(".view").forEach(x=>x.hidden=x.id!=="v-"+v);$$(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));({entry:initEntry,att:initAtt,rework:initRework,trace:()=>($("#trBal").hidden?$("#q"):$("#bq")).focus(),report:initReport,target:initTarget,log:initLog,set:initSet})[v]();}
+function open(v){current=v;$$(".view").forEach(x=>x.hidden=x.id!=="v-"+v);$$(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));({entry:initEntry,att:initAtt,rework:initRework,trace:()=>($("#trBal").hidden?$("#q"):$("#bq")).focus(),report:initReport,target:initTarget,ct:initCt,log:initLog,set:initSet})[v]();}
 
 /* ---------- فرم‌ها ---------- */
 const FORMS={a:{card:"#cAsm",fn:"addAsm",ok:"مونتاژ ثبت شد",label:"ثبت مونتاژ",st:["مونتاژ"]},t:{card:"#cTest",fn:"addTest",ok:"تست و QC ثبت شد",label:"ثبت تست و QC",st:["تست","QC"]},c:{card:"#cCoil",fn:"addCoil",ok:"پیچش ثبت شد",label:"ثبت پیچش",st:["پیچش"]},j:{card:"#cJet",fn:"addJet",ok:"جت پرینتر ثبت شد",label:"ثبت جت پرینتر",st:["جت پرینتر"]},w:{card:"#cSew",fn:"addSew",ok:"دوخت ثبت شد",label:"ثبت دوخت",st:["دوخت"]},x:{card:"#cCarton",fn:"addCarton",ok:"کارتن‌گذاری ثبت شد",label:"ثبت کارتن‌گذاری",st:["کارتن‌گذاری"]},n:{card:"#cGen",fn:"addGen",ok:"ثبت شد",label:"ثبت",st:[],gen:true}};
@@ -1569,7 +1612,7 @@ function tEnhance(tb){if(tb.dataset.tkey||!tb.tHead||!tb.tBodies[0]||tb.closest(
   if(st.dir||st.f.some(Boolean))tApply(tb);}
 // تیک «انتخاب همه» در جدول ساعت کار: وقتی همه‌ی ردیف‌های پیدا (بعد از فیلتر) انتخاب شده باشند
 function atAllSync(){const al=document.getElementById("atAll");if(!al)return;const v=$$("#atOut tr[data-n]:not([hidden])");al.checked=v.length>0&&v.every(r=>ATSEL.has(r.dataset.n));}
-["#rOut","#atrOut","#atOut"].forEach(id=>{const el=$(id);if(!el)return;let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;el.querySelectorAll("table").forEach(tEnhance);if(id==="#atOut")atAllSync();});}).observe(el,{childList:true,subtree:true});});
+["#rOut","#atrOut","#atOut","#ctLive"].forEach(id=>{const el=$(id);if(!el)return;let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;el.querySelectorAll("table").forEach(tEnhance);if(id==="#atOut")atAllSync();});}).observe(el,{childList:true,subtree:true});});
 /* ---- برگه آمار روزانه (فرم BSP «آمار عملکرد تولید») ----
    برگه‌ی کامل یک بار (مثلاً در شیفت صبح) چاپ می‌شود؛ شیفت‌های بعد همان کاغذ را در چاپگر می‌گذارند و «فقط اعداد این شیفت» را چاپ می‌کنند. */
 // لوگوی فرم: «/» با «_» عوض شده، چون Apps Script هر «//» را حتی داخل متن، شروع توضیح حساب می‌کند و باقی خط را حذف می‌کند
@@ -1845,6 +1888,27 @@ function shRender(){const P=shPlan(),S=SH.shifts,sh=$("#shShift").value;
 function shPrint(){const P=shPlan(),on=new Set($$("#shList .shC").filter(c=>c.checked).map(c=>+c.dataset.i));const L=P.filter((p,i)=>on.has(i));if(!L.length)return msg("#shList","لاتی برای چاپ انتخاب نشده.","warn");
   $("#printArea").innerHTML=L.map(p=>shPage(p,false)).join("");document.body.classList.add("printing");const done=()=>{document.body.classList.remove("printing");$("#printArea").innerHTML="";window.removeEventListener("afterprint",done);};
   window.addEventListener("afterprint",done);setTimeout(()=>{window.print();setTimeout(()=>{if(document.body.classList.contains("printing"))done();},1500);},60);}
+/* ---- زمان‌سنجی و بالانس آنلاین خط ---- */
+let CTD=null;
+const hmS=m=>{const a=Math.abs(Math.round(m)),h=Math.floor(a/60),mm=a%60;return(h?fa(h)+":"+String(mm).padStart(2,"0").replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]):fa(mm)+" دقیقه");};
+const gapCell=g=>g===null?'<span class="hint">—</span>':g>=0?`<b style="color:var(--ok)">${hmS(g)} جلو</b>`:`<b style="color:var(--bad)">${hmS(g)} عقب</b>`;
+async function initCt(){if(!$("#ctDay").value)$("#ctDay").value=META.prodDay;await ctLoadEdit();ctLive();}
+async function ctLoadEdit(){const r=await api("ctGet",{});if(!r.ok)return msg("#ctSaveMsg",esc(r.error),"bad");CTD=r;$("#ctEditCard").hidden=false;
+  $("#ctEdit").innerHTML=`<div class="tw"><table class="nosortT"><thead><tr><th>محصول</th><th>ایستگاه‌ها و زمان استاندارد (ثانیه)</th></tr></thead><tbody>${r.products.map(p=>`<tr><td style="white-space:nowrap"><b>${esc(p.name)}</b> <span class="hint mono">${esc(p.code)}</span>${p.own?"":'<br><span class="hint">ایستگاه‌های پیش‌فرض</span>'}</td>
+    <td><div class="ctGrid">${p.st.map(st=>`<label><span>${esc(st)}</span><input type="number" min="0" step="0.1" class="ltr" data-ct="${esc(st)}|${esc(p.code)}" value="${r.ct[st+"|"+p.code]??""}" placeholder="—"${r.canEdit?"":" disabled"}> <i>ثانیه</i>${r.ct[st+"|"+p.code]?`<em class="hint">${fa(Math.floor(3600/r.ct[st+"|"+p.code]))}/ساعت</em>`:""}</label>`).join("")}</div></td></tr>`).join("")}</tbody></table></div>`;
+  $("#ctSave").hidden=!r.canEdit;}
+$("#ctSave").onclick=async()=>{const ct={};$$("#ctEdit [data-ct]").forEach(i=>{if(i.value.trim())ct[i.dataset.ct]=i.value.trim();});const r=await api("ctSave",{ct});if(!r.ok)return msg("#ctSaveMsg",esc(r.error),"bad");msg("#ctSaveMsg",`ذخیره شد (${fa(r.n)} زمان).`,"ok");ctLoadEdit();ctLive();};
+async function ctLive(){const r=await api("lineLive",{day:$("#ctDay").value});if(!r.ok)return msg("#ctMsg",esc(r.error),"bad");msg("#ctMsg","");
+  $("#ctNow").textContent=r.day===r.today?`محاسبه تا ساعت ${r.now} · هر دقیقه خودکار به‌روز می‌شود`:`روز ${r.day} (کامل)`;
+  $("#ctLine").innerHTML=r.line.length?`<div class="ctLines">${r.line.map(l=>`<div class="kpi"><div class="kt">${esc(l.product)} <span class="hint mono">${esc(l.code)}</span></div>
+    <table class="mini"><thead><tr><th>ایستگاه</th><th class="n">زمان استاندارد</th><th class="n">نفر الان</th><th class="n">زمان مؤثر</th></tr></thead><tbody>${l.stations.map(s=>`<tr${s.station===l.bott?' class="ctBott"':""}><td>${esc(s.station)}${s.station===l.bott?' <span class="pill p-bad">گلوگاه</span>':""}</td><td class="n">${s.ct?fa(s.ct)+" ث":"—"}</td><td class="n" title="${esc(s.ppl.join("، "))}">${s.ppl.length?fa(s.ppl.length):(s.ct?'<span style="color:var(--bad)">۰</span>':"—")}</td><td class="n">${s.eff!==null?fa(s.eff)+" ث":"—"}</td></tr>`).join("")}</tbody></table>
+    <small>${l.cap?`ظرفیت فعلی خط: <b>${fa(l.cap)}</b> عدد در ساعت (محدود به ${esc(l.bott)})`:"برای حساب ظرفیت، زمان استاندارد ایستگاه‌ها را بزنید."}${l.idle.length?`<br><span style="color:var(--bad)">بدون نفر: ${l.idle.map(esc).join("، ")}</span>`:""}</small></div>`).join("")}</div>`:'<p class="hint">کسی الان با محصول مشخص سر کار نیست.</p>';
+  $("#ctLive").innerHTML=r.rows.length?`<div class="tw"><table><thead><tr><th>نام</th><th>شیفت</th><th>ایستگاه</th><th>محصول</th><th class="n">زمان کار</th><th class="n">زمان استاندارد</th><th class="n">تولید باید</th><th class="n">تولید شده</th><th class="n">زمان کسب‌شده</th><th>جلو / عقب</th><th class="n">راندمان</th></tr></thead><tbody>
+    ${r.rows.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.now?' <span class="pill p-ok">الان</span>':""}</td><td>${esc(x.shift||"—")}</td><td>${esc(x.station)}</td><td>${esc(x.product||"—")}</td><td class="n">${x.work?hmS(x.work):'<span class="hint">ساعت کار ثبت نشده</span>'}</td>
+    <td class="n">${x.ct?fa(x.ct)+" ث"+(x.src==="tg"?' <span class="hint">(از تارگت)</span>':""):"—"}</td><td class="n">${x.std===null?"—":fa(x.std)}</td><td class="n">${fa(x.act)}</td><td class="n">${x.earned===null?"—":hmS(x.earned)}</td><td>${gapCell(x.gap)}</td><td class="n">${x.eff===null?"—":fa(x.eff)+"٪"}</td></tr>`).join("")}</tbody></table></div>`:'<p class="hint">برای این روز ساعت کار یا تولیدی ثبت نشده است.</p>';}
+$("#ctGo").onclick=ctLive;$("#ctDay").addEventListener("change",ctLive);
+{const i=$("#ctDay");i.classList.add("jdate");i.setAttribute("autocomplete","off");i.addEventListener("focus",()=>jOpen(i));i.addEventListener("click",()=>jOpen(i));}
+setInterval(()=>{if(current==="ct"&&!document.hidden&&$("#ctDay").value===META.prodDay)ctLive();},60000);
 let ATEDIT=0;
 // فرم اصلاح یک رویداد: ساعت + (ایستگاه و محصول) یا (علت توقف)
 function atEdForm(e){const sm=e.type==="start"||e.type==="move",rs=e.type==="stop"||e.type==="leave";const R=(ATB&&ATB.reasons)||[];
@@ -1926,11 +1990,11 @@ setInterval(()=>{if(current==="att"&&!document.hidden&&!ATSEL.size&&!ATOPEN)init
 // گزارش «ساعت کار»
 async function drawAtt(){$("#rOut").innerHTML='<p class="hint">در حال خواندن…</p>';const r=await api("attReport",{from:$("#rFrom").value,to:$("#rTo").value,who:$("#rWho").value});if(!r.ok)return msg("#rOut",esc(r.error),"bad");
   if(!r.rows.length){$("#rOut").innerHTML=`<div class="msg ok" style="margin-top:12px">از ${esc(r.from)} تا ${esc(r.to)} ساعت کاری ثبت نشده است.</div>`;return;}
-  const P={};r.rows.forEach(x=>{const o=P[x.name]||(P[x.name]={name:x.name,days:0,work:0,stop:0,st:{},rs:{},prod:{}});o.days++;o.work+=x.work;o.stop+=x.stop;Object.entries(x.byStation).forEach(([k,v])=>o.st[k]=(o.st[k]||0)+v);Object.entries(x.byReason).forEach(([k,v])=>o.rs[k]=(o.rs[k]||0)+v);Object.entries(x.prod).forEach(([k,v])=>o.prod[k]=(o.prod[k]||0)+v);});
+  const P={};r.rows.forEach(x=>{const o=P[x.name]||(P[x.name]={name:x.name,days:0,work:0,stop:0,st:{},rs:{},prod:{},sh:new Set()});o.days++;if(x.shift)o.sh.add(x.shift);o.work+=x.work;o.stop+=x.stop;Object.entries(x.byStation).forEach(([k,v])=>o.st[k]=(o.st[k]||0)+v);Object.entries(x.byReason).forEach(([k,v])=>o.rs[k]=(o.rs[k]||0)+v);Object.entries(x.prod).forEach(([k,v])=>o.prod[k]=(o.prod[k]||0)+v);});
   const rate=(pcs,min)=>min>=15&&pcs?fa(Math.round(pcs/(min/60))):"—";
   $("#rOut").innerHTML=`<h3>ساعت کار هر نفر <span class="hint">(${esc(r.from)} تا ${esc(r.to)})</span></h3>
-  <div class="tw"><table><thead><tr><th>نام</th><th class="n">روز</th><th class="n">جمع کار</th><th>به تفکیک ایستگاه (ساعت · تولید در ساعت)</th><th class="n">جمع توقف</th><th>علت توقف‌ها</th></tr></thead><tbody>
-  ${Object.values(P).sort((a,b)=>b.work-a.work).map(o=>`<tr><td><b>${esc(o.name)}</b></td><td class="n">${fa(o.days)}</td><td class="n"><b>${dur(o.work)}</b></td><td>${Object.entries(o.st).map(([k,v])=>`<span class="atEv">${esc(k)}: ${dur(v)} · ${rate(o.prod[k],v)} <span class="hint">عدد/ساعت</span></span>`).join("")}</td><td class="n">${o.stop?dur(o.stop):"—"}</td><td>${Object.entries(o.rs).map(([k,v])=>`<span class="atEv">${esc(k)}: ${dur(v)}</span>`).join("")||"—"}</td></tr>`).join("")}</tbody></table></div>
+  <div class="tw"><table><thead><tr><th>نام</th><th>شیفت</th><th class="n">روز</th><th class="n">جمع کار</th><th>به تفکیک ایستگاه (ساعت · تولید در ساعت)</th><th class="n">جمع توقف</th><th>علت توقف‌ها</th></tr></thead><tbody>
+  ${Object.values(P).sort((a,b)=>b.work-a.work).map(o=>`<tr><td><b>${esc(o.name)}</b></td><td>${[...o.sh].map(esc).join("، ")||"—"}</td><td class="n">${fa(o.days)}</td><td class="n"><b>${dur(o.work)}</b></td><td>${Object.entries(o.st).map(([k,v])=>`<span class="atEv">${esc(k)}: ${dur(v)} · ${rate(o.prod[k],v)} <span class="hint">عدد/ساعت</span></span>`).join("")}</td><td class="n">${o.stop?dur(o.stop):"—"}</td><td>${Object.entries(o.rs).map(([k,v])=>`<span class="atEv">${esc(k)}: ${dur(v)}</span>`).join("")||"—"}</td></tr>`).join("")}</tbody></table></div>
   <h3 style="margin-top:16px">جزئیات هر روز (چه ساعتی، کدام ایستگاه)</h3>
   <div class="tw"><table><thead><tr><th>روز</th><th>نام</th><th>شیفت</th><th>خط زمانی</th><th class="n">کار</th><th class="n">توقف</th></tr></thead><tbody>
   ${r.rows.map(x=>`<tr><td class="mono">${esc(x.day)}</td><td>${esc(x.name)}</td><td>${esc(x.shift||"—")}</td><td>${x.leave?`<span class="pill p-bad">${esc(x.leave)}</span> `:""}${x.segs.map(s=>`<span class="atSeg ${s.kind}">${s.kind==="work"?esc(s.station):"⏸ "+esc(s.reason)} <span class="mono">${esc(hm(s.from))}–${s.open?"…":esc(hm(s.to))}</span>${s.min?` <span class="hint">(${dur(s.min)})</span>`:""}</span>`).join("")}</td><td class="n">${x.work?dur(x.work):"—"}</td><td class="n">${x.stop?dur(x.stop):"—"}</td></tr>`).join("")}</tbody></table></div>`;}
