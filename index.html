@@ -544,7 +544,10 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
           <div class="f"><label for="gDate">تاریخ</label><div class="datebox"><button class="btn sm" id="gPrev" aria-label="روز قبل">›</button><input id="gDate" class="ltr"><button class="btn sm" id="gNext" aria-label="روز بعد">‹</button></div></div>
           <span class="hint" id="gDay"></span>
         </div>
-        <div id="gRows"></div>
+        <h2 style="margin-top:14px">برنامه‌ی کلی روز: هر محصول در هر شیفت</h2>
+        <p class="sub">فقط برنامه‌ی هر محصول را برای هر شیفت (به <b>عدد</b>) بزنید؛ همین عدد خودکار برای همه‌ی ایستگاه‌های آن محصول (طبق تنظیمات › محصولات) در «برنامه‌ی تولید» پایین گذاشته می‌شود — برای ایستگاهی که واحدش «بسته» است، به بسته تبدیل می‌شود. گزارش عملکرد، تارگت شیفت‌ها، برگه‌ی آمار و مرخصی مجاز همه از همین برنامه حساب می‌شوند. اگر ایستگاهی عدد متفاوت لازم دارد، بعد از این در جدول همان ایستگاه پایین عوضش کنید و ذخیره بزنید.</p>
+        <div id="gpRows"></div>
+        <div id="gRows" style="margin-top:18px"></div>
         <h2 style="margin-top:22px">برنامه‌ی تولید (تارگت هر شیفت)</h2>
         <p class="sub">برنامه‌ی هر شیفت برای هر محصول در هر ایستگاه (به واحد همان ایستگاه). ایستگاه‌های سالن ۳ (جت پرینتر، دوخت، کارتن‌گذاری) هم اینجا تارگت هر شیفت را می‌گیرند، به عدد. زیر هر خانه، عملکرد ثبت‌شده و انحراف از برنامه دیده می‌شود و همین عدد تارگت کارت‌های شیفت در گزارش عملکرد است.</p>
         <div id="plRows"></div>
@@ -711,7 +714,7 @@ window.Backend=(function(){
 const PWA=(()=>{try{return JSON.parse(localStorage.getItem("rahgiri-pwa")||"null");}catch(e){return null;}})();
 const BAKED=PWA&&PWA.data?PWA.data:{at:"",me:"",username:"",users:[],products:[],shifts:["صبح"]};
 const KEY="rahgiri-offline-"+(BAKED.username||"form");
-const PERMS=[["entry","ثبت تولید"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["log","لاگ فعالیت"],["set","تنظیمات"],["xlsx","دریافت اکسل"],["qc","QC و کاردکس کالا"],["waste","ضایعات"]],PERM_KEYS=PERMS.map(x=>x[0]);
+const PERMS=[["entry","ثبت تولید"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["log","لاگ فعالیت"],["set","تنظیمات"],["xlsx","دریافت اکسل"],["qc","QC و کاردکس کالا"],["waste","ضایعات"],["hr","آنالیز پرسنل"]],PERM_KEYS=PERMS.map(x=>x[0]);
 const ROLES=["اپراتور","آمار","مدیر"],STATIONS=["مونتاژ","تست","QC","پیچش"];
 const p2=n=>String(n).padStart(2,"0");
 function g2j(gy,gm,gd){const g=[0,31,59,90,120,151,181,212,243,273,304,334];const gy2=gm>2?gy+1:gy;let days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+g[gm-1];let jy=-1595+33*Math.floor(days/12053);days%=12053;jy+=4*Math.floor(days/1461);days%=1461;if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365;}let jm,jd;if(days<186){jm=1+Math.floor(days/31);jd=1+days%31;}else{jm=7+Math.floor((days-186)/30);jd=1+(days-186)%30;}return[jy,jm,jd];}
@@ -729,7 +732,7 @@ const BUILT_ST=["مونتاژ","تست","QC","پیچش","جت پرینتر","د�
 const stCanon=s=>{const t=String(s||"").trim(),k=stKey_(t);return BUILT_ST.find(b=>stKey_(b)===k)||t;};
 // محصولی که در تنظیماتش ایستگاه «تست» ندارد (مثل ساکشن): پیچش بدون تست ثبت می‌شود
 const hasTest_=c=>{const L=pStations(c);return !L||L.includes("تست");};
-const SERVER_VER="1405.09.14-d";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.14-f";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1215,7 +1218,7 @@ const H={
     PD.forEach(([j,day,k])=>{const key=j?"pTargets":"plans";const O=Object.assign({},DB[key]);const o=Object.assign({},O[day]);const p=k.split("|");p[1]=tc;const nk=p.join("|");o[nk]=String((+(o[nk]||0))+(+o[k]||0));delete o[k];O[day]=o;DB[key]=O;});TDreset();
     logEv(u.name,"انتقال ثبت‌ها به محصول دیگر",`از «${A.name}» به «${B.name}» · ${f} تا ${t} · ایستگاه‌ها: ${[...S].join("، ")} · ${G.length} ثبت، ${T.length} رویداد ساعت کار، ${PD.length} خانه‌ی برنامه/تارگت`);save();return ok(sum);});},
   // مرخصی هر نفر در هر ماه: مرخصی روزانه (روز) + مرخصی ساعتی (توقف با علت «مرخصی ساعتی»، تبدیل به روز). مانده یا اضافه‌ی هر ماه به ماه بعد می‌رود
-  leaveReport(d){return needP("report",u=>{const C=DB.leaveCfg,pd=prodDay(),cm=pd.slice(0,7);let mon=/^\d{4}\/\d{2}$/.test(String(d.month||""))?String(d.month):cm;
+  leaveReport(d){return needP("hr",u=>{const C=DB.leaveCfg,pd=prodDay(),cm=pd.slice(0,7);let mon=/^\d{4}\/\d{2}$/.test(String(d.month||""))?String(d.month):cm;
     const A=DB.att||[];const first=A.reduce((m,e)=>!m||e.day<m?e.day:m,"");let start=C.start||(first?first.slice(0,7):cm);if(start>mon)start=mon;
     const nextM=m=>{let[y,mm]=m.split("/").map(Number);mm++;if(mm>12){mm=1;y++;}return y+"/"+String(mm).padStart(2,"0");};
     const months=[];for(let m=start,i=0;m<=mon&&i<60;m=nextM(m),i++)months.push(m);
@@ -1229,7 +1232,7 @@ const H={
       return{name:n,shift:us.shift||"",st:us.st||"",open:+(C.open[n]||0),hist,cur:hist[hist.length-1]};}).sort((a,b)=>a.name.localeCompare(b.name,"fa"));
     return ok({month:mon,months,cfg:C,canSet:permsOf(u).includes("set"),rows,today:pd});});},
   // ظرفیت مرخصی یک روز: نیروی لازم هر شیفت از برنامه‌ی تولید (تارگت شیفت) × زمان استاندارد (زمان‌سنجی)، یا برنامه ÷ تارگت هر نفر؛ مرخصی مجاز = نفرات شیفت − مرخصی‌های ثبت‌شده − نیروی لازم
-  leaveCap(d){return needP("report",u=>{const day=normDate(d.day)||prodDay(),C=DB.leaveCfg,CT=DB.ctimes,P=PL(day),sec=C.shH*3600*C.eff/100;
+  leaveCap(d){return needP("hr",u=>{const day=normDate(d.day)||prodDay(),C=DB.leaveCfg,CT=DB.ctimes,P=PL(day),sec=C.shH*3600*C.eff/100;
     const ops=DB.users.filter(x=>active(x)&&x.role==="اپراتور"&&!(has(x,"QC")&&ustations(x).length===1));
     const onLeave=new Set((DB.att||[]).filter(e=>e.day===day&&e.type==="leave").map(e=>e.name));
     const st={};Object.entries(P).forEach(([k,v])=>{const[s0,c,sh]=k.split("|");if(!+v||String(s0).startsWith("QC")||!planOk_(s0,c))return;const p=prod(c);if(!p)return;
@@ -1290,7 +1293,7 @@ const H={
     const stations=[...STATIONS.filter(s=>s!=="QC"),...GS].map(st=>({st,gen:GS.includes(st),workers:Object.values(act).filter(a=>a.station===st).map(a=>({name:a.name,shift:mainShift(a,a.name),packs:a.packs,pcs:a.pcs,by:a.by}))}));
     // عملکرد هر «ایستگاه|محصول|شیفت» برای مقایسه با برنامه
     const planAct={};Object.values(actualsS(date,date)).forEach(a=>{if(a.station.startsWith("QC"))return;Object.entries(a.by).forEach(([c,b])=>{const k=a.station+"|"+c+"|"+a.shift;const o=planAct[k]||(planAct[k]={packs:0,pcs:0});o.packs+=b.packs;o.pcs+=b.pcs;});});h3Act(date,planAct);
-    return ok({stations,stCodes,h3:H3K.map(x=>x[1]),h3t:DB.h3t||{},products:DB.products.filter(p=>active(p)).map(p=>({code:p.code,name:p.name})),shifts:DB.shifts,pT:PT(date),plans:PL(date),planAct,date,weekday:weekday(date),stT:DB.stTargets[TD(date)]||{},from:TD(date)!==date?TD(date):"",prev:addDays(date,-1),next:addDays(date,1)});});},
+    return ok({stations,stCodes,h3:H3K.map(x=>x[1]),h3t:DB.h3t||{},products:DB.products.filter(p=>active(p)).map(p=>({code:p.code,name:p.name,pack:+p.pack||1,st:pStations(p.code)})),shifts:DB.shifts,pT:PT(date),plans:PL(date),planAct,date,weekday:weekday(date),stT:DB.stTargets[TD(date)]||{},from:TD(date)!==date?TD(date):"",prev:addDays(date,-1),next:addDays(date,1)});});},
   setTargets(d){return needP("target",()=>{const date=normDate(d.date);if(!date)return err("تاریخ معتبر نیست.");const t={};const src=TD(date);TDreset();
     for(const[k,v]of Object.entries(d.values||{})){if(String(v).trim()==="")continue;const n=Number(v);if(!(n>=0))return err(`تارگت «${k.replace("|"," در ")}» باید عدد باشد.`);t[k]=String(n);}
     for(const v of Object.values(d.units||{}))if(!UNITS.includes(v))return err("واحد سنجش معتبر نیست.");for(const[k,v]of Object.entries(d.units||{}))setUnit(k,date,v);
@@ -1451,7 +1454,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.14-d";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.14-f";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -1471,7 +1474,7 @@ const can=p=>!!ME&&ME.perms.includes(p);
 const ONLINE=!!document.getElementById("cOff");   // اپ گوشی: بخش بررسی QC ندارد؛ ساعت کار و دوباره‌کاری روی خود گوشی ثبت و بعد ارسال می‌شوند
 let current="entry";
 function showApp(){verCheck();setTimeout(()=>{if(typeof offResume==="function")offResume();},300);$("#loginView").hidden=true;$("#appView").hidden=false;$("#whoName").textContent=`${ME.name} · ${ME.role}`;
-  const mine=TABS.filter(t=>t[0]==="rework"||t[0]==="att"?can("entry"):t[0]==="ct"?((can("report")||can("target"))&&ONLINE):t[0]==="hr"?(can("report")&&ONLINE):t[0]==="qck"?((can("qc")||can("set"))&&ONLINE):t[0]==="waste"?((can("waste")||can("set"))&&ONLINE):can(t[0]));if(!mine.length){$("#tabs").innerHTML="";$$(".view").forEach(x=>x.hidden=true);return;}$("#tabs").innerHTML=mine.map(t=>`<button class="tab" role="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
+  const mine=TABS.filter(t=>t[0]==="rework"||t[0]==="att"?can("entry"):t[0]==="ct"?((can("report")||can("target"))&&ONLINE):t[0]==="hr"?(can("hr")&&ONLINE):t[0]==="qck"?((can("qc")||can("set"))&&ONLINE):t[0]==="waste"?((can("waste")||can("set"))&&ONLINE):can(t[0]));if(!mine.length){$("#tabs").innerHTML="";$$(".view").forEach(x=>x.hidden=true);return;}$("#tabs").innerHTML=mine.map(t=>`<button class="tab" role="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
   $("#xlsx").hidden=false;if(!mine.some(t=>t[0]===current))current="entry";open(current);}
 $("#xlsx").onclick=exportXlsx;
 $("#tabs").onclick=e=>{const b=e.target.closest(".tab");if(b)open(b.dataset.v);};
@@ -2476,7 +2479,23 @@ async function initTarget(date){const r=await api("targets",{date:date||$("#gDat
     <div class="tw"><table><thead><tr><th>محصول</th>${r.shifts.map(sh=>`<th>شیفت ${esc(sh)}</th>`).join("")}<th>جمع روز</th></tr></thead><tbody>
     ${PS(st).length?"":noP(r.shifts.length+2)}${PS(st).map(p=>`<tr data-code="${p.code}"><td>${esc(p.name)}</td>${r.shifts.map(sh=>`<td class="plc" data-k="${st}|${p.code}|${esc(sh)}">${inp(`data-pl="${st}|${p.code}|${esc(sh)}"`,r.plans[st+"|"+p.code+"|"+sh]??"","—",90)}<small></small></td>`).join("")}<td class="plc tot"><small></small></td></tr>`).join("")}
     <tr class="subtot"><td>جمع</td>${r.shifts.map(sh=>`<td class="plc stot" data-sh="${esc(sh)}"><small></small></td>`).join("")}<td class="plc gt"><small></small></td></tr></tbody></table></div></div>`).join("");
-  r.stations.forEach(x=>tgSt(x.st));H3S.forEach(st=>{plSt(st,"عدد");const df=r.shifts.map(sh=>(r.h3t||{})[st+"|"+sh]!==undefined?`${sh} ${fa((r.h3t||{})[st+"|"+sh])}`:"").filter(Boolean);const pu=$(`#plRows .stbox[data-pst="${st}"] .pu`);if(pu)pu.textContent="واحد: عدد · "+(df.length?"پیش‌فرض تنظیمات: "+df.join("، ")+" (اگر اینجا برنامه بزنید، برنامه جایگزین می‌شود)":"پیش‌فرض در تنظیمات ثبت نشده");});msg("#gMsg","");}
+  r.stations.forEach(x=>tgSt(x.st));H3S.forEach(st=>{plSt(st,"عدد");const df=r.shifts.map(sh=>(r.h3t||{})[st+"|"+sh]!==undefined?`${sh} ${fa((r.h3t||{})[st+"|"+sh])}`:"").filter(Boolean);const pu=$(`#plRows .stbox[data-pst="${st}"] .pu`);if(pu)pu.textContent="واحد: عدد · "+(df.length?"پیش‌فرض تنظیمات: "+df.join("، ")+" (اگر اینجا برنامه بزنید، برنامه جایگزین می‌شود)":"پیش‌فرض در تنظیمات ثبت نشده");});gpDraw(canEdit);}
+// برنامه‌ی کلی: ایستگاه‌های هر محصول به ترتیب جدول‌های برنامه
+function gpSt(c){const A=[...TG.stations.map(x=>x.st),...(TG.h3||[])].filter(st=>(TG.stCodes[st]||[]).includes(c)),o=(TG.products.find(x=>x.code===c)||{}).st;return o?o.filter(st=>A.includes(st)).concat(A.filter(st=>!o.includes(st))):A;}   // به ترتیب ایستگاه‌های محصول در تنظیمات
+function gpUnit(st){if((TG.h3||[]).includes(st))return"عدد";const e=$(`#gRows [data-stu="${st}"]`);return e?e.value:((TG.stT[st]||{}).u||"عدد");}
+function gpPcs(st,c,v){const p=TG.products.find(x=>x.code===c)||{};return gpUnit(st)==="بسته"?v*(p.pack||1):v;}
+function gpDraw(canEdit){const P=TG.products.filter(p=>gpSt(p.code).length);if(!P.length){$("#gpRows").innerHTML='<p class="hint">برای هیچ محصولی ایستگاه تعریف نشده (تنظیمات › محصولات).</p>';return;}
+  const cell=(c,sh)=>{const L=gpSt(c).map(st=>{const v=TG.plans[st+"|"+c+"|"+sh];return v===undefined||v===""?null:gpPcs(st,c,+v);});const set=[...new Set(L.filter(x=>x!==null))];const all=L.every(x=>x!==null);
+    return set.length===1&&all?{v:set[0]}:set.length?{v:"",diff:true}:{v:""};};
+  const last=c=>{const L=gpSt(c);return L[L.length-1];};
+  $("#gpRows").innerHTML=`<div class="tw"><table class="nosortT"><thead><tr><th>محصول</th>${TG.shifts.map(sh=>`<th>شیفت ${esc(sh)}</th>`).join("")}<th>جمع روز</th><th>ایستگاه‌ها</th></tr></thead><tbody>
+  ${P.map(p=>`<tr data-gp="${esc(p.code)}"><td><b>${esc(p.name)}</b> <span class="hint mono">${esc(p.code)}</span></td>${TG.shifts.map(sh=>{const x=cell(p.code,sh);return`<td>${canEdit?`<input type="number" min="0" data-gps="${esc(sh)}" value="${esc(x.v)}" placeholder="${x.diff?"متفاوت":"—"}" title="${x.diff?"ایستگاه‌های این محصول در این شیفت عددهای متفاوت دارند؛ عدد بزنید تا همه یکی شوند":""}" style="width:100px">`:(x.v===""?(x.diff?'<span class="hint">متفاوت</span>':'<span class="hint">—</span>'):fa(x.v))}<small class="gpa"></small></td>`;}).join("")}<td class="gpt"></td><td class="hint" style="white-space:normal">${gpSt(p.code).map(esc).join("، ")}</td></tr>`).join("")}</tbody></table></div>`;
+  P.forEach(p=>gpSum(p.code));}
+function gpSum(c){const tr=$(`#gpRows tr[data-gp="${c}"]`);if(!tr)return;const st=gpSt(c),ls=st[st.length-1];let tot=0,has=false,ta=0;
+  $$("[data-gps]",tr).forEach(i=>{const sh=i.dataset.gps;if(i.value!==""){tot+=+i.value;has=true;}const o=TG.planAct[ls+"|"+c+"|"+sh];const a=o?o.pcs:0;ta+=a;const sm=i.parentNode.querySelector(".gpa");if(sm)sm.innerHTML=a||i.value!==""?`<br>عملکرد ${fa(a)}${i.value!==""&&+i.value?" · "+tgPct(a,+i.value):""}`:"";});
+  tr.querySelector(".gpt").innerHTML=has||ta?`<b>${has?fa(tot):"—"}</b>${ta?`<br><small>عملکرد ${fa(ta)} <span class="hint">(${esc(ls)})</span></small>`:""}`:"";}
+$("#gpRows").addEventListener("input",e=>{const i=e.target.closest("[data-gps]");if(!i)return;const c=i.closest("tr").dataset.gp,sh=i.dataset.gps,p=TG.products.find(x=>x.code===c)||{};
+  gpSt(c).forEach(st=>{const el=$(`#plRows [data-pl="${st}|${c}|${sh}"]`);if(!el)return;el.value=i.value===""?"":String(gpUnit(st)==="بسته"?Math.round(+i.value/(p.pack||1)):+i.value);const b=el.closest(".stbox");if(b){if((TG.h3||[]).includes(st))plSt(st,"عدد");else tgSt(st);}});gpSum(c);});
 const tgPct=(a,t)=>t?`${fa(Math.round(a/t*1000)/10)}٪`:'<span class="hint">—</span>';
 const tgDash='<span class="hint">—</span>';
 // محاسبه‌ی زنده با عددها و واحد واردشده (بدون ذخیره)
