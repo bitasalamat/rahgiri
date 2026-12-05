@@ -221,7 +221,7 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
 </section>
 
 <div id="appView" hidden>
-  <header class="top"><h1>سامانه رهگیری تولید <span class="pill p-warn">اپ گوشی</span></h1><small id="verTag" class="hint" style="font-size:11px;margin-inline-start:8px;margin-inline-end:auto"></small><div class="who"><span id="whoName"></span><button class="btn sm p" id="pSync">🔄 ارسال به سامانه</button><button class="btn sm" id="offSave">💾 فایل پشتیبان</button><button class="btn sm danger" id="offClear" hidden>پاک کردن ثبت‌ها</button><button class="btn sm" id="xlsx" hidden>دریافت فایل اکسل</button><button class="btn sm" id="logout" hidden>خروج</button></div></header>
+  <header class="top"><h1>سامانه رهگیری تولید <span class="pill p-warn">اپ گوشی</span></h1><small id="verTag" class="hint" style="font-size:11px;margin-inline-start:8px;margin-inline-end:auto"></small><div class="who"><span id="whoName"></span><button class="btn sm p" id="pSync">🔄 ارسال به سامانه</button><button class="btn sm" id="offSave">💾 فایل پشتیبان</button><label class="btn sm" style="cursor:pointer">⬆ ارسال فایل<input type="file" id="pFile" accept=".json,application/json" hidden></label><button class="btn sm danger" id="offClear" hidden>پاک کردن ثبت‌ها</button><button class="btn sm" id="xlsx" hidden>دریافت فایل اکسل</button><button class="btn sm" id="logout" hidden>خروج</button></div></header>
   <nav class="tabs" role="tablist" id="tabs"></nav>
   <main>
     <!-- ثبت تولید -->
@@ -628,7 +628,7 @@ const today=()=>jStr(new Date());
 const workDay=t=>{const d=String(t).slice(0,10),h=parseInt(String(t).slice(11,13),10);return h<6?addDays(d,-1):d;};
 // روز کاری هر ثبت: اگر برای روز کاری گذشته ثبت شده (برگه‌ی جامانده)، همان روز؛ وگرنه از زمان ثبت (۶ صبح تا ۶ صبح)
 const recDay=r=>r.wd||workDay(r.t);
-const SERVER_VER="1405.09.11-d";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.12-a";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1257,7 +1257,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.11-d";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.12-a";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -1276,7 +1276,7 @@ const TABS=[["entry","ثبت تولید"],["att","ساعت کار"],["rework","�
 const can=p=>!!ME&&ME.perms.includes(p);
 const ONLINE=!!document.getElementById("cOff");   // اپ گوشی: بخش بررسی QC ندارد؛ ساعت کار و دوباره‌کاری روی خود گوشی ثبت و بعد ارسال می‌شوند
 let current="entry";
-function showApp(){verCheck();$("#loginView").hidden=true;$("#appView").hidden=false;$("#whoName").textContent=`${ME.name} · ${ME.role}`;
+function showApp(){verCheck();setTimeout(()=>{if(typeof offResume==="function")offResume();},300);$("#loginView").hidden=true;$("#appView").hidden=false;$("#whoName").textContent=`${ME.name} · ${ME.role}`;
   const mine=TABS.filter(t=>t[0]==="rework"||t[0]==="att"?can("entry"):t[0]==="ct"?((can("report")||can("target"))&&ONLINE):can(t[0]));if(!mine.length){$("#tabs").innerHTML="";$$(".view").forEach(x=>x.hidden=true);return;}$("#tabs").innerHTML=mine.map(t=>`<button class="tab" role="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
   $("#xlsx").hidden=!can("xlsx");if(!mine.some(t=>t[0]===current))current="entry";open(current);}
 $("#xlsx").onclick=exportXlsx;
@@ -1945,6 +1945,10 @@ async function atrRun(){const o=$("#atrOut");o.innerHTML='<p class="hint">در �
   const GP={};L.filter(x=>x.kind==="work").forEach(x=>{const k=(x.code||"-")+"|"+x.station,g=GP[k]||(GP[k]={code:x.code,station:x.station,ppl:new Set(),shifts:new Set(),min:0});g.ppl.add(x.name);g.shifts.add(x.shift);g.min+=x.min;});
   const PT={};Object.values(GP).forEach(g=>{PT[g.code||"-"]=(PT[g.code||"-"]||0)+g.min;});
   const multi={};L.filter(x=>x.kind==="work").forEach(x=>{const k=x.day+"|"+x.name;(multi[k]=multi[k]||new Set()).add(x.station);});
+  // ردیف‌های پشت‌سرهم یک نفر در همان ایستگاه یکی می‌شوند؛ فقط عوض شدن ایستگاه ردیف جدا می‌سازد
+  const M=[],lastW={};L.forEach(x=>{const k=x.day+"|"+x.name+"|"+x.shift;if(x.kind!=="work"){M.push(x);return;}const p=lastW[k];
+    if(p&&p.station===x.station&&!p.open){p.to=x.to;p.open=x.open;p.min+=x.min;p.n++;if(x.code&&!p.codes.includes(x.code))p.codes.push(x.code);}
+    else{const y=Object.assign({},x,{codes:x.code?[x.code]:[],n:1});M.push(y);lastW[k]=y;}});
   let prev="";
   o.innerHTML=`<h3 style="margin-top:14px">خلاصه: هر شیفت در هر ایستگاه</h3>
   <div class="tw"><table><thead><tr><th>شیفت</th><th>ایستگاه</th><th class="n">تعداد نفر</th><th class="n">جمع ساعت کار</th><th>نفرات</th></tr></thead><tbody>
@@ -1954,9 +1958,9 @@ async function atrRun(){const o=$("#atrOut");o.innerHTML='<p class="hint">در �
   ${Object.values(GP).sort((a,b)=>(PT[b.code||"-"]-PT[a.code||"-"])||String(a.code).localeCompare(String(b.code))||b.min-a.min).map(g=>`<tr><td>${g.code?`<b>${esc(PNr(g.code))}</b> <span class="hint">${esc(g.code)}</span>`:'<span class="hint">بدون محصول</span>'}</td><td>${esc(g.station)}</td><td>${[...g.shifts].map(esc).join("، ")}</td><td class="n">${fa(g.ppl.size)}</td><td class="n">${dur(g.min)}</td><td style="white-space:normal">${[...g.ppl].map(esc).join("، ")}</td></tr>`).join("")}</tbody></table></div>
   <h3 style="margin-top:14px">جزئیات: هر نفر از چه ساعتی تا چه ساعتی در کدام ایستگاه</h3>
   <div class="tw"><table class="atrT"><thead><tr><th>روز</th><th>شیفت</th><th>نام</th><th>ایستگاه</th><th>محصول</th><th>از</th><th>تا</th><th class="n">مدت</th></tr></thead><tbody>
-  ${L.map(x=>{const k=x.day+"|"+x.name,first=k!==prev;prev=k;const m=multi[k]&&multi[k].size>1;
+  ${M.map(x=>{const k=x.day+"|"+x.name,first=k!==prev;prev=k;const m=multi[k]&&multi[k].size>1;
     return`<tr data-g="${esc(k)}" class="${first?"atrFirst":"atrRep"}"><td class="mono">${esc(x.day)}</td><td>${esc(x.shift)}</td><td><b>${esc(x.name)}</b>${m?` <span class="pill p-warn" title="در این شیفت در چند ایستگاه کار کرده">${fa(multi[k].size)} ایستگاه</span>`:""}</td>
-    <td>${x.kind==="work"?esc(x.station):`<span class="hint">⏸ توقف: ${esc(x.reason)}</span>`}</td><td>${x.kind==="work"&&x.code?esc(PNr(x.code)):'<span class="hint">—</span>'}</td><td class="mono">${esc(hm(x.from))}</td><td class="mono">${x.open?'<span class="hint">ادامه دارد</span>':esc(hm(x.to))}</td><td class="n">${x.min?dur(x.min):"—"}</td></tr>`;}).join("")}</tbody></table></div>`;}
+    <td>${x.kind==="work"?esc(x.station):`<span class="hint">⏸ توقف: ${esc(x.reason)}</span>`}</td><td style="white-space:normal">${x.kind==="work"&&x.codes.length?x.codes.map(c=>esc(PNr(c))).join("، "):'<span class="hint">—</span>'}</td><td class="mono">${esc(hm(x.from))}</td><td class="mono">${x.open?'<span class="hint">ادامه دارد</span>':esc(hm(x.to))}</td><td class="n">${x.min?dur(x.min):"—"}${x.n>1?` <span class="hint" title="${fa(x.n)} بازه در همین ایستگاه یکی شده؛ مدت = جمع کار بدون توقف‌ها">(${fa(x.n)} بازه)</span>`:""}</td></tr>`;}).join("")}</tbody></table></div>`;}
 $("#atrGo").addEventListener("click",atrRun);["#atrShift","#atrSt","#atrPr","#atrStop"].forEach(id=>$(id).addEventListener("change",atrRun));
 function atStFill(){const S=$("#atSt"),k=S.value;S.innerHTML=`<option value="">انتخاب کنید</option>`+atStOpts("",$("#atPr").value);if([...S.options].some(o=>o.value===k))S.value=k;else S.value="";if(typeof comboSync==="function")comboSync(S);atPos();}
 function atPos(){const p=((ATB&&ATB.pos)||[]).find(x=>x.name===$("#atSt").value);$("#atPosDesc").innerHTML=p?`<b>${esc(p.name)}:</b> ${esc(p.desc||"")}`:"";}
@@ -2075,14 +2079,17 @@ function pwaInfo(){const el=$("#pwaInfo");if(!el)return;const s=META.serverUrl,p
   $("#pwaCopy").onclick=async()=>{try{await navigator.clipboard.writeText(link||s);$("#pwaCopy").textContent="کپی شد ✓";}catch(e){$("#pwaCopy").textContent="کپی نشد؛ دستی انتخاب کنید";}};}
 if($("#cOff"))$("#offGet").onclick=async()=>{const b=$("#offGet");b.disabled=true;const r=await api("offlineForm");b.disabled=false;if(!r.ok)return msg("#offOut",esc(r.error),"warn");
   const res=await saveFile(r.file,new Blob([r.html],{type:"text/html"}));msg("#offOut",res==="saved"?`فایل <span class="mono">${esc(r.file)}</span> دانلود شد. آن را با فلش یا هر راه دیگری به کامپیوترِ طبقه ببرید و با دوبار کلیک باز کنید. هر وقت اسامی یا محصولات عوض شد، فرم را دوباره دریافت کنید.`:"دانلود انجام نشد.",res==="saved"?"ok":"warn");};
-let OFF=null;
+let OFF=null,OFFN="",OFF_PEND=false;
+// اگر نشست منقضی شده باشد و صفحه‌ی ورود بیاید، فایل در حافظه می‌ماند و بعد از ورود دوباره پیش‌نمایشش برمی‌گردد
+function offResume(){if(!OFF_PEND||!OFF||!$("#cOff"))return;OFF_PEND=false;const t=$$(".tab").find(b=>b.dataset.v==="entry");if(t)t.click();offPreview("ورود دوباره انجام شد؛ فایل هنوز انتخاب‌شده است. «ثبت در سامانه» را بزنید.");setTimeout(()=>$("#cOff").scrollIntoView({behavior:"smooth",block:"center"}),50);}
 if($("#cOff"))$("#offFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let j;try{j=JSON.parse(await f.text());}catch(x){return msg("#offOut","این فایل قابل خواندن نیست؛ همان فایلی را انتخاب کنید که فرم آفلاین ذخیره کرده (‎.json).","bad");}
-  if(j.kind!=="rahgiri-offline")return msg("#offOut","این فایل، فایل فرم آفلاین سامانه نیست.","bad");OFF=j;const n=k=>(j[k]||[]).length;
-  $("#offOut").innerHTML=`<div class="msg warn">فایل <b>${esc(f.name)}</b> از <b>${esc(j.by||"—")}</b>، ذخیره‌شده در ${esc(j.at||"—")}: مونتاژ ${fa(n("asm"))} · تست و QC ${fa(n("test"))} · پیچش ${fa(n("coil"))} ردیف.
+  if(j.kind!=="rahgiri-offline")return msg("#offOut","این فایل، فایل فرم آفلاین سامانه نیست.","bad");OFF=j;OFFN=f.name;offPreview("");};
+function offPreview(note){const j=OFF,n=k=>(j[k]||[]).length;const KL=[["asm","مونتاژ"],["test","تست و QC"],["coil","پیچش"],["jet","جت"],["sew","دوخت"],["carton","کارتن"],["gen","ایستگاه محصول"],["rework","دوباره‌کاری"],["att","ساعت کار"]].filter(([k])=>n(k));
+  $("#offOut").innerHTML=`<div class="msg warn">${note?`<b>${esc(note)}</b><br>`:""}فایل <b>${esc(OFFN)}</b> از <b>${esc(j.by||"—")}</b>، ذخیره‌شده در ${esc(j.at||"—")}: ${KL.map(([k,l])=>`${l} ${fa(n(k))}`).join(" · ")||"بدون ثبت"} ردیف.
     <div class="actions"><button class="btn p" id="offGo">ثبت در سامانه</button><button class="btn" id="offNo">انصراف</button></div></div>`;
   $("#offNo").onclick=()=>{OFF=null;msg("#offOut","");};
-  $("#offGo").onclick=async()=>{const b=$("#offGo");b.disabled=true;b.textContent="در حال ثبت…";const r=await api("importOffline",{file:OFF});OFF=null;if(!r.ok)return msg("#offOut",esc(r.error),"bad");
-    msg("#offOut",`${fa(r.imported)} ثبت جدید وارد شد${r.dup?` · ${fa(r.dup)} ثبت تکراری (قبلاً آپلود شده) رد شد`:""}${r.failed.length?`<br><b>${fa(r.failed.length)} ردیف ثبت نشد:</b><br>`+r.failed.slice(0,30).map(x=>`${esc(x.kind)} · لات <span class="mono">${esc(x.lot)}</span> · ${esc(x.t)}: ${esc(x.error)}`).join("<br>")+(r.failed.length>30?"<br>…":""):""}`,r.failed.length?"warn":"ok");loadRecent();};};
+  $("#offGo").onclick=async()=>{const b=$("#offGo");b.disabled=true;b.textContent="در حال ثبت…";const r=await api("importOffline",{file:OFF});if(r.code===401){OFF_PEND=true;msg("#lMsg","مدت ورود شما تمام شده بود (بعد از ۶ ساعت بی‌کاری). دوباره وارد شوید؛ فایل انتخاب‌شده سر جایش می‌ماند.","warn");return;}OFF=null;if(!r.ok)return msg("#offOut",esc(r.error),"bad");
+    msg("#offOut",`${fa(r.imported)} ثبت جدید وارد شد${r.dup?` · ${fa(r.dup)} ثبت تکراری (قبلاً آپلود شده) رد شد`:""}${r.failed.length?`<br><b>${fa(r.failed.length)} ردیف ثبت نشد:</b><br>`+r.failed.slice(0,30).map(x=>`${esc(x.kind)} · لات <span class="mono">${esc(x.lot)}</span> · ${esc(x.t)}: ${esc(x.error)}`).join("<br>")+(r.failed.length>30?"<br>…":""):""}`,r.failed.length?"warn":"ok");loadRecent();};}
 
 /* ---------- رهگیری ---------- */
 $("#qGo").onclick=async()=>{const r=await api("trace",{q:$("#q").value,serial:$("#qS").value});if(!r.ok)return msg("#qOut",esc(r.error),"bad");
@@ -2490,6 +2497,16 @@ $("#offSave").onclick=async()=>{const r=await Backend.run("exportOffline");const
   msg("#pOut",res==="saved"?`فایل پشتیبان ${esc(name)} با ${fa(n)} ثبت ساخته شد. اگر «ارسال به سامانه» ممکن نبود، همین فایل را در سامانه‌ی آنلاین ▸ «آپلود فایل آفلاین» بزنید.`:"ذخیره انجام نشد.",res==="saved"?"ok":"warn");};
 $("#offClear").onclick=async()=>{const b=$("#offClear");if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="مطمئنید؟ فقط بعد از آپلود موفق — دوباره بزنید";setTimeout(()=>{b.classList.remove("armed");b.textContent="پاک کردن ثبت‌ها";},5000);return;}
   await Backend.run("clearOffline");b.classList.remove("armed");b.textContent="پاک کردن ثبت‌ها";loadRecent();alertMsg("ثبت‌های این کامپیوتر پاک شد.","ok");};
+$("#pFile").onchange=async e=>{const fl=e.target.files[0];e.target.value="";if(!fl)return;let j;try{j=JSON.parse(await fl.text());}catch(x){return alertMsg("این فایل قابل خواندن نیست؛ فایل ‎.json ذخیره‌شده از «فایل پشتیبان» را انتخاب کنید.","bad");}
+  if(j.kind!=="rahgiri-offline")return alertMsg("این فایل، فایل پشتیبان سامانه نیست.","bad");
+  const n=["asm","test","coil","jet","sew","carton","gen","rework","att"].reduce((s,k)=>s+(j[k]||[]).length,0);if(!n)return alertMsg("این فایل ثبتی ندارد.","warn");
+  const p=JSON.parse(localStorage.getItem("rahgiri-pwa")||"{}");msg("#pOut",`در حال ارسال ${fa(n)} ثبت از فایل ${esc(fl.name)}…`,"warn");
+  try{const r=await pPost({fn:"pwaSync",key:p.key,file:j});
+    if(!r.ok)return msg("#pOut",esc(r.error),"bad");
+    await Backend.run("removeSynced",{oids:r.done||[]});if(r.data){await Backend.run("refreshData",{data:r.data});pSave({data:r.data});}
+    msg("#pOut",`فایل ${esc(fl.name)}: ${fa(r.imported)} ثبت به سامانه رسید${r.dup?` · ${fa(r.dup)} ثبت قبلاً رسیده بود`:""}`+(r.failed&&r.failed.length?`<br><b>${fa(r.failed.length)} ثبت نرسید:</b><br>`+r.failed.slice(0,20).map(x=>`${esc(x.kind)} · لات <span class="mono">${esc(x.lot)}</span> · ${esc(x.t)}: ${esc(x.error)}`).join("<br>"):""),r.failed&&r.failed.length?"warn":"ok");loadRecent();}
+  catch(x){msg("#pOut","اینترنت وصل نیست یا سامانه در دسترس نیست؛ وقتی وصل شدید دوباره بزنید.","warn");}
+  finally{offRefresh();$("#pOut").scrollIntoView({behavior:"smooth",block:"center"});}};
 function alertMsg(t,k){msg("#a_msg",esc(t),k);$("#cAsm").scrollIntoView({behavior:"smooth",block:"start"});}
 boot();
 })();
