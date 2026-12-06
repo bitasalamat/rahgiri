@@ -493,6 +493,24 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
         <div class="actions"><button class="btn p" id="itSave" type="button">ذخیره‌ی کالاها</button></div><div id="itMsg"></div>
       </div>
     </section>
+    <section id="v-lv" class="view" hidden>
+      <div class="card">
+        <h2>ثبت مرخصی</h2>
+        <p class="sub" style="margin-top:2px">مرخصی روزانه (از تاریخ تا تاریخ؛ جمعه‌ها حساب نمی‌شوند) یا ساعتی (از ساعت تا ساعت) — از سهمیه‌ی همان نفر و از «مرخصی مجاز» همان روز کم می‌شود.</p>
+        <div class="grid" style="align-items:end">
+          <div class="f"><label for="lvName">نام نفر<span class="req">*</span></label><select id="lvName" data-search></select></div>
+          <div class="f"><span class="lab">نوع مرخصی</span><div class="toggle" id="lvKind" data-v="روزانه"><button type="button" data-v="روزانه" class="on-ok">روزانه</button><button type="button" data-v="ساعتی">ساعتی</button></div></div>
+          <div class="f"><label for="lvF" id="lvFL">از تاریخ<span class="req">*</span></label><input id="lvF" class="ltr mono" placeholder="1405/09/16"></div>
+          <div class="f lvD"><label for="lvT">تا تاریخ</label><input id="lvT" class="ltr mono" placeholder="همان روز"></div>
+          <div class="f lvH" hidden><label for="lvH1">از ساعت<span class="req">*</span></label><input id="lvH1" class="ltr mono" placeholder="10:00"></div>
+          <div class="f lvH" hidden><label for="lvH2">تا ساعت<span class="req">*</span></label><input id="lvH2" class="ltr mono" placeholder="12:30"></div>
+          <div class="f"><label for="lvNote">توضیح</label><input id="lvNote"></div>
+        </div>
+        <div class="actions"><button class="btn p" id="lvGo" type="button">ثبت مرخصی</button><span class="hint" id="lvAmt"></span></div><div id="lvMsg"></div>
+        <div class="row" style="align-items:flex-end;gap:10px;margin-top:16px"><h3 style="margin:0">مرخصی‌های ثبت‌شده</h3><div class="f"><label for="lvMon">ماه</label><input id="lvMon" class="ltr mono" style="width:100px" placeholder="1405/09"></div><button class="btn" id="lvShow" type="button">نمایش</button></div>
+        <div id="lvList"></div>
+      </div>
+    </section>
     <section id="v-hr" class="view" hidden>
       <div class="card">
         <h2>آنالیز پرسنل · مرخصی</h2>
@@ -511,6 +529,7 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
           <button class="btn" id="hrSave" type="button">ذخیره‌ی تنظیمات مرخصی</button>
         </div>
         <div id="hrMsg"></div>
+        <p class="hint" style="margin-top:14px">مرخصی‌ها در تب «ثبت مرخصی» ثبت می‌شوند و همین‌جا در سهمیه و مرخصی مجاز حساب می‌شوند.</p>
         <h3 style="margin-top:16px">چند نفر در روز می‌توانند مرخصی بروند؟</h3>
         <p class="sub" style="margin-top:2px">از «برنامه‌ی تولید» تب تارگت (تعداد هر ایستگاه/محصول در هر شیفت) و «زمان‌سنجی»: نیروی لازم = تعداد × زمان استاندارد ÷ (ساعت مفید شیفت × راندمان). اگر زمان‌سنجی نداشت، تعداد ÷ تارگت هر نفر. مرخصی مجاز = نفرات شیفت − مرخصی‌های ثبت‌شده − وسط کار − نیروی لازم.</p>
         <div class="row" style="align-items:flex-end;gap:10px"><div class="f"><label for="hcDay">روز</label><input id="hcDay" class="ltr mono" style="width:120px"></div><button class="btn p" id="hcGo" type="button">محاسبه</button></div>
@@ -700,7 +719,7 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
         <div class="actions"><button class="btn p setSaveBtn" data-msg="setMsgL">ذخیره‌ی تنظیمات</button></div><div id="setMsgL"></div>
         <h2 style="margin-top:22px">اپراتورها</h2><p class="sub">اپراتورها رمز ندارند و وارد سامانه نمی‌شوند؛ ثبت‌ها به نامشان توسط آمار انجام می‌شود. برای هر ایستگاهی که فرد در آن کار می‌کند تیک بزنید و تارگت پیش‌فرض روزانه‌اش را بنویسید (به واحدی که در تب «تارگت روزانه» برای آن ردیف انتخاب شده)؛ <b>یک نفر می‌تواند هم‌زمان در چند ایستگاه باشد: کافی است تیک همه‌ی ایستگاه‌هایش را بزنید</b>؛ اگر هم تیک نزنید، در فرم‌های ثبت زیر «سایر اپراتورها» قابل انتخاب است و عملکردش در همان ایستگاه حساب می‌شود (فقط تارگت ندارد)؛ برای هر ایستگاه تارگت جدا دارد و در فهرست همه‌ی آن فرم‌ها می‌آید. شیفت پیش‌فرض در فرم‌ها خودکار انتخاب می‌شود.</p>
         <div class="row"><div class="f" style="width:280px"><label for="uSearch">جستجوی اپراتور</label><input id="uSearch" placeholder="بخشی از نام را بنویسید…" autocomplete="off"></div><div class="f"><label for="uFilter">نمایش</label><select id="uFilter" data-search style="width:190px"><option value="">همه</option><option value="none">بدون ایستگاه</option><option value="مونتاژ">ایستگاه مونتاژ</option><option value="تست">ایستگاه تست</option><option value="QC">ایستگاه QC</option><option value="پیچش">ایستگاه پیچش</option><option value="off">غیرفعال‌ها</option></select></div><span class="hint" id="uCount"></span></div>
-        <div class="tw"><table><thead><tr><th>نام</th><th>شیفت پیش‌فرض</th><th>مونتاژ</th><th>تست</th><th>QC</th><th>پیچش</th><th>فعال</th></tr></thead><tbody id="uRows"></tbody></table></div>
+        <div class="tw"><table><thead><tr><th>نام</th><th>شیفت پیش‌فرض</th><th title="تیک‌دار: با چرخش شیفت (دستی یا خودکار هفتگی) شیفت این نفر عوض می‌شود. بدون تیک: شیفتش ثابت می‌ماند.">چرخش شیفت</th><th>مونتاژ</th><th>تست</th><th>QC</th><th>پیچش</th><th>فعال</th></tr></thead><tbody id="uRows"></tbody></table></div>
         <button class="btn sm" id="uAdd" style="margin-top:8px">+ اپراتور</button>
         <div class="actions"><button class="btn p setSaveBtn" id="setSave" data-msg="setMsg">ذخیره‌ی تنظیمات</button></div>
         <div id="setMsg"></div>
@@ -716,7 +735,7 @@ window.Backend=(function(){
 const PWA=(()=>{try{return JSON.parse(localStorage.getItem("rahgiri-pwa")||"null");}catch(e){return null;}})();
 const BAKED=PWA&&PWA.data?PWA.data:{at:"",me:"",username:"",users:[],products:[],shifts:["صبح"]};
 const KEY="rahgiri-offline-"+(BAKED.username||"form");
-const PERMS=[["entry","ثبت تولید"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["log","لاگ فعالیت"],["set","تنظیمات"],["xlsx","دریافت اکسل"],["qc","QC و کاردکس کالا"],["waste","ضایعات"],["hr","آنالیز پرسنل"]],PERM_KEYS=PERMS.map(x=>x[0]);
+const PERMS=[["entry","ثبت تولید"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["log","لاگ فعالیت"],["set","تنظیمات"],["xlsx","دریافت اکسل"],["qc","QC و کاردکس کالا"],["waste","ضایعات"],["hr","آنالیز پرسنل"],["leave","ثبت مرخصی"]],PERM_KEYS=PERMS.map(x=>x[0]);
 const ROLES=["اپراتور","آمار","مدیر"],STATIONS=["مونتاژ","تست","QC","پیچش"];
 const p2=n=>String(n).padStart(2,"0");
 function g2j(gy,gm,gd){const g=[0,31,59,90,120,151,181,212,243,273,304,334];const gy2=gm>2?gy+1:gy;let days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+g[gm-1];let jy=-1595+33*Math.floor(days/12053);days%=12053;jy+=4*Math.floor(days/1461);days%=1461;if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365;}let jm,jd;if(days<186){jm=1+Math.floor(days/31);jd=1+days%31;}else{jm=7+Math.floor((days-186)/30);jd=1+(days-186)%30;}return[jy,jm,jd];}
@@ -736,7 +755,7 @@ const stCanon=s=>{const t=String(s||"").trim(),k=stKey_(t);return BUILT_ST.find(
 const hasTest_=c=>{const L=pStations(c);return !L||L.includes("تست");};
 // «محدودیت سریال» محصول (تنظیمات): تیک‌دار = سریال پیچش اجباری و تکرارش محدود؛ بی‌تیک = اختیاری. خالی (محصول قدیمی) = مثل قبل: محصول بدون تست اختیاری
 const serReq_=c=>{const p=(DB.products||[]).find(x=>x.code===c);const v=p?String(p.ser||""):"";return v==="بله"?true:v==="خیر"?false:hasTest_(c);};
-const SERVER_VER="1405.09.15-e";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.16-b";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -782,6 +801,8 @@ const permsOf=u=>u?(Array.isArray(u.perms)?u.perms:(u.role==="مدیر"?PERM_KEY
 // هر کدام از دسترسی‌ها کافی است (مثلاً تنظیمات یا QC)
 const KT=[["ورود (رسید انبار)",1,true],["برگشت از تولید",1,false],["خروج به تولید",-1,false],["مرجوعی به تامین‌کننده",-1,false],["اصلاح موجودی (+/−)",0,false]];
 const KUNITS=["عدد","بسته","کارتن","کیلوگرم","گرم","متر","رول","لیتر","ورق","جفت"],KGROUPS=["مواد اولیه","قطعه","بسته‌بندی","محصول","سایر"];
+// روزهای کاری یک بازه (بدون جمعه)
+function lvDays_(f,t){const o=[];for(let x=f,i=0;x<=t&&i<400;x=addDays(x,1),i++)if(weekday(x)!=="جمعه")o.push(x);return o;}
 function needAny_(ps,fn){const u=me();if(!u)return err("ابتدا وارد سامانه شوید.",401);const P=permsOf(u);if(!ps.some(p=>P.includes(p)))return err("شما به این بخش دسترسی ندارید.",403);return fn(u);}
 function needP(p,fn){const u=me();if(!u)return err("ابتدا وارد سامانه شوید.",401);if(!permsOf(u).includes(p))return err("شما به این بخش دسترسی ندارید.",403);return fn(u);}
 const isMgr=u=>u.role==="مدیر";const mine=(u,r)=>isMgr(u)||r.by===u.name;   // آمارگیر فقط ثبت‌های خودش
@@ -832,7 +853,7 @@ const jDays=(a,b)=>{const g=x=>{const[y,m,d]=x.split("/").map(Number);const[gy,g
 const rotStart=(d,day)=>{let x=d;for(let i=0;i<7&&weekday(x)!==day;i++)x=addDays(x,-1);return x;};
 const rotMap=(dir,times)=>{const S=DB.shifts,n=S.length,m={};S.forEach((s,i)=>m[s]=S[(((i+(dir==="next"?1:-1)*times)%n)+n)%n]);return m;};
 function rotateShifts(times,dir,by,why){if(!times||DB.shifts.length<2)return 0;const m=rotMap(dir,times);let c=0;
-  DB.users=DB.users.map(u=>{if(!u.shift||!(u.shift in m))return u;c++;return Object.assign({},u,{shift:m[u.shift]});});
+  DB.users=DB.users.map(u=>{if(!u.shift||!(u.shift in m)||u.rot==="خیر")return u;c++;return Object.assign({},u,{shift:m[u.shift]});});
   DB.rot=Object.assign({},DB.rot||{},{n:((DB.rot||{}).n||0)+1});
   logEv(by,"چرخش شیفت",`${why} · ${c} نفر · ${Object.entries(m).map(([a,b])=>a+" ← "+b).join("، ").replace(/(\S+) ← (\S+)/g,"$1 → $2")}`);return c;}
 function autoRotate(){const R=DB.rot||{};if(!R.on)return;const day=R.day||"شنبه",s=rotStart(prodDay(),day);
@@ -1222,7 +1243,7 @@ const H={
     PD.forEach(([j,day,k])=>{const key=j?"pTargets":"plans";const O=Object.assign({},DB[key]);const o=Object.assign({},O[day]);const p=k.split("|");p[1]=tc;const nk=p.join("|");o[nk]=String((+(o[nk]||0))+(+o[k]||0));delete o[k];O[day]=o;DB[key]=O;});TDreset();
     logEv(u.name,"انتقال ثبت‌ها به محصول دیگر",`از «${A.name}» به «${B.name}» · ${f} تا ${t} · ایستگاه‌ها: ${[...S].join("، ")} · ${G.length} ثبت، ${T.length} رویداد ساعت کار، ${PD.length} خانه‌ی برنامه/تارگت`);save();return ok(sum);});},
   // مرخصی هر نفر در هر ماه: مرخصی روزانه (روز) + مرخصی ساعتی (توقف با علت «مرخصی ساعتی»، تبدیل به روز). مانده یا اضافه‌ی هر ماه به ماه بعد می‌رود
-  leaveReport(d){return needP("hr",u=>{const C=DB.leaveCfg,pd=prodDay(),cm=pd.slice(0,7);let mon=/^\d{4}\/\d{2}$/.test(String(d.month||""))?String(d.month):cm;
+  leaveReport(d){return needAny_(["hr","leave"],u=>{const C=DB.leaveCfg,pd=prodDay(),cm=pd.slice(0,7);let mon=/^\d{4}\/\d{2}$/.test(String(d.month||""))?String(d.month):cm;
     const A=DB.att||[];const first=A.reduce((m,e)=>!m||e.day<m?e.day:m,"");let start=C.start||(first?first.slice(0,7):cm);if(start>mon)start=mon;
     const nextM=m=>{let[y,mm]=m.split("/").map(Number);mm++;if(mm>12){mm=1;y++;}return y+"/"+String(mm).padStart(2,"0");};
     const months=[];for(let m=start,i=0;m<=mon&&i<60;m=nextM(m),i++)months.push(m);
@@ -1230,24 +1251,41 @@ const H={
     const byND={};A.forEach(e=>{if(e.day<start+"/01"||e.day>mon+"/31")return;(byND[e.name+"|"+e.day]=byND[e.name+"|"+e.day]||[]).push(e);});
     Object.entries(byND).forEach(([k,ev])=>{const[n,day]=k.split("|");ev.sort(attSort);const m=day.slice(0,7),o=U(n,m);if(ev.some(e=>e.type==="leave")){o.days.add(day);o.dates.push({day,kind:"روزانه"});}
       const mn=(attSummary(ev,null).byReason||{})["مرخصی ساعتی"]||0;if(mn){o.hourMin+=mn;o.dates.push({day,kind:"ساعتی",min:mn});}});
+    (DB.leaves||[]).forEach(L=>{if(L.dTo<start+"/01"||L.dFrom>mon+"/31")return;if(L.kind==="ساعتی"){const o=U(L.name,L.dFrom.slice(0,7));o.hourMin+=Math.round((+L.hours||0)*60);o.dates.push({day:L.dFrom,kind:"ساعتی",min:Math.round((+L.hours||0)*60),reg:1});}
+      else lvDays_(L.dFrom,L.dTo).forEach(day=>{const o=U(L.name,day.slice(0,7));if(!o.days.has(day)){o.days.add(day);o.dates.push({day,kind:"روزانه",reg:1});}});});
     const names=new Set(DB.users.filter(x=>active(x)&&x.role==="اپراتور").map(x=>x.name));Object.keys(used).forEach(k=>names.add(k.split("|")[0]));
     const r2=x=>Math.round(x*100)/100;
     const rows=[...names].map(n=>{const us=DB.users.find(x=>x.name===n)||{};let bal=+(C.open[n]||0);const hist=months.map(m=>{const o=used[n+"|"+m]||{days:new Set(),hourMin:0,dates:[]};const ud=o.days.size+o.hourMin/60/C.hpd;const prev=bal;bal=r2(bal+C.perMonth-ud);return{m,prev:r2(prev),daily:o.days.size,hourMin:o.hourMin,used:r2(ud),bal,dates:o.dates.sort((a,b)=>a.day<b.day?-1:1)};});
       return{name:n,shift:us.shift||"",st:us.st||"",open:+(C.open[n]||0),hist,cur:hist[hist.length-1]};}).sort((a,b)=>a.name.localeCompare(b.name,"fa"));
-    return ok({month:mon,months,cfg:C,canSet:permsOf(u).includes("set"),rows,today:pd});});},
+    const leaves=(DB.leaves||[]).filter(L=>L.dTo>=mon+"/01"&&L.dFrom<=mon+"/31").sort((a,b)=>a.dFrom<b.dFrom?1:-1);
+    return ok({month:mon,months,cfg:C,canSet:permsOf(u).includes("set"),rows,today:pd,leaves});});},
   // ظرفیت مرخصی یک روز: نیروی لازم هر شیفت از برنامه‌ی تولید (تارگت شیفت) × زمان استاندارد (زمان‌سنجی)، یا برنامه ÷ تارگت هر نفر؛ مرخصی مجاز = نفرات شیفت − مرخصی‌های ثبت‌شده − نیروی لازم
   leaveCap(d){return needP("hr",u=>{const day=normDate(d.day)||prodDay(),C=DB.leaveCfg,CT=DB.ctimes,P=PL(day),sec=C.shH*3600*C.eff/100;
     const ops=DB.users.filter(x=>active(x)&&x.role==="اپراتور"&&!(has(x,"QC")&&ustations(x).length===1));
-    const onLeave=new Set((DB.att||[]).filter(e=>e.day===day&&e.type==="leave").map(e=>e.name));
+    const onLeave=new Set((DB.att||[]).filter(e=>e.day===day&&e.type==="leave").map(e=>e.name));(DB.leaves||[]).forEach(L=>{if(L.kind==="روزانه"&&L.dFrom<=day&&L.dTo>=day)onLeave.add(L.name);});
+    const hrsOf={};(DB.leaves||[]).forEach(L=>{if(L.kind==="ساعتی"&&L.dFrom===day&&!onLeave.has(L.name))hrsOf[L.name]=(hrsOf[L.name]||0)+(+L.hours||0);});
     const st={};Object.entries(P).forEach(([k,v])=>{const[s0,c,sh]=k.split("|");if(!+v||String(s0).startsWith("QC")||!planOk_(s0,c))return;const p=prod(c);if(!p)return;
       const unit=((DB.stTargets[TD(day)]||{})[s0]||{}).u||"عدد",qty=+v,pcs=unit==="بسته"?qty*(+p.pack||1):qty,ct=+CT[s0+"|"+c]||0,tg=tgFor(day,s0,c);
       let need=null,how="";if(ct>0){need=pcs*ct/sec;how="زمان‌سنجی";}else if(tg>0){need=qty/tg;how="تارگت هر نفر";}
       const o=st[sh+"|"+s0]||(st[sh+"|"+s0]={shift:sh,station:s0,need:0,items:[],missing:[]});if(need===null)o.missing.push(p.name);else{o.need+=need;o.items.push({product:p.name,qty,unit,ct:ct||null,tg:tg||null,how,need:Math.round(need*100)/100});}});
     const shifts=DB.shifts.map(sh=>{const S=Object.values(st).filter(x=>x.shift===sh).map(x=>Object.assign(x,{req:Math.ceil(x.need-1e-6),qual:ops.filter(o=>o.shift===sh&&ustations(o).includes(x.station)).length}));
-      const people=ops.filter(o=>o.shift===sh),lv=people.filter(o=>onLeave.has(o.name)).map(o=>o.name),req=Math.ceil(S.reduce((a,x)=>a+x.need,0)-1e-6),mid=+(C.mid||{})[sh]||0,avail=people.length-lv.length-mid;
-      return{shift:sh,total:people.length,leave:lv,mid,req,need:Math.round(S.reduce((a,x)=>a+x.need,0)*100)/100,allowed:S.length?Math.max(0,avail-req):null,short:S.length?Math.max(0,req-avail):0,stations:S.sort((a,b)=>b.need-a.need),names:people.filter(o=>!onLeave.has(o.name)).map(o=>o.name)};});
+      const people=ops.filter(o=>o.shift===sh),lv=people.filter(o=>onLeave.has(o.name)).map(o=>o.name),req=Math.ceil(S.reduce((a,x)=>a+x.need,0)-1e-6),mid=+(C.mid||{})[sh]||0,hl=people.filter(o=>hrsOf[o.name]).map(o=>({name:o.name,hours:hrsOf[o.name]})),hf=Math.round(hl.reduce((a,x)=>a+Math.min(1,x.hours/C.shH),0)*100)/100,avail=people.length-lv.length-mid-hf,needT=S.reduce((a,x)=>a+x.need,0);
+      return{shift:sh,total:people.length,leave:lv,hourly:hl,hourFrac:hf,mid,req,need:Math.round(needT*100)/100,allowed:S.length?Math.max(0,Math.floor(avail-needT+1e-6)):null,short:S.length?Math.max(0,Math.ceil(needT-avail-1e-6)):0,stations:S.sort((a,b)=>b.need-a.need),names:people.filter(o=>!onLeave.has(o.name)).map(o=>o.name)};});
     return ok({canSet:permsOf(u).includes("set"),day,weekday:weekday(day),planFrom:TD(day)!==day?TD(day):"",hasPlan:Object.keys(P).length>0,cfg:{shH:C.shH,eff:C.eff},ctN:Object.keys(CT).length,shifts});});},
   // «وسط کار» هر شیفت: نفراتی که به ایستگاه تولید نمی‌روند (تدارکات، جابه‌جایی مواد و…) و از نیروی آماده‌ی همان شیفت کم می‌شوند
+  // ثبت مرخصی: روزانه (از تاریخ تا تاریخ، جمعه‌ها حساب نمی‌شوند) یا ساعتی (یک روز، از ساعت تا ساعت)
+  leaveAdd(d){return needAny_(["hr","leave"],u=>{const n=String(d.name||"").trim(),us=DB.users.find(x=>x.name===n&&active(x));if(!us)return err("نام نفر را از فهرست انتخاب کنید.");const kind=d.kind==="ساعتی"?"ساعتی":"روزانه";const id=DB.leaves.reduce((m,x)=>Math.max(m,+x.id||0),0)+1;let r;
+    if(kind==="روزانه"){let f=normDate(d.dFrom),t=normDate(d.dTo||d.dFrom);if(!f||!t)return err("از تاریخ و تا تاریخ را درست وارد کنید (مثلاً 1405/09/16).");if(f>t)[f,t]=[t,f];
+      const days=lvDays_(f,t).length;if(!days)return err("این بازه فقط جمعه است؛ روز کاری ندارد.");if(days>60)return err("بازه‌ی مرخصی بیش از ۶۰ روز کاری است.");
+      const ov=DB.leaves.find(x=>x.name===n&&x.kind==="روزانه"&&!(x.dTo<f||x.dFrom>t));if(ov)return err(`برای ${n} از ${ov.dFrom} تا ${ov.dTo} مرخصی ثبت شده که با این بازه هم‌پوشانی دارد.`);
+      r={id,t:nowJ(),name:n,kind,dFrom:f,dTo:t,hFrom:"",hTo:"",days,hours:"",note:String(d.note||"").trim(),by:u.name};}
+    else{const day=normDate(d.dFrom);if(!day)return err("تاریخ مرخصی ساعتی را درست وارد کنید.");const m=x=>{const q=String(x||"").trim().match(/^(\d{1,2}):(\d{2})$/);return q&&+q[1]<24&&+q[2]<60?(+q[1])*60+(+q[2]):null;};
+      const a=m(d.hFrom),b=m(d.hTo);if(a===null||b===null)return err("ساعت شروع و پایان را مثل 10:30 بنویسید.");let mn=b-a;if(mn<=0)mn+=1440;if(mn>12*60)return err("مرخصی ساعتی بیش از ۱۲ ساعت است؛ مرخصی روزانه ثبت کنید.");
+      if(DB.leaves.some(x=>x.name===n&&x.kind==="روزانه"&&x.dFrom<=day&&x.dTo>=day))return err(`${n} در ${day} مرخصی روزانه دارد.`);
+      r={id,t:nowJ(),name:n,kind,dFrom:day,dTo:day,hFrom:String(d.hFrom).trim().padStart(5,"0"),hTo:String(d.hTo).trim().padStart(5,"0"),days:"",hours:Math.round(mn/60*100)/100,note:String(d.note||"").trim(),by:u.name};}
+    DB.leaves.push(r);logEv(u.name,"ثبت مرخصی",`${n} · ${kind} · ${r.dFrom}${r.dTo!==r.dFrom?" تا "+r.dTo:""}${kind==="ساعتی"?` · ${r.hFrom} تا ${r.hTo} (${r.hours} ساعت)`:` · ${r.days} روز`}`);save();return ok({rec:r});});},
+  leaveDel(d){return needAny_(["hr","leave"],u=>{const i=DB.leaves.findIndex(x=>+x.id===+d.id);if(i<0)return err("مرخصی پیدا نشد.");const r=DB.leaves[i];DB.leaves=DB.leaves.filter((x,j)=>j!==i);
+    logEv(u.name,"حذف مرخصی",`${r.name} · ${r.kind} · ${r.dFrom}${r.dTo!==r.dFrom?" تا "+r.dTo:""}`);save();return ok();});},
   leaveMid(d){return needP("set",u=>{const C=DB.leaveCfg,m={};for(const sh of DB.shifts){const t=String((d.mid||{})[sh]??"").trim();if(t==="")continue;const x=Number(t);if(!(Number.isInteger(x)&&x>=0&&x<=500))return err(`وسط کار شیفت ${sh} باید عدد صحیح باشد.`);if(x)m[sh]=x;}
     DB.leaveCfg=Object.assign({},C,{mid:m});logEv(u.name,"وسط کار هر شیفت",DB.shifts.map(sh=>`${sh} ${m[sh]||0}`).join(" · "));save();return ok();});},
   // محصولاتی که در بازه برنامه‌ی تولید (یا تارگت مخصوص خودشان) داشته‌اند؛ برای نقطه‌ی سبز/قرمز فهرست محصول در گزارش
@@ -1425,7 +1463,7 @@ const H={
       if(login){if(!/^[a-z0-9._-]{3,}$/.test(un))return err(`نام کاربری «${name}» باید حداقل ۳ حرف انگلیسی/عدد باشد.`);if(users.some(y=>y.username===un))return err(`نام کاربری «${un}» تکراری است.`);
         const oldU=DB.users.find(y=>y.pin&&((y.username&&y.username===un)||y.name===name));oldPin=oldU?oldU.pin:"";
         if(x.pin?String(x.pin).length<4:!oldPin)return err(x.pin?`رمز عبور «${name}» باید حداقل ۴ کاراکتر باشد.`:`برای «${name}» رمز عبور بگذارید.`);}
-      const perms=login?PERM_KEYS.filter(k=>(x.perms||[]).includes(k)):[];seenU.add(name);const sh=String(x.shift||"").trim();if(sh&&!shifts.includes(sh))return err(`شیفت «${name}» در فهرست شیفت‌ها نیست.`);users.push({name,role:x.role,username:login?un:"",perms,shift:sh,pin:login?(x.pin?hashPin_(String(x.pin)):oldPin):"",st,active:x.active==="خیر"?"خیر":"بله"});}
+      const perms=login?PERM_KEYS.filter(k=>(x.perms||[]).includes(k)):[];seenU.add(name);const sh=String(x.shift||"").trim();if(sh&&!shifts.includes(sh))return err(`شیفت «${name}» در فهرست شیفت‌ها نیست.`);users.push({name,role:x.role,username:login?un:"",perms,shift:sh,pin:login?(x.pin?hashPin_(String(x.pin)):oldPin):"",st,active:x.active==="خیر"?"خیر":"بله",rot:x.rot==="خیر"?"خیر":"بله"});}
     if(!users.some(x=>x.role==="مدیر"&&x.active==="بله"))return err("حداقل یک کاربر فعال با نقش «مدیر» لازم است.");if(!users.some(x=>x.active==="بله"&&x.perms.includes("set")))return err("حداقل یک کاربر فعال باید به تب «تنظیمات» دسترسی داشته باشد، وگرنه کسی نمی‌تواند تنظیمات را باز کند.");let h3t=null;if(d.h3t){h3t={};for(const[k,v]of Object.entries(d.h3t)){const t=String(v??"").trim();if(t==="")continue;const[st,sh,pc]=k.split("|");if(!H3K.some(x=>x[1]===st)||(pc&&!prod(pc)))continue;const n=Number(t);if(!(n>=0))return err(`تارگت ${st} شیفت ${sh} باید عدد باشد.`);h3t[k]=String(n);}}
     DB.products=prods;DB.users=users;DB.shifts=shifts;if(h3t)DB.h3t=h3t;
     if(Array.isArray(d.workSt))DB.workSt=WS;if(d.workStHall&&typeof d.workStHall==="object"){const o={};WS.forEach(x=>{const h=String(d.workStHall[x]||"");o[x]=h==="3"?"3":"2";});DB.workStHall=o;}
@@ -1465,7 +1503,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.15-e";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.16-b";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -1480,16 +1518,16 @@ $("#lPin").addEventListener("keydown",e=>{if(e.key==="Enter")$("#lGo").click();}
 // خروج: هر چه از کاربر قبلی روی صفحه مانده پاک می‌شود
 $("#logout").onclick=async()=>{await api("logout");["#recent","#qOut","#rOut","#lgRows","#gRows","#lRows","#uRows","#pRows"].forEach(x=>{const e=$(x);if(e)e.innerHTML="";});$$("[id$=_msg]").forEach(x=>x.innerHTML="");current="entry";boot();};
 
-const TABS=[["entry","ثبت تولید"],["att","ساعت کار"],["hr","آنالیز پرسنل"],["rework","دوباره‌کاری"],["qck","QC و کاردکس"],["waste","ضایعات"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["ct","زمان‌سنجی"],["log","لاگ فعالیت"],["set","تنظیمات"]];
+const TABS=[["entry","ثبت تولید"],["att","ساعت کار"],["lv","ثبت مرخصی"],["hr","آنالیز پرسنل"],["rework","دوباره‌کاری"],["qck","QC و کاردکس"],["waste","ضایعات"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["ct","زمان‌سنجی"],["log","لاگ فعالیت"],["set","تنظیمات"]];
 const can=p=>!!ME&&ME.perms.includes(p);
 const ONLINE=!!document.getElementById("cOff");   // اپ گوشی: بخش بررسی QC ندارد؛ ساعت کار و دوباره‌کاری روی خود گوشی ثبت و بعد ارسال می‌شوند
 let current="entry";
 function showApp(){verCheck();setTimeout(()=>{if(typeof offResume==="function")offResume();},300);$("#loginView").hidden=true;$("#appView").hidden=false;$("#whoName").textContent=`${ME.name} · ${ME.role}`;
-  const mine=TABS.filter(t=>t[0]==="rework"||t[0]==="att"?can("entry"):t[0]==="ct"?((can("report")||can("target"))&&ONLINE):t[0]==="hr"?(can("hr")&&ONLINE):t[0]==="qck"?((can("qc")||can("set"))&&ONLINE):t[0]==="waste"?((can("waste")||can("set"))&&ONLINE):can(t[0]));if(!mine.length){$("#tabs").innerHTML="";$$(".view").forEach(x=>x.hidden=true);return;}$("#tabs").innerHTML=mine.map(t=>`<button class="tab" role="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
+  const mine=TABS.filter(t=>t[0]==="rework"||t[0]==="att"?can("entry"):t[0]==="ct"?((can("report")||can("target"))&&ONLINE):t[0]==="hr"?(can("hr")&&ONLINE):t[0]==="lv"?((can("leave")||can("hr"))&&ONLINE):t[0]==="qck"?((can("qc")||can("set"))&&ONLINE):t[0]==="waste"?((can("waste")||can("set"))&&ONLINE):can(t[0]));if(!mine.length){$("#tabs").innerHTML="";$$(".view").forEach(x=>x.hidden=true);return;}$("#tabs").innerHTML=mine.map(t=>`<button class="tab" role="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
   $("#xlsx").hidden=false;if(!mine.some(t=>t[0]===current))current="entry";open(current);}
 $("#xlsx").onclick=exportXlsx;
 $("#tabs").onclick=e=>{const b=e.target.closest(".tab");if(b)open(b.dataset.v);};
-function open(v){current=v;$$(".view").forEach(x=>x.hidden=x.id!=="v-"+v);$$(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));({entry:initEntry,att:initAtt,rework:initRework,trace:()=>($("#trBal").hidden?$("#q"):$("#bq")).focus(),report:initReport,target:initTarget,ct:initCt,hr:initHr,qck:initQck,waste:initWaste,log:initLog,set:initSet})[v]();}
+function open(v){current=v;$$(".view").forEach(x=>x.hidden=x.id!=="v-"+v);$$(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));({entry:initEntry,att:initAtt,rework:initRework,trace:()=>($("#trBal").hidden?$("#q"):$("#bq")).focus(),report:initReport,target:initTarget,ct:initCt,hr:initHr,lv:initLv,qck:initQck,waste:initWaste,log:initLog,set:initSet})[v]();}
 
 /* ---------- فرم‌ها ---------- */
 const FORMS={a:{card:"#cAsm",fn:"addAsm",ok:"مونتاژ ثبت شد",label:"ثبت مونتاژ",st:["مونتاژ"]},t:{card:"#cTest",fn:"addTest",ok:"تست و QC ثبت شد",label:"ثبت تست و QC",st:["تست","QC"]},c:{card:"#cCoil",fn:"addCoil",ok:"پیچش ثبت شد",label:"ثبت پیچش",st:["پیچش"]},j:{card:"#cJet",fn:"addJet",ok:"جت پرینتر ثبت شد",label:"ثبت جت پرینتر",st:["جت پرینتر"]},w:{card:"#cSew",fn:"addSew",ok:"دوخت ثبت شد",label:"ثبت دوخت",st:["دوخت"]},x:{card:"#cCarton",fn:"addCarton",ok:"کارتن‌گذاری ثبت شد",label:"ثبت کارتن‌گذاری",st:["کارتن‌گذاری"]},n:{card:"#cGen",fn:"addGen",ok:"ثبت شد",label:"ثبت",st:[],gen:true}};
@@ -2626,6 +2664,21 @@ $("#itSave").addEventListener("click",async()=>{const items=$$("#itRows tr").map
   const r=await api("itemSave",{items,wasteReasons:$("#zwReasons").value});if(!r.ok)return msg("#itMsg",esc(r.error),"bad");await itLoad();msg("#itMsg","کالاها ذخیره شد.","ok");});
 /* ---- آنالیز پرسنل: مرخصی ---- */
 let HR=null,HRQ="",HRQF="";
+function lvKindSet(v){$("#lvKind").dataset.v=v;$$("#lvKind button").forEach(b=>b.className=b.dataset.v===v?"on-ok":"");$$(".lvD").forEach(e=>e.hidden=v!=="روزانه");$$(".lvH").forEach(e=>e.hidden=v==="روزانه");$("#lvFL").firstChild.textContent=v==="روزانه"?"از تاریخ":"تاریخ";lvAmt();}
+function lvAmt(){const v=$("#lvKind").dataset.v;let t="";if(v==="ساعتی"){const m=x=>{const q=String(x||"").match(/^(\d{1,2}):(\d{2})$/);return q?(+q[1])*60+(+q[2]):null;},a=m($("#lvH1").value.trim()),b=m($("#lvH2").value.trim());if(a!==null&&b!==null){let d=b-a;if(d<=0)d+=1440;t=`${fd(d/60)} ساعت ≈ ${fd(d/60/((HR&&HR.cfg.hpd)||8))} روز`;}}$("#lvAmt").textContent=t;}
+$("#lvKind").addEventListener("click",e=>{const b=e.target.closest("button");if(b)lvKindSet(b.dataset.v);});["#lvH1","#lvH2"].forEach(id=>$(id).addEventListener("input",lvAmt));
+$("#lvGo").addEventListener("click",async()=>{const b=$("#lvGo");b.disabled=true;const r=await api("leaveAdd",{name:$("#lvName").value,kind:$("#lvKind").dataset.v,dFrom:$("#lvF").value,dTo:$("#lvT").value,hFrom:$("#lvH1").value,hTo:$("#lvH2").value,note:$("#lvNote").value});b.disabled=false;
+  if(!r.ok)return msg("#lvMsg",esc(r.error),"bad");const x=r.rec;["#lvT","#lvH1","#lvH2","#lvNote"].forEach(id=>$(id).value="");lvAmt();await lvRefresh();
+  msg("#lvMsg",`ثبت شد: ${esc(x.name)} · ${esc(x.kind)} · ${esc(x.dFrom)}${x.dTo!==x.dFrom?" تا "+esc(x.dTo):""} · ${x.kind==="ساعتی"?`${esc(x.hFrom)} تا ${esc(x.hTo)} (${fd(x.hours)} ساعت)`:fa(x.days)+" روز کاری"}`,"ok");});
+$("#lvList").addEventListener("click",async e=>{const d=e.target.closest("[data-lvdel]");if(!d)return;if(!d.classList.contains("armed")){d.classList.add("armed");d.textContent="حذف؟";setTimeout(()=>{d.classList.remove("armed");d.textContent="✕";},4000);return;}
+  const r=await api("leaveDel",{id:d.dataset.lvdel});if(!r.ok)return msg("#lvMsg",esc(r.error),"bad");await lvRefresh();});
+// تب «ثبت مرخصی» (دسترسی جدا برای منابع انسانی)
+async function initLv(){if(!$("#lvMon").value)$("#lvMon").value=String(META.prodDay||META.today||"").slice(0,7);const r=await api("leaveReport",{month:$("#lvMon").value.trim()});if(!r.ok)return msg("#lvMsg",esc(r.error),"bad");$("#lvMon").value=r.month;lvDraw(r);}
+async function lvRefresh(){await initLv();if(can("hr")&&HR){await hrRun();hcRun();}}
+$("#lvShow").addEventListener("click",initLv);$("#lvMon").addEventListener("keydown",e=>{if(e.key==="Enter")initLv();});
+function lvDraw(r){const sel=$("#lvName"),k=sel.value;sel.innerHTML=`<option value="">انتخاب کنید</option>`+r.rows.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.shift?" · "+esc(x.shift):""} (مانده ${fd(x.cur.bal)})</option>`).join("");sel.value=k;if(typeof comboSync==="function")comboSync(sel);
+  if(!$("#lvF").value)$("#lvF").value=r.today;const L=r.leaves||[];
+  $("#lvList").innerHTML=L.length?`<div class="tw" style="margin-top:8px"><table><thead><tr><th>نام</th><th>نوع</th><th>از</th><th>تا</th><th class="n">مقدار</th><th>توضیح</th><th>ثبت</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.kind)}</td><td class="mono">${esc(x.dFrom)}${x.kind==="ساعتی"?" "+esc(x.hFrom):""}</td><td class="mono">${x.kind==="ساعتی"?esc(x.hTo):esc(x.dTo)}</td><td class="n">${x.kind==="ساعتی"?fd(x.hours)+" ساعت":fa(x.days)+" روز"}</td><td style="white-space:normal">${esc(x.note||"")}</td><td class="hint">${esc(x.by)}</td><td><button class="btn sm ghost" data-lvdel="${x.id}" title="حذف">✕</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="hint">در ${esc(r.month)} مرخصی‌ای از این فرم ثبت نشده.</p>`;}
 function hrFilter(){const q=HRQ.trim().toLowerCase(),f=HRQF;let n=0,t=0;$$("#hrOut tr[data-hq]").forEach(tr=>{const ok=(!q||tr.dataset.hq.includes(q))&&(!f||tr.dataset.hs.split(" ").includes(f));tr.hidden=!ok;if(tr.closest("table.hrT")){t++;if(ok)n++;}});const e=$("#hrQn");if(e)e.textContent=q||f?`${fa(n)} از ${fa(t)} نفر`:"";}
 $("#hrOut").addEventListener("input",e=>{if(e.target.id==="hrQ"){HRQ=e.target.value;hrFilter();}});$("#hrOut").addEventListener("change",e=>{if(e.target.id==="hrQf"){HRQF=e.target.value;hrFilter();}});const fd=x=>Number(x||0).toLocaleString("fa-IR",{maximumFractionDigits:2});
 function initHr(){if(!$("#hrMon").value)$("#hrMon").value=String(META.prodDay||META.today||"").slice(0,7);if(!$("#hcDay").value)$("#hcDay").value=META.prodDay||META.today||"";hrRun().then(hcRun);}
@@ -2649,10 +2702,10 @@ async function hcRun(){const o=$("#hcOut");o.innerHTML='<p class="hint">در ح�
   const bal={};((HR&&HR.rows)||[]).forEach(x=>bal[x.name]=x.cur.bal);
   o.innerHTML=`<p class="hint">${esc(r.weekday||"")} ${esc(r.day)}${r.planFrom?` · برنامه از ${esc(r.planFrom)} ادامه دارد`:""} · ساعت مفید ${fd(r.cfg.shH)} ساعت · راندمان ${fa(r.cfg.eff)}٪${r.ctN?"":" · <b>زمان‌سنجی ثبت نشده؛ فقط از تارگت هر نفر حساب شد</b>"}</p>
   <div class="row" style="align-items:flex-end;gap:10px;margin:6px 0 10px"><span class="hint" style="align-self:center">وسط کار هر شیفت (نفر):</span>${r.shifts.map(s=>`<div class="f"><label for="hcMid_${esc(s.shift)}">شیفت ${esc(s.shift)}</label>${r.canSet?`<input id="hcMid_${esc(s.shift)}" class="hcMid" data-sh="${esc(s.shift)}" type="number" min="0" step="1" value="${s.mid||""}" placeholder="۰" style="width:90px">`:`<b>${fa(s.mid)}</b>`}</div>`).join("")}${r.canSet?'<button class="btn" id="hcMidSave" type="button">ذخیره‌ی وسط کار</button>':""}</div>
-  <div class="kpis">${r.shifts.map(s=>`<div class="kpi"><span>شیفت ${esc(s.shift)}</span><b style="color:${s.allowed===null?"inherit":s.allowed>0?"var(--ok)":"var(--bad)"}">${s.allowed===null?"—":fa(s.allowed)+" نفر"}</b><small>${s.allowed===null?"برنامه‌ای برای این شیفت نیست":`نفرات ${fa(s.total)} · مرخصی ثبت‌شده ${fa(s.leave.length)} · وسط کار ${fa(s.mid)} · نیروی لازم ${fa(s.req)} (${fd(s.need)})`}${s.short?` · <b style="color:var(--bad)">${fa(s.short)} نفر کم</b>`:""}</small></div>`).join("")}</div>
-  ${r.shifts.filter(s=>s.stations.length).map(s=>{const cand=s.names.filter(n=>(bal[n]||0)>0).sort((a,b)=>bal[b]-bal[a]);return`<h3 style="margin-top:12px">شیفت ${esc(s.shift)} <span class="hint" style="font-weight:400">مرخصی مجاز: ${fa(s.allowed)} نفر${s.leave.length?` · در مرخصی: ${s.leave.map(esc).join("، ")}`:""}</span></h3>
+  <div class="kpis">${r.shifts.map(s=>`<div class="kpi"><span>شیفت ${esc(s.shift)}</span><b style="color:${s.allowed===null?"inherit":s.allowed>0?"var(--ok)":"var(--bad)"}">${s.allowed===null?"—":fa(s.allowed)+" نفر"}</b><small>${s.allowed===null?"برنامه‌ای برای این شیفت نیست":`نفرات ${fa(s.total)} · مرخصی ثبت‌شده ${fa(s.leave.length)} ${s.hourly.length?` · مرخصی ساعتی ${fd(s.hourFrac)} نفر`:""} · وسط کار ${fa(s.mid)} · نیروی لازم ${fd(s.need)}`}${s.short?` · <b style="color:var(--bad)">${fa(s.short)} نفر کم</b>`:""}</small></div>`).join("")}</div>
+  ${r.shifts.filter(s=>s.stations.length).map(s=>{const cand=s.names.filter(n=>(bal[n]||0)>0).sort((a,b)=>bal[b]-bal[a]);return`<h3 style="margin-top:12px">شیفت ${esc(s.shift)} <span class="hint" style="font-weight:400">مرخصی مجاز: ${fa(s.allowed)} نفر${s.leave.length?` · در مرخصی: ${s.leave.map(esc).join("، ")}`:""}${s.hourly.length?` · مرخصی ساعتی: ${s.hourly.map(h=>`${esc(h.name)} (${fd(h.hours)} س)`).join("، ")}`:""}</span></h3>
   <div class="tw"><table><thead><tr><th>ایستگاه</th><th class="n">نیروی لازم</th><th class="n">نفرات این ایستگاه در شیفت</th><th>محاسبه</th></tr></thead><tbody>
-  ${s.stations.map(x=>`<tr><td><b>${esc(x.station)}</b></td><td class="n"><b>${fd(x.need)}</b></td><td class="n">${x.qual?fa(x.qual):"—"}${x.qual&&x.qual<x.req?' <span class="pill p-bad">کم</span>':""}</td><td style="white-space:normal" class="hint">${x.items.map(i=>`${esc(i.product)}: ${fa(i.qty)} ${esc(i.unit)} ${i.ct?"× "+fd(i.ct)+" ثانیه":"÷ تارگت هر نفر "+fa(i.tg)} = ${fd(i.need)} نفر`).join("<br>")}${x.missing.length?`<br><span style="color:var(--bad)">بدون زمان‌سنجی و تارگت: ${x.missing.map(esc).join("، ")}</span>`:""}</td></tr>`).join("")}<tr class="subtot"><td>جمع</td><td class="n"><b>${fd(s.need)}</b> ← ${fa(s.req)} نفر</td><td></td><td class="hint">فقط جمع کل گرد می‌شود؛ نفرِ اضافه‌ی یک ایستگاه به ایستگاه دیگر می‌رود</td></tr></tbody></table></div>
+  ${s.stations.map(x=>`<tr><td><b>${esc(x.station)}</b></td><td class="n"><b>${fd(x.need)}</b></td><td class="n">${x.qual?fa(x.qual):"—"}${x.qual&&x.qual<x.req?' <span class="pill p-bad">کم</span>':""}</td><td style="white-space:normal" class="hint">${x.items.map(i=>`${esc(i.product)}: ${fa(i.qty)} ${esc(i.unit)} ${i.ct?"× "+fd(i.ct)+" ثانیه":"÷ تارگت هر نفر "+fa(i.tg)} = ${fd(i.need)} نفر`).join("<br>")}${x.missing.length?`<br><span style="color:var(--bad)">بدون زمان‌سنجی و تارگت: ${x.missing.map(esc).join("، ")}</span>`:""}</td></tr>`).join("")}<tr class="subtot"><td>جمع</td><td class="n"><b>${fd(s.need)}</b> نفر</td><td></td><td class="hint">مرخصی مجاز = نفرات (${fa(s.total)}) − مرخصی روزانه (${fa(s.leave.length)})${s.hourFrac?` − ساعتی (${fd(s.hourFrac)})`:""} − وسط کار (${fa(s.mid)}) − نیروی لازم (${fd(s.need)}) = ${fa(s.allowed)} (رو به پایین گرد می‌شود)</td></tr></tbody></table></div>
   ${s.allowed>0&&cand.length?`<p class="hint" style="margin-top:6px">پیشنهاد بر اساس بیشترین مانده‌ی مرخصی: ${cand.slice(0,Math.min(s.allowed,10)).map(n=>`${esc(n)} (${fd(bal[n])} روز)`).join("، ")}</p>`:""}`;}).join("")}`;}
 $("#hcGo").addEventListener("click",hcRun);
 $("#hcOut").addEventListener("click",async e=>{if(e.target.id!=="hcMidSave")return;const mid={};$$("#hcOut .hcMid").forEach(i=>mid[i.dataset.sh]=i.value);const r=await api("leaveMid",{mid});if(!r.ok)return msg("#hrMsg",esc(r.error),"bad");await hcRun();msg("#hrMsg","وسط کار هر شیفت ذخیره شد.","ok");});
@@ -2729,7 +2782,7 @@ function drawSet(){$("#sShifts").value=SET.shifts.join("، ");$("#pRows").innerH
     <td><input data-f="username" value="${esc(u.username||"")}" class="ltr" style="width:110px" autocomplete="off"></td>
     <td><input data-f="pin" type="password" value="${esc(u.pin||"")}" class="ltr pw" style="width:110px" autocomplete="new-password" placeholder="حداقل ۴ کاراکتر"></td>
     <td><div class="permcell">${META.perms.map(([k,l])=>`<label><input type="checkbox" data-perm="${k}"${pm.includes(k)?" checked":""}>${l}</label>`).join("")}</div></td><td>${yn(u.active)}</td></tr>`;}).join("");
-  $("#uRows").innerHTML=SET.users.filter(u=>!isL(u)).map(u=>`<tr><td><input type="hidden" data-f="role" value="اپراتور"><input data-f="name" value="${esc(u.name)}" style="width:150px"></td><td><select data-f="shift" style="width:100px"><option value="">—</option>${SET.shifts.map(x=>`<option${x===u.shift?" selected":""}>${esc(x)}</option>`).join("")}</select></td>${STN.map(s=>{const on=u.st&&s in u.st;return`<td><label class="stcell"><input type="checkbox" data-st="${s}"${on?" checked":""} aria-label="${s}"><input type="number" min="0" data-tg="${s}" value="${on?esc(u.st[s]):""}" placeholder="تارگت" aria-label="تارگت ${s}"${on?"":" disabled"}></label></td>`;}).join("")}<td>${yn(u.active)}</td></tr>`).join("");uEnh();uFilter();}
+  $("#uRows").innerHTML=SET.users.filter(u=>!isL(u)).map(u=>`<tr><td><input type="hidden" data-f="role" value="اپراتور"><input data-f="name" value="${esc(u.name)}" style="width:150px"></td><td><select data-f="shift" style="width:100px"><option value="">—</option>${SET.shifts.map(x=>`<option${x===u.shift?" selected":""}>${esc(x)}</option>`).join("")}</select></td><td style="text-align:center"><input type="checkbox" data-f="rot" aria-label="چرخش شیفت ${esc(u.name)}"${u.rot==="خیر"?"":" checked"} style="width:auto"></td>${STN.map(s=>{const on=u.st&&s in u.st;return`<td><label class="stcell"><input type="checkbox" data-st="${s}"${on?" checked":""} aria-label="${s}"><input type="number" min="0" data-tg="${s}" value="${on?esc(u.st[s]):""}" placeholder="تارگت" aria-label="تارگت ${s}"${on?"":" disabled"}></label></td>`;}).join("")}<td>${yn(u.active)}</td></tr>`).join("");uEnh();uFilter();}
 // سرتیترهای جدول اپراتورها: مرتب‌سازی و فیلتر (روی مقدار خانه‌ها: نام، شیفت، تیک ایستگاه و تارگت)
 function uEnh(){const tb=$("#uRows").closest("table");if(!tb)return;if(!tb.dataset.tkey){tEnhance(tb);return;}[...tb.tBodies[0].rows].forEach((r,i)=>r.dataset.ti=i);tApply(tb);}
 
