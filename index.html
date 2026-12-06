@@ -285,7 +285,7 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
           <div class="f"><label for="c_code">محصول<span class="req">*</span></label><select id="c_code" data-search data-req="محصول"></select></div>
           <div class="f"><label for="c_date">تاریخ تولید<span class="req">*</span></label><input id="c_date" class="ltr" placeholder="1405/08/13" data-req="تاریخ تولید" data-kind="date"></div>
           <div class="f"><label for="c_lot">لات نامبر<span class="req">*</span></label><input id="c_lot" class="ltr" placeholder="SS261104" data-req="لات نامبر" data-kind="lot"></div>
-          <div class="f"><label for="c_serial">سریال تولید<span class="req">*</span></label><input id="c_serial" class="ltr" placeholder="مثلاً 001" data-req="سریال تولید"></div>
+          <div class="f"><label for="c_serial">سریال تولید<span class="req">*</span></label><input id="c_serial" class="ltr" placeholder="مثلاً 001" data-req="سریال تولید" data-opt="1"></div>
           <div class="f"><label for="c_asm">مونتاژکار<span class="req">*</span></label><select id="c_asm" data-req="مونتاژکار" data-role="مونتاژ"></select></div>
           <div class="f"><label for="c_test">تست‌کار<span class="req">*</span></label><select id="c_test" data-req="تست‌کار" data-role="تست"></select></div>
           <div class="f"><label for="c_coil">پیچش‌کار<span class="req">*</span></label><select id="c_coil" data-self="1" data-req="پیچش‌کار" data-role="پیچش"></select></div>
@@ -736,7 +736,7 @@ const stCanon=s=>{const t=String(s||"").trim(),k=stKey_(t);return BUILT_ST.find(
 const hasTest_=c=>{const L=pStations(c);return !L||L.includes("تست");};
 // «محدودیت سریال» محصول (تنظیمات): تیک‌دار = سریال پیچش اجباری و تکرارش محدود؛ بی‌تیک = اختیاری. خالی (محصول قدیمی) = مثل قبل: محصول بدون تست اختیاری
 const serReq_=c=>{const p=(DB.products||[]).find(x=>x.code===c);const v=p?String(p.ser||""):"";return v==="بله"?true:v==="خیر"?false:hasTest_(c);};
-const SERVER_VER="1405.09.15-d";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.15-e";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1465,7 +1465,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.15-d";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.15-e";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -1673,7 +1673,8 @@ Object.keys(FORMS).forEach(k=>{$("#"+k+"_code").addEventListener("change",()=>{s
   $("#"+k+"_lot").addEventListener("focus",e=>{const el=e.target;if(el.dataset.base)setTimeout(()=>{const n=el.value.length;el.setSelectionRange(n,n);},0);});});
 const EDIT={},EDITK={};
 async function submit(k){if(validate(k,true).length)return;const f=FORMS[k];const d={};const editing=EDIT[k];
-  fields(k).forEach(el=>d[el.id.slice(2)]=el.value.trim());if(!d.date&&$("#"+k+"_date"))d.date=$("#"+k+"_date").value;if(hasRes(k)){d.result=$("#"+k+"_res").dataset.v;d.reason=$("#"+k+"_reason").value;}
+  // خانه‌های اختیاری (مثل سریالِ محصول بی‌محدودیت) هم فرستاده می‌شوند
+  [...new Set([...fields(k),...$$(FORMS[k].card+" [data-opt]")])].forEach(el=>d[el.id.slice(2)]=el.value.trim());if(!d.date&&$("#"+k+"_date"))d.date=$("#"+k+"_date").value;if(hasRes(k)){d.result=$("#"+k+"_res").dataset.v;d.reason=$("#"+k+"_reason").value;}
   if(editing){d.id=editing;d.kind=EDITK[k];if(ME.role==="مدیر"&&$("#"+k+"_tEdit"))d.t=$("#"+k+"_tEdit").value.trim();}
   else if(WD&&WD!==(META.wdDays||[META.prodDay])[0])d.wd=WD;$("#"+k+"_go").disabled=true;const r=await api(editing?"updateRec":f.fn,d);
   if(!r.ok){msg("#"+k+"_msg",esc(r.error),"bad");validate(k);return;}
@@ -1724,12 +1725,12 @@ function renderRecent(){const K=["همه",...HALLK[HALL]];
   if(REC.view==="sum"){const G=new Map();rows.forEach(x=>{const k=x.kind+"|"+x.lot+"|"+pplOf(x)+"|"+(x.shift||"");const g=G.get(k)||(G.set(k,{x,n:0,packs:0,ok:0,rej:0,first:x.t,last:x.t,serials:[],per:new Set()}),G.get(k));g.per.add(+x.per||0);
       g.n++;g.packs+=+x.packs||0;if(x.result==="تایید")g.ok+=+x.packs||0;if(x.result==="ریجکت")g.rej+=+x.packs||0;if(x.t<g.first)g.first=x.t;if(x.t>g.last)g.last=x.t;if(x.serial)g.serials.push(x.serial);});
     const gv=(g,k)=>k==="n"?g.n:k==="packs"?g.packs:k==="per"?Math.max(...g.per):k==="result"?g.rej*1e6+g.ok:k==="t"?g.first:recVal(g.x,k);const SG=[...G.values()].sort((a,b)=>recCmp(gv(a,REC.sort.k),gv(b,REC.sort.k)));
-    $("#recent").innerHTML=SG.map(g=>{const x=g.x,sr=g.serials.sort();return`<tr><td><span class="pill p-acc">${x.kind}</span> <span class="hint">${esc(x.shift||"")}</span></td><td class="mono">${esc(x.lot)}${sr.length?` <span class="hint">#${esc(sr[0])}${sr.length>1?"–"+esc(sr[sr.length-1]):""}</span>`:""}</td><td>${esc(x.product)}</td><td>${esc(pplOf(x))}</td><td class="n">${fa(g.n)}</td><td class="n"><b>${fa(g.packs)}</b></td>${HALL==="3"?"":`<td class="n">${[...g.per].filter(Boolean).sort((a,b)=>a-b).map(fa).join("، ")||"—"}</td>`}
+    $("#recent").innerHTML=SG.map(g=>{const x=g.x,sr=g.serials.sort();return`<tr><td><span class="pill p-acc">${x.kind}</span> <span class="hint">${esc(x.shift||"")}</span></td><td class="mono">${esc(x.lot)}${sr.length?` <span class="pill p-acc" title="سریال تولید">سریال ${esc(sr[0])}${sr.length>1?"–"+esc(sr[sr.length-1]):""}</span>`:""}</td><td>${esc(x.product)}</td><td>${esc(pplOf(x))}</td><td class="n">${fa(g.n)}</td><td class="n"><b>${fa(g.packs)}</b></td>${HALL==="3"?"":`<td class="n">${[...g.per].filter(Boolean).sort((a,b)=>a-b).map(fa).join("، ")||"—"}</td>`}
       <td>${g.ok?`<span class="pill p-ok">تایید ${fa(g.ok)}</span> `:""}${g.rej?`<span class="pill p-bad">ریجکت ${fa(g.rej)}</span>`:""}</td><td class="n">${g.first.slice(11)}${g.last!==g.first?" تا "+g.last.slice(11):""}</td>
       <td><button class="btn sm" data-open="${esc(x.kind)}|${esc(x.lot)}">جزئیات</button></td></tr>`;}).join("");$("#recMore").innerHTML="";return;}
   const rv=(x,k)=>k==="packs"?+x.packs||0:k==="per"?+x.per||0:k==="t"?x.t:recVal(x,k);rows.sort((a,b)=>recCmp(rv(a,REC.sort.k),rv(b,REC.sort.k)));
   $("#recent").innerHTML=rows.slice(0,REC.n).map(x=>{const res=x.result?`<span class="pill ${x.result==="تایید"?"p-ok":x.result==="تحت بررسی"?"p-warn":"p-bad"}">${x.result}</span>${x.reason?` <span class="hint">${esc(x.reason)}</span>`:""}`:"";
-    return`<tr><td class="n">${x.t.slice(11)}${x.wd?`<br><span class="hint" style="color:#b06a00" title="زمان واقعی ثبت: ${esc(x.t)}">جامانده · ثبت ${esc(x.t.slice(5,10))}</span>`:""}</td><td><span class="pill p-acc">${x.kind}</span> <span class="hint">${esc(x.shift||"")}</span></td><td class="mono">${esc(x.lot)}${x.serial?` <span class="hint">#${esc(x.serial)}</span>`:""}</td><td>${esc(x.product)}</td><td>${esc(pplOf(x))}</td><td class="n">${x.packs===undefined||x.packs===""?"—":fa(x.packs)}</td>${HALL==="3"?"":`<td class="n">${x.per?fa(x.per):"—"}</td>`}<td>${res}</td><td>${esc(x.by)}${x.editedAt?`<br><span class="hint">ویرایش: ${esc(x.editedBy)} ${esc(x.editedAt.slice(11))}</span>`:""}</td><td style="white-space:nowrap"><button class="btn sm" data-edit="${x.id}" data-kind="${esc(x.kind)}">ویرایش</button> <button class="btn sm danger" data-del="${x.id}" data-kind="${esc(x.kind)}">حذف</button></td></tr>`;}).join("");
+    return`<tr><td class="n">${x.t.slice(11)}${x.wd?`<br><span class="hint" style="color:#b06a00" title="زمان واقعی ثبت: ${esc(x.t)}">جامانده · ثبت ${esc(x.t.slice(5,10))}</span>`:""}</td><td><span class="pill p-acc">${x.kind}</span> <span class="hint">${esc(x.shift||"")}</span></td><td class="mono">${esc(x.lot)}${x.serial?` <span class="pill p-acc" title="سریال تولید">سریال ${esc(x.serial)}</span>`:""}</td><td>${esc(x.product)}</td><td>${esc(pplOf(x))}</td><td class="n">${x.packs===undefined||x.packs===""?"—":fa(x.packs)}</td>${HALL==="3"?"":`<td class="n">${x.per?fa(x.per):"—"}</td>`}<td>${res}</td><td>${esc(x.by)}${x.editedAt?`<br><span class="hint">ویرایش: ${esc(x.editedBy)} ${esc(x.editedAt.slice(11))}</span>`:""}</td><td style="white-space:nowrap"><button class="btn sm" data-edit="${x.id}" data-kind="${esc(x.kind)}">ویرایش</button> <button class="btn sm danger" data-del="${x.id}" data-kind="${esc(x.kind)}">حذف</button></td></tr>`;}).join("");
   $("#recMore").innerHTML=rows.length>REC.n?`<button class="btn" id="recMoreBtn">نمایش ${fa(Math.min(30,rows.length-REC.n))} ثبت بیشتر</button><span class="hint">${fa(REC.n)} از ${fa(rows.length)} ثبت نمایش داده شده</span>`:`<span class="hint">${fa(rows.length)} ثبت</span>`;}
 $("#recentHead").addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;const k=b.dataset.sort;REC.sort=REC.sort.k===k?{k,dir:-REC.sort.dir}:{k,dir:["t","packs","per","n","result"].includes(k)?-1:1};REC.n=30;renderRecent();});
 $("#recentHead").addEventListener("input",e=>{const f=e.target.dataset.rf;if(!f)return;REC.f[f]=e.target.value;REC.n=30;renderRecent();});
