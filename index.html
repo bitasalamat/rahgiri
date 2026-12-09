@@ -147,7 +147,7 @@ tr.filt th{padding-top:0;font-weight:400}tr.filt input,tr.filt select{width:100%
 .card.editing{border-color:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
 .permcell{display:flex;flex-wrap:wrap;gap:4px 12px;max-width:460px;min-width:380px;white-space:normal}.permcell label{display:flex;gap:4px;align-items:center;font-size:12.5px}.permcell input{width:auto}
 .combo{position:relative}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:middle;flex:none}.dot.ok{background:#16a34a}.dot.no{background:#dc2626}
+.pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:middle;flex:none}.pdot.ok{background:#16a34a}.pdot.no{background:#dc2626}
 .combo[data-dot] .comboIn{padding-inline-start:24px}.combo[data-dot]::before{content:"";position:absolute;inset-inline-start:10px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;z-index:1;pointer-events:none}.combo[data-dot=ok]::before{background:#16a34a}.combo[data-dot=no]::before{background:#dc2626}select.comboSel{display:none}
 .comboIn{width:100%}.comboIn::placeholder{color:var(--ink2)}
 select.comboSel.invalid+.combo .comboIn{border-color:var(--bad);background:var(--bad-soft)}
@@ -500,14 +500,14 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
         <div class="grid" style="align-items:end">
           <div class="f"><label for="lvName">نام نفر<span class="req">*</span></label><select id="lvName" data-search></select></div>
           <div class="f"><span class="lab">نوع مرخصی</span><div class="toggle" id="lvKind" data-v="روزانه"><button type="button" data-v="روزانه" class="on-ok">روزانه</button><button type="button" data-v="ساعتی">ساعتی</button></div></div>
-          <div class="f"><label for="lvF" id="lvFL">از تاریخ<span class="req">*</span></label><input id="lvF" class="ltr mono" placeholder="1405/09/16"></div>
-          <div class="f lvD"><label for="lvT">تا تاریخ</label><input id="lvT" class="ltr mono" placeholder="همان روز"></div>
+          <div class="f"><label for="lvF" id="lvFL">از تاریخ<span class="req">*</span></label><input id="lvF" class="ltr mono" placeholder="1405/09/16" data-future="1"></div>
+          <div class="f lvD"><label for="lvT">تا تاریخ</label><input id="lvT" class="ltr mono" placeholder="همان روز" data-future="1"></div>
           <div class="f lvH" hidden><label for="lvH1">از ساعت<span class="req">*</span></label><input id="lvH1" class="ltr mono" placeholder="10:00"></div>
           <div class="f lvH" hidden><label for="lvH2">تا ساعت<span class="req">*</span></label><input id="lvH2" class="ltr mono" placeholder="12:30"></div>
           <div class="f"><label for="lvNote">توضیح</label><input id="lvNote"></div>
         </div>
         <div class="actions"><button class="btn p" id="lvGo" type="button">ثبت مرخصی</button><span class="hint" id="lvAmt"></span></div><div id="lvMsg"></div>
-        <div class="row" style="align-items:flex-end;gap:10px;margin-top:16px"><h3 style="margin:0">مرخصی‌های ثبت‌شده</h3><div class="f"><label for="lvMon">ماه</label><input id="lvMon" class="ltr mono" style="width:100px" placeholder="1405/09"></div><button class="btn" id="lvShow" type="button">نمایش</button></div>
+        <div class="row" style="align-items:flex-end;gap:10px;margin-top:16px"><h3 style="margin:0">مرخصی‌های ثبت‌شده</h3><div class="f"><label for="lvMon">ماه</label><input id="lvMon" class="ltr mono" style="width:100px" placeholder="1405/09"></div><div class="f"><label for="lvDay">روز</label><input id="lvDay" class="ltr mono" style="width:120px" placeholder="همه‌ی روزها" data-future="1"></div><button class="btn" id="lvShow" type="button">نمایش</button><button class="btn ghost" id="lvDayX" type="button" title="همه‌ی روزهای ماه">همه‌ی روزها</button></div>
         <div id="lvList"></div>
       </div>
     </section>
@@ -755,7 +755,7 @@ const stCanon=s=>{const t=String(s||"").trim(),k=stKey_(t);return BUILT_ST.find(
 const hasTest_=c=>{const L=pStations(c);return !L||L.includes("تست");};
 // «محدودیت سریال» محصول (تنظیمات): تیک‌دار = سریال پیچش اجباری و تکرارش محدود؛ بی‌تیک = اختیاری. خالی (محصول قدیمی) = مثل قبل: محصول بدون تست اختیاری
 const serReq_=c=>{const p=(DB.products||[]).find(x=>x.code===c);const v=p?String(p.ser||""):"";return v==="بله"?true:v==="خیر"?false:hasTest_(c);};
-const SERVER_VER="1405.09.16-b";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.18-a";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1503,7 +1503,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.16-b";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.18-a";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -1569,7 +1569,7 @@ function enhanceCombo(sel){if(sel.classList.contains("comboSel")||sel.multiple)r
   let act=-1;
   const draw=()=>{const q=normFa(inp.value);let h="",n=0;
     const W=q.split(/\s+/).filter(Boolean);const opt=o=>{const t=optTxt(o);if(!t||o.disabled)return"";const nt=normFa(t);if(W.some(w=>!nt.includes(w)))return"";n++;const w=W[0]||"",i=w?nt.indexOf(w):-1;
-      const shown=i>=0?esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+w.length))+"</mark>"+esc(t.slice(i+w.length)):esc(t);return`<div data-v="${esc(o.value)}"${o.selected&&o.value!==""?' class="cur"':""}>${o.dataset.dot?`<span class="dot ${o.dataset.dot}"></span>`:""}${shown}</div>`;};
+      const shown=i>=0?esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+w.length))+"</mark>"+esc(t.slice(i+w.length)):esc(t);return`<div data-v="${esc(o.value)}"${o.selected&&o.value!==""?' class="cur"':""}>${o.dataset.dot?`<span class="pdot ${o.dataset.dot}"></span>`:""}${shown}</div>`;};
     [...sel.children].forEach(c=>{if(c.tagName==="OPTGROUP"){const inner=[...c.children].map(opt).join("");if(inner)h+=`<div class="grp">${esc(c.label)}</div>`+inner;}else h+=opt(c);});
     list.innerHTML=n?h:'<div class="none">موردی پیدا نشد</div>';act=-1;list.hidden=false;comboPlace(inp,list);};
   const pick=v=>{sel.value=v;list.hidden=true;comboSync(sel);inp.value=v===""?"":optTxt([...sel.options].find(o=>o.value===v));sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));};
@@ -1622,7 +1622,7 @@ document.addEventListener("mousedown",e=>{if(!JC)return;if(JC.el.contains(e.targ
     else if(b.dataset.jm){let{y,m}=JC;m+=+b.dataset.jm;if(m<1){m=12;y--;}if(m>12){m=1;y++;}JC.y=y;JC.m=m;jDraw();}return;}if(e.target!==JC.inp)jClose();});
 document.addEventListener("keydown",e=>{if(JC&&e.key==="Escape"){jClose();}});
 addEventListener("resize",jPlace);addEventListener("scroll",jPlace,true);
-const JIDS=["rsFrom","rsTo","qcFrom","qcTo","a_date","t_date","c_date","j_date","w_date","x_date","rw_fday","recDate","gDate","rFrom","rTo","mFrom","mTo","lgFrom","lgTo","atrFrom","atrTo"];
+const JIDS=["lvF","lvT","lvDay","rsFrom","rsTo","qcFrom","qcTo","a_date","t_date","c_date","j_date","w_date","x_date","rw_fday","recDate","gDate","rFrom","rTo","mFrom","mTo","lgFrom","lgTo","atrFrom","atrTo"];
 if(document.getElementById("gDate"))document.getElementById("gDate").dataset.future="1";   // تارگت فردا را هم می‌شود از قبل زد
 JIDS.forEach(id=>{const i=document.getElementById(id);if(!i)return;i.classList.add("jdate");i.setAttribute("autocomplete","off");i.addEventListener("focus",()=>jOpen(i));i.addEventListener("click",()=>jOpen(i));
   i.addEventListener("input",()=>{if(JC&&JC.inp===i){const p=jparse(i.value);if(p&&(p[0]!==JC.y||p[1]!==JC.m)){JC.y=p[0];JC.m=p[1];}jDraw();}});i.addEventListener("blur",()=>setTimeout(()=>{if(JC&&JC.inp===i&&document.activeElement!==i)jClose();},150));});
@@ -2673,12 +2673,12 @@ $("#lvGo").addEventListener("click",async()=>{const b=$("#lvGo");b.disabled=true
 $("#lvList").addEventListener("click",async e=>{const d=e.target.closest("[data-lvdel]");if(!d)return;if(!d.classList.contains("armed")){d.classList.add("armed");d.textContent="حذف؟";setTimeout(()=>{d.classList.remove("armed");d.textContent="✕";},4000);return;}
   const r=await api("leaveDel",{id:d.dataset.lvdel});if(!r.ok)return msg("#lvMsg",esc(r.error),"bad");await lvRefresh();});
 // تب «ثبت مرخصی» (دسترسی جدا برای منابع انسانی)
-async function initLv(){if(!$("#lvMon").value)$("#lvMon").value=String(META.prodDay||META.today||"").slice(0,7);const r=await api("leaveReport",{month:$("#lvMon").value.trim()});if(!r.ok)return msg("#lvMsg",esc(r.error),"bad");$("#lvMon").value=r.month;lvDraw(r);}
+async function initLv(){const dd=$("#lvDay").value.trim();if(/^\d{4}\/\d{2}\/\d{2}$/.test(dd))$("#lvMon").value=dd.slice(0,7);if(!$("#lvMon").value)$("#lvMon").value=String(META.prodDay||META.today||"").slice(0,7);const r=await api("leaveReport",{month:$("#lvMon").value.trim()});if(!r.ok)return msg("#lvMsg",esc(r.error),"bad");$("#lvMon").value=r.month;lvDraw(r);}
 async function lvRefresh(){await initLv();if(can("hr")&&HR){await hrRun();hcRun();}}
-$("#lvShow").addEventListener("click",initLv);$("#lvMon").addEventListener("keydown",e=>{if(e.key==="Enter")initLv();});
-function lvDraw(r){const sel=$("#lvName"),k=sel.value;sel.innerHTML=`<option value="">انتخاب کنید</option>`+r.rows.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.shift?" · "+esc(x.shift):""} (مانده ${fd(x.cur.bal)})</option>`).join("");sel.value=k;if(typeof comboSync==="function")comboSync(sel);
-  if(!$("#lvF").value)$("#lvF").value=r.today;const L=r.leaves||[];
-  $("#lvList").innerHTML=L.length?`<div class="tw" style="margin-top:8px"><table><thead><tr><th>نام</th><th>نوع</th><th>از</th><th>تا</th><th class="n">مقدار</th><th>توضیح</th><th>ثبت</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.kind)}</td><td class="mono">${esc(x.dFrom)}${x.kind==="ساعتی"?" "+esc(x.hFrom):""}</td><td class="mono">${x.kind==="ساعتی"?esc(x.hTo):esc(x.dTo)}</td><td class="n">${x.kind==="ساعتی"?fd(x.hours)+" ساعت":fa(x.days)+" روز"}</td><td style="white-space:normal">${esc(x.note||"")}</td><td class="hint">${esc(x.by)}</td><td><button class="btn sm ghost" data-lvdel="${x.id}" title="حذف">✕</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="hint">در ${esc(r.month)} مرخصی‌ای از این فرم ثبت نشده.</p>`;}
+$("#lvShow").addEventListener("click",initLv);$("#lvDay").addEventListener("change",initLv);$("#lvDayX").addEventListener("click",()=>{$("#lvDay").value="";initLv();});$("#lvMon").addEventListener("keydown",e=>{if(e.key==="Enter")initLv();});
+function lvDraw(r){const sel=$("#lvName"),k=sel.value;sel.innerHTML=`<option value="">انتخاب کنید</option>`+r.rows.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.shift?" · "+esc(x.shift):""}</option>`).join("");sel.value=k;if(typeof comboSync==="function")comboSync(sel);
+  if(!$("#lvF").value)$("#lvF").value=r.today;const dd=$("#lvDay").value.trim(),L=(r.leaves||[]).filter(x=>!dd||(x.dFrom<=dd&&x.dTo>=dd));
+  $("#lvList").innerHTML=L.length?`<div class="tw" style="margin-top:8px"><table><thead><tr><th>نام</th><th>نوع</th><th>از</th><th>تا</th><th class="n">مقدار</th><th>توضیح</th><th>ثبت</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.kind)}</td><td class="mono">${esc(x.dFrom)}${x.kind==="ساعتی"?" "+esc(x.hFrom):""}</td><td class="mono">${x.kind==="ساعتی"?esc(x.hTo):esc(x.dTo)}</td><td class="n">${x.kind==="ساعتی"?fd(x.hours)+" ساعت":fa(x.days)+" روز"}</td><td style="white-space:normal">${esc(x.note||"")}</td><td class="hint">${esc(x.by)}</td><td><button class="btn sm ghost" data-lvdel="${x.id}" title="حذف">✕</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="hint">${dd?`در ${esc(dd)}`:`در ${esc(r.month)}`} مرخصی‌ای ثبت نشده.</p>`;}
 function hrFilter(){const q=HRQ.trim().toLowerCase(),f=HRQF;let n=0,t=0;$$("#hrOut tr[data-hq]").forEach(tr=>{const ok=(!q||tr.dataset.hq.includes(q))&&(!f||tr.dataset.hs.split(" ").includes(f));tr.hidden=!ok;if(tr.closest("table.hrT")){t++;if(ok)n++;}});const e=$("#hrQn");if(e)e.textContent=q||f?`${fa(n)} از ${fa(t)} نفر`:"";}
 $("#hrOut").addEventListener("input",e=>{if(e.target.id==="hrQ"){HRQ=e.target.value;hrFilter();}});$("#hrOut").addEventListener("change",e=>{if(e.target.id==="hrQf"){HRQF=e.target.value;hrFilter();}});const fd=x=>Number(x||0).toLocaleString("fa-IR",{maximumFractionDigits:2});
 function initHr(){if(!$("#hrMon").value)$("#hrMon").value=String(META.prodDay||META.today||"").slice(0,7);if(!$("#hcDay").value)$("#hcDay").value=META.prodDay||META.today||"";hrRun().then(hcRun);}
