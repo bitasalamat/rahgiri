@@ -532,7 +532,7 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
         <p class="hint" style="margin-top:14px">مرخصی‌ها در تب «ثبت مرخصی» ثبت می‌شوند و همین‌جا در سهمیه و مرخصی مجاز حساب می‌شوند.</p>
         <h3 style="margin-top:16px">چند نفر در روز می‌توانند مرخصی بروند؟</h3>
         <p class="sub" style="margin-top:2px">از «برنامه‌ی تولید» تب تارگت (تعداد هر ایستگاه/محصول در هر شیفت) و «زمان‌سنجی»: نیروی لازم = تعداد × زمان استاندارد ÷ (ساعت مفید شیفت × راندمان). اگر زمان‌سنجی نداشت، تعداد ÷ تارگت هر نفر. مرخصی مجاز = نفرات شیفت − مرخصی‌های ثبت‌شده − وسط کار − نیروی لازم.</p>
-        <div class="row" style="align-items:flex-end;gap:10px"><div class="f"><label for="hcDay">روز</label><input id="hcDay" class="ltr mono" style="width:120px"></div><button class="btn p" id="hcGo" type="button">محاسبه</button></div>
+        <div class="row" style="align-items:flex-end;gap:10px"><div class="f"><label for="hcDay">روز</label><input id="hcDay" class="ltr mono" style="width:120px" data-future="1"></div><button class="btn p" id="hcGo" type="button">محاسبه</button></div>
         <div id="hcOut"></div>
         <div id="hrOut"></div>
       </div>
@@ -755,7 +755,7 @@ const stCanon=s=>{const t=String(s||"").trim(),k=stKey_(t);return BUILT_ST.find(
 const hasTest_=c=>{const L=pStations(c);return !L||L.includes("تست");};
 // «محدودیت سریال» محصول (تنظیمات): تیک‌دار = سریال پیچش اجباری و تکرارش محدود؛ بی‌تیک = اختیاری. خالی (محصول قدیمی) = مثل قبل: محصول بدون تست اختیاری
 const serReq_=c=>{const p=(DB.products||[]).find(x=>x.code===c);const v=p?String(p.ser||""):"";return v==="بله"?true:v==="خیر"?false:hasTest_(c);};
-const SERVER_VER="1405.09.18-a";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.18-b";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1503,7 +1503,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.18-a";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.18-b";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -1622,7 +1622,7 @@ document.addEventListener("mousedown",e=>{if(!JC)return;if(JC.el.contains(e.targ
     else if(b.dataset.jm){let{y,m}=JC;m+=+b.dataset.jm;if(m<1){m=12;y--;}if(m>12){m=1;y++;}JC.y=y;JC.m=m;jDraw();}return;}if(e.target!==JC.inp)jClose();});
 document.addEventListener("keydown",e=>{if(JC&&e.key==="Escape"){jClose();}});
 addEventListener("resize",jPlace);addEventListener("scroll",jPlace,true);
-const JIDS=["lvF","lvT","lvDay","rsFrom","rsTo","qcFrom","qcTo","a_date","t_date","c_date","j_date","w_date","x_date","rw_fday","recDate","gDate","rFrom","rTo","mFrom","mTo","lgFrom","lgTo","atrFrom","atrTo"];
+const JIDS=["hcDay","kxDate","kxF","kxT","zwDate","zwF","zwT","mvD1","mvD2","lvF","lvT","lvDay","rsFrom","rsTo","qcFrom","qcTo","a_date","t_date","c_date","j_date","w_date","x_date","rw_fday","recDate","gDate","rFrom","rTo","mFrom","mTo","lgFrom","lgTo","atrFrom","atrTo"];
 if(document.getElementById("gDate"))document.getElementById("gDate").dataset.future="1";   // تارگت فردا را هم می‌شود از قبل زد
 JIDS.forEach(id=>{const i=document.getElementById(id);if(!i)return;i.classList.add("jdate");i.setAttribute("autocomplete","off");i.addEventListener("focus",()=>jOpen(i));i.addEventListener("click",()=>jOpen(i));
   i.addEventListener("input",()=>{if(JC&&JC.inp===i){const p=jparse(i.value);if(p&&(p[0]!==JC.y||p[1]!==JC.m)){JC.y=p[0];JC.m=p[1];}jDraw();}});i.addEventListener("blur",()=>setTimeout(()=>{if(JC&&JC.inp===i&&document.activeElement!==i)jClose();},150));});
@@ -2707,7 +2707,7 @@ async function hcRun(){const o=$("#hcOut");o.innerHTML='<p class="hint">در ح�
   <div class="tw"><table><thead><tr><th>ایستگاه</th><th class="n">نیروی لازم</th><th class="n">نفرات این ایستگاه در شیفت</th><th>محاسبه</th></tr></thead><tbody>
   ${s.stations.map(x=>`<tr><td><b>${esc(x.station)}</b></td><td class="n"><b>${fd(x.need)}</b></td><td class="n">${x.qual?fa(x.qual):"—"}${x.qual&&x.qual<x.req?' <span class="pill p-bad">کم</span>':""}</td><td style="white-space:normal" class="hint">${x.items.map(i=>`${esc(i.product)}: ${fa(i.qty)} ${esc(i.unit)} ${i.ct?"× "+fd(i.ct)+" ثانیه":"÷ تارگت هر نفر "+fa(i.tg)} = ${fd(i.need)} نفر`).join("<br>")}${x.missing.length?`<br><span style="color:var(--bad)">بدون زمان‌سنجی و تارگت: ${x.missing.map(esc).join("، ")}</span>`:""}</td></tr>`).join("")}<tr class="subtot"><td>جمع</td><td class="n"><b>${fd(s.need)}</b> نفر</td><td></td><td class="hint">مرخصی مجاز = نفرات (${fa(s.total)}) − مرخصی روزانه (${fa(s.leave.length)})${s.hourFrac?` − ساعتی (${fd(s.hourFrac)})`:""} − وسط کار (${fa(s.mid)}) − نیروی لازم (${fd(s.need)}) = ${fa(s.allowed)} (رو به پایین گرد می‌شود)</td></tr></tbody></table></div>
   ${s.allowed>0&&cand.length?`<p class="hint" style="margin-top:6px">پیشنهاد بر اساس بیشترین مانده‌ی مرخصی: ${cand.slice(0,Math.min(s.allowed,10)).map(n=>`${esc(n)} (${fd(bal[n])} روز)`).join("، ")}</p>`:""}`;}).join("")}`;}
-$("#hcGo").addEventListener("click",hcRun);
+$("#hcGo").addEventListener("click",hcRun);$("#hcDay").addEventListener("change",hcRun);
 $("#hcOut").addEventListener("click",async e=>{if(e.target.id!=="hcMidSave")return;const mid={};$$("#hcOut .hcMid").forEach(i=>mid[i.dataset.sh]=i.value);const r=await api("leaveMid",{mid});if(!r.ok)return msg("#hrMsg",esc(r.error),"bad");await hcRun();msg("#hrMsg","وسط کار هر شیفت ذخیره شد.","ok");});
 /* ---- انتقال ثبت‌ها به محصول دیگر ---- */
 function mvInit(){const P=(SET.products||[]).filter(p=>String(p.active)!=="خیر");const o=`<option value="">انتخاب کنید</option>`+P.map(p=>`<option value="${esc(p.code)}">${esc(p.name)} (${esc(p.code)})</option>`).join("");
