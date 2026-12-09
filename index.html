@@ -135,7 +135,9 @@ tr.sthead td{background:var(--acc-soft)}
 .balflow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}.balst{flex:1 1 110px;min-width:110px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;background:var(--card,#fff)}
 .balst .bt{font-weight:700;font-size:13px;color:var(--acc)}.balst b{font-size:20px}.balst small{font-size:11.5px;color:var(--muted)}.balst.off{opacity:.55}.balst .pill{align-self:flex-start;margin-top:2px}
 .balwait{flex:0 0 86px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;border:1px dashed var(--line);font-size:12px;color:var(--muted);padding:6px 4px;text-align:center}
-.balwait b{font-size:18px;color:var(--fg)}.balwait.on{background:#fff4e0;border-color:#e9a23b}.balwait.on b{color:#b06a00}.balwait.neg{background:#fde8e8;border-color:#e57373}.balwait.neg b{color:#c62828}
+.balwait b{font-size:18px;color:var(--fg)}.balwait.on{background:#fff4e0;border-color:#e9a23b}
+.bacell{display:inline-block;min-width:44px;padding:3px 8px;border-radius:8px;font-weight:800;cursor:pointer}.bacell.on{background:#fff4e0;color:#b06a00;border:1px solid #e9a23b}.bacell.neg{background:#fdecec;color:var(--bad);border:1px solid #f1b4b4}.bacell.sel{outline:2px solid #1f2f57}
+.bagrp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px}.bagrp summary{cursor:pointer;padding:4px 0}.balwait.on b{color:#b06a00}.balwait.neg{background:#fde8e8;border-color:#e57373}.balwait.neg b{color:#c62828}
 @media (prefers-color-scheme:dark){.balwait.on{background:#3a2a10}.balwait.neg{background:#3a1515}}
 .sorth{all:unset;cursor:pointer;font-weight:700;white-space:nowrap}.sorth i{font-style:normal;font-size:11px;color:var(--muted);margin-inline-start:2px}.sorth.on,.sorth.on i{color:var(--acc)}.sorth:focus-visible{outline:2px solid var(--acc);border-radius:4px}
 tr.filt th{padding-top:0;font-weight:400}tr.filt input,tr.filt select{width:100%;min-width:70px;height:32px;padding:4px 8px;font-size:12.5px}
@@ -396,6 +398,16 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
         <div class="row"><div class="f" style="width:240px"><label for="bq">لات نامبر</label><input id="bq" class="ltr" placeholder="IS261107"></div><button class="btn p" id="bGo">نمایش موجودی</button></div>
         <p class="hint" style="margin:8px 0 0">روی هر خانه‌ی «مانده» یا «بیشتر ثبت شده» بزنید تا ببینید این عدد از کدام ثبت‌ها و کدام نفرها آمده است.</p>
         <div id="bOut"></div>
+        <h2 style="margin-top:24px">نمای کلی: همه‌ی لات‌ها به تفکیک محصول</h2>
+        <p class="sub">همه‌ی لات‌هایی که در بازه‌ی تاریخ ثبتی داشته‌اند، برای هر محصول یک جدول. هر ستون «منتظر …» یعنی چند عدد از مرحله‌ی قبل تایید شده و هنوز در آن ایستگاه ثبت نشده (جلوی آن ایستگاه مانده). مراحل هر محصول طبق ایستگاه‌هایش در تنظیمات است. روی هر عدد بزنید تا ثبت‌ها و نفرها را ببینید.</p>
+        <div class="row" style="align-items:flex-end;gap:10px">
+          <div class="f"><label for="baF">از تاریخ</label><input id="baF" class="ltr mono" style="width:120px"></div>
+          <div class="f"><label for="baT">تا تاریخ</label><input id="baT" class="ltr mono" style="width:120px"></div>
+          <div class="f"><label for="baP">محصول</label><select id="baP" data-search style="width:220px"></select></div>
+          <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input type="checkbox" id="baOpen" checked style="width:auto"> فقط لات‌های دارای مانده</label>
+          <button class="btn p" id="baGo" type="button">نمایش همه</button>
+        </div>
+        <div id="baOut"></div>
       </div>
       <div class="card" id="trMis" hidden>
         <h2>مغایرت‌های ثبت تولید</h2><p class="sub">لات‌هایی که در این بازه ثبت داشته‌اند و در یک مرحله <b>بیشتر از تاییدشده‌ی مرحله‌ی قبل</b> ثبت شده‌اند. روی «جزئیات» بزنید تا ثبت‌های دو مرحله، ثبت‌کننده‌ی هر کدام، تفکیک به نفر و «تعداد در هر بسته»، و ثبت‌های مشکوک (تکراری یا با تعداد در هر بسته‌ی متفاوت) را ببینید.</p>
@@ -755,7 +767,7 @@ const stCanon=s=>{const t=String(s||"").trim(),k=stKey_(t);return BUILT_ST.find(
 const hasTest_=c=>{const L=pStations(c);return !L||L.includes("تست");};
 // «محدودیت سریال» محصول (تنظیمات): تیک‌دار = سریال پیچش اجباری و تکرارش محدود؛ بی‌تیک = اختیاری. خالی (محصول قدیمی) = مثل قبل: محصول بدون تست اختیاری
 const serReq_=c=>{const p=(DB.products||[]).find(x=>x.code===c);const v=p?String(p.ser||""):"";return v==="بله"?true:v==="خیر"?false:hasTest_(c);};
-const SERVER_VER="1405.09.18-b";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.18-c";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -920,8 +932,11 @@ const qcRow=(k,r)=>{const H3=k==="jet"||k==="sew",per=H3?1:perOf(r);return{k,kin
 const RWK={"مونتاژ":"asm","تست":"test","پیچش":"coil","جت پرینتر":"jet","دوخت":"sew"},RWH={"2":["مونتاژ","تست","پیچش"],"3":["جت پرینتر","دوخت","کارتن‌گذاری"]};
 const bpcs=(k,r)=>["jet","sew","carton"].includes(k)?(+r.packs||0):(+r.packs||0)*perOf(r);
 const bperson=(k,r)=>({asm:r.asm,test:r.test,coil:r.coil,jet:r.op,sew:r.op,carton:r.op,gen:r.op})[k]||"";
-function balSteps(l){const steps=BST.map(([k,name])=>{const R=DB[k].filter(r=>r.lot===l);const rej=R.filter(r=>r.result==="ریجکت").reduce((s,r)=>s+bpcs(k,r),0),pend=R.filter(r=>r.result===PEND).reduce((s,r)=>s+bpcs(k,r),0),all=R.reduce((s,r)=>s+bpcs(k,r),0);
-  return{k,name,n:R.length,all,ok:all-rej-pend,rej,pend,last:R.reduce((m,r)=>!m||r.t>m?r.t:m,"")};}).filter(s0=>!(s0.k==="test"&&!s0.n&&!hasTest_(lotCodeOf(l))));steps.forEach((s0,i)=>{if(i)s0.wait=steps[i-1].ok-s0.all;});return steps;}
+// مراحل هر محصول طبق ایستگاه‌هایش در تنظیمات (محصول بدون فهرست = همه‌ی مراحل)؛ مرحله‌ای که ثبت دارد همیشه می‌ماند
+const BSTN={asm:"مونتاژ",test:"تست",coil:"پیچش",jet:"جت پرینتر",sew:"دوخت",carton:"کارتن‌گذاری"};
+const stepOn_=(k,c)=>{if(!c)return true;const L=pStations(c);if(!L)return k!=="test"||hasTest_(c);return L.includes(BSTN[k]);};
+function balSteps(l,IX){const code=lotCodeOf(l);const steps=BST.map(([k,name])=>{const R=IX?((IX[k]||{})[l]||[]):DB[k].filter(r=>r.lot===l);const rej=R.filter(r=>r.result==="ریجکت").reduce((s,r)=>s+bpcs(k,r),0),pend=R.filter(r=>r.result===PEND).reduce((s,r)=>s+bpcs(k,r),0),all=R.reduce((s,r)=>s+bpcs(k,r),0);
+  return{k,name,n:R.length,all,ok:all-rej-pend,rej,pend,last:R.reduce((m,r)=>!m||r.t>m?r.t:m,"")};}).filter(s0=>s0.n||stepOn_(s0.k,code));steps.forEach((s0,i)=>{if(i)s0.wait=steps[i-1].ok-s0.all;});return steps;}
 // عملکرد سالن ۳ هر «ایستگاه|محصول|شیفت» در روز کاری (تعداد تاییدشده، به عدد)
 const H3K=[["jet","جت پرینتر"],["sew","دوخت"],["carton","کارتن‌گذاری"]];
 function h3Act(day,into){const A=into||{};H3K.forEach(([k,st])=>(DB[k]||[]).forEach(r=>{if(recDay(r)!==day||!r.shift||r.result==="ریجکت"||r.result===PEND)return;const key=st+"|"+r.code+"|"+r.shift;const o=A[key]||(A[key]={packs:0,pcs:0});const n=+r.packs||0;o.packs+=n;o.pcs+=n;}));return A;}
@@ -1184,8 +1199,8 @@ const H={
     const inR=x=>x>=f&&x<=t;const rows=(DB.rework||[]).filter(r=>inR(r.fday)||inR(r.day));
     rows.forEach(r=>{if(inR(r.fday)){const o=B(r.fp,r.fst);o.fn++;o.fpcs+=+r.pcs||0;o.rs[r.reason]=(o.rs[r.reason]||0)+1;}if(r.dp&&inR(r.day)){const o=B(r.dp,r.dst);o.dn++;o.dpcs+=+r.pcs||0;}});
     return ok({from:f,to:t,people:Object.values(m).map(o=>Object.assign(o,{top:Object.entries(o.rs).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+" ("+x[1]+")").slice(0,2).join("، ")})).sort((a,b)=>b.fpcs-a.fpcs||b.dpcs-a.dpcs),rows:rows.slice().sort((a,b)=>a.t<b.t?1:-1).slice(0,500)});});},
-  lotDiff(d){return needP("trace",u=>{const l=normLot(d.lot),i=parseInt(d.i,10);if(!l||!(i>=1&&i<BST.length))return err("لات یا مرحله معتبر نیست.");
-    const [ka,na]=BST[i-1],[kb,nb]=BST[i];const A=DB[ka].filter(r=>r.lot===l),B=DB[kb].filter(r=>r.lot===l);if(!A.length&&!B.length)return err(`لات ${l} پیدا نشد.`);
+  lotDiff(d){return needP("trace",u=>{const l=normLot(d.lot),i=parseInt(d.i,10),SS=l?balSteps(l):[];if(!l||!(i>=1&&i<SS.length))return err("لات یا مرحله معتبر نیست.");
+    const [ka,na]=[SS[i-1].k,SS[i-1].name],[kb,nb]=[SS[i].k,SS[i].name];const A=DB[ka].filter(r=>r.lot===l),B=DB[kb].filter(r=>r.lot===l);if(!A.length&&!B.length)return err(`لات ${l} پیدا نشد.`);
     const p=prod((lotInfo(l)||{}).code)||prod((A[0]||B[0]).code)||{};const pk=+p.pack||0;const lotPer=+((DB.asm.find(a=>a.lot===l)||{}).per)||0;
     const mins=t=>{const m=String(t).match(/^(\S+)\s+(\d+):(\d+)/);return m?[m[1],+m[2]*60+ +m[3]]:[t,0];};
     const mk=(k,r)=>{const H3=["jet","sew","carton"].includes(k);const per=H3?1:perOf(r),pcs=bpcs(k,r);const fl=[];
@@ -1212,6 +1227,17 @@ const H={
     lots.forEach(l=>{const st=balSteps(l);const i0=lotInfo(l);st.forEach((s0,i)=>{if(!i||!s0.all&&!st[i-1].all)return;if(s0.wait<0||(d.all&&s0.wait>0))rows.push({lot:l,product:(prod(i0.code)||{}).name||i0.code||"",date:i0.date||"",i,a:st[i-1].name,b:s0.name,wait:s0.wait,last:[st[i-1].last,s0.last].sort().pop()||""});});});
     rows.sort((x,y)=>(y.wait<0)-(x.wait<0)||Math.abs(y.wait)-Math.abs(x.wait));
     return ok({from:f,to:t,rows:rows.slice(0,500),total:rows.length,lots:lots.length});});},
+  // نمای کلی موجودی بین مراحل: همه‌ی لات‌هایی که در بازه ثبت داشته‌اند، به تفکیک محصول؛ مانده‌ی جلوی هر ایستگاه
+  lotBalAll(d){return needP("trace",u=>{let f=normDate(d.from)||prodDay(),t=normDate(d.to)||prodDay();if(f>t)[f,t]=[t,f];const pc=String(d.code||"");
+    const IX={},lots=new Set();BST.forEach(([k])=>{IX[k]={};(DB[k]||[]).forEach(r=>{if(!r.lot)return;(IX[k][r.lot]=IX[k][r.lot]||[]).push(r);const dy=recDay(r);if(dy>=f&&dy<=t)lots.add(r.lot);});});
+    const G={};let n=0,cut=false;[...lots].sort().forEach(l=>{const code=lotCodeOf(l);if(!code||(pc&&code!==pc))return;if(n>=1500){cut=true;return;}
+      const st=balSteps(l,IX);const open=st.some((s0,i)=>(i&&s0.wait>0)||s0.pend>0);if(d.open&&!open)return;n++;
+      const asm0=(IX.asm[l]||[])[0]||{};const g=G[code]||(G[code]={code,name:(prod(code)||{}).name||code,steps:[],lots:[]});
+      st.forEach(s0=>{if(!g.steps.some(x=>x.k===s0.k))g.steps.push({k:s0.k,name:s0.name});});
+      g.lots.push({lot:l,date:asm0.date||"",last:st.reduce((m,s0)=>s0.last>m?s0.last:m,""),open,steps:st.map(s0=>({k:s0.k,name:s0.name,ok:s0.ok,all:s0.all,rej:s0.rej,pend:s0.pend,wait:s0.wait||0}))});});
+    const out=Object.values(G).map(g=>{g.steps.sort((a,b)=>BST.findIndex(x=>x[0]===a.k)-BST.findIndex(x=>x[0]===b.k));g.lots.sort((a,b)=>a.lot<b.lot?1:-1);
+      g.tot={};g.steps.forEach(x=>{g.tot[x.k]={wait:0,ok:0,pend:0};});g.lots.forEach(L=>L.steps.forEach((s0,i)=>{const o=g.tot[s0.k];o.ok+=s0.ok;o.pend+=s0.pend;if(i&&s0.wait>0)o.wait+=s0.wait;}));return g;}).sort((a,b)=>a.name.localeCompare(b.name,"fa"));
+    return ok({from:f,to:t,groups:out,n,cut});});},
   lotBalance(d){return needP("trace",u=>{const q=normLot(d.q);if(q.length<3)return err("حداقل ۳ حرف از لات نامبر را وارد کنید.");
     const lots=[...new Set([].concat(...RK.map(k=>DB[k])).filter(r=>r.lot.includes(q)).map(r=>r.lot))].sort().slice(0,50);
     return ok({lots:lots.map(l=>{const i=lotInfo(l);return{lot:l,product:(prod(i.code)||{}).name||i.code,date:i.date,steps:balSteps(l)};})});});},
@@ -1503,7 +1529,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.18-b";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.18-c";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -1622,7 +1648,7 @@ document.addEventListener("mousedown",e=>{if(!JC)return;if(JC.el.contains(e.targ
     else if(b.dataset.jm){let{y,m}=JC;m+=+b.dataset.jm;if(m<1){m=12;y--;}if(m>12){m=1;y++;}JC.y=y;JC.m=m;jDraw();}return;}if(e.target!==JC.inp)jClose();});
 document.addEventListener("keydown",e=>{if(JC&&e.key==="Escape"){jClose();}});
 addEventListener("resize",jPlace);addEventListener("scroll",jPlace,true);
-const JIDS=["hcDay","kxDate","kxF","kxT","zwDate","zwF","zwT","mvD1","mvD2","lvF","lvT","lvDay","rsFrom","rsTo","qcFrom","qcTo","a_date","t_date","c_date","j_date","w_date","x_date","rw_fday","recDate","gDate","rFrom","rTo","mFrom","mTo","lgFrom","lgTo","atrFrom","atrTo"];
+const JIDS=["baF","baT","hcDay","kxDate","kxF","kxT","zwDate","zwF","zwT","mvD1","mvD2","lvF","lvT","lvDay","rsFrom","rsTo","qcFrom","qcTo","a_date","t_date","c_date","j_date","w_date","x_date","rw_fday","recDate","gDate","rFrom","rTo","mFrom","mTo","lgFrom","lgTo","atrFrom","atrTo"];
 if(document.getElementById("gDate"))document.getElementById("gDate").dataset.future="1";   // تارگت فردا را هم می‌شود از قبل زد
 JIDS.forEach(id=>{const i=document.getElementById(id);if(!i)return;i.classList.add("jdate");i.setAttribute("autocomplete","off");i.addEventListener("focus",()=>jOpen(i));i.addEventListener("click",()=>jOpen(i));
   i.addEventListener("input",()=>{if(JC&&JC.inp===i){const p=jparse(i.value);if(p&&(p[0]!==JC.y||p[1]!==JC.m)){JC.y=p[0];JC.m=p[1];}jDraw();}});i.addEventListener("blur",()=>setTimeout(()=>{if(JC&&JC.inp===i&&document.activeElement!==i)jClose();},150));});
@@ -2358,12 +2384,28 @@ $("#qGo").onclick=async()=>{const r=await api("trace",{q:$("#q").value,serial:$(
     <div class="tw"><table><thead><tr><th>مرحله</th><th>شیفت</th><th>زمان ثبت</th><th>سریال</th><th>محصول</th><th>تاریخ تولید</th><th>مونتاژکار</th><th>تست‌کار</th><th>QC کار</th><th>پیچش‌کار</th><th>اپراتور دوخت</th><th>تعداد بسته</th><th>در هر بسته</th><th>نتیجه</th><th>ثبت‌کننده</th></tr></thead><tbody>
     ${[...L.asm.map(x=>["مونتاژ",x]),...L.test.map(x=>["تست و QC",x]),...L.coil.map(x=>["پیچش",x]),...(L.jet||[]).map(x=>["جت پرینتر",x]),...(L.sew||[]).map(x=>["دوخت",x]),...(L.carton||[]).map(x=>["کارتن‌گذاری",x]),...(L.gen||[]).map(x=>[x.station,x])].map(([k,x])=>`<tr><td><span class="pill p-acc">${k}</span></td><td>${esc(x.shift||"—")}</td><td class="mono">${x.t}</td><td class="mono">${esc(x.serial||"")}</td><td>${esc(x.product)}</td><td class="mono">${x.date}</td><td>${esc(x.asm||"")}</td><td>${esc(x.test||"")}</td><td>${esc(x.qc||"")}</td><td>${esc(x.coil||"")}</td><td>${esc(x.op||"")}</td><td class="n">${x.packs?fa(x.packs):""}</td><td class="n">${x.per?fa(x.per):""}</td><td>${x.result?`<span class="pill ${x.result==="تایید"?"p-ok":x.result==="تحت بررسی"?"p-warn":"p-bad"}">${x.result}</span> ${esc(x.reason||"")}`:""}</td><td>${esc(x.by)}</td></tr>`).join("")}</tbody></table></div>`;}).join("");};
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter")$("#qGo").click();});
-$("#trSeg").onclick=e=>{const b=e.target.closest("[data-tr]");if(!b)return;$$("#trSeg button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));$("#trBal").hidden=b.dataset.tr!=="b";$("#trTrace").hidden=b.dataset.tr!=="t";$("#trMis").hidden=b.dataset.tr!=="m";if(b.dataset.tr==="m"){if(!$("#mOut").innerHTML)$("#mGo").click();return;}(b.dataset.tr==="b"?$("#bq"):$("#q")).focus();};
+$("#trSeg").onclick=e=>{const b=e.target.closest("[data-tr]");if(!b)return;$$("#trSeg button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));$("#trBal").hidden=b.dataset.tr!=="b";if(b.dataset.tr==="b")baInit();$("#trTrace").hidden=b.dataset.tr!=="t";$("#trMis").hidden=b.dataset.tr!=="m";if(b.dataset.tr==="m"){if(!$("#mOut").innerHTML)$("#mGo").click();return;}(b.dataset.tr==="b"?$("#bq"):$("#q")).focus();};
 // موجودی بین مراحل: هر لات یک ردیف جعبه؛ بین هر دو مرحله، مانده
 $("#bGo").onclick=async()=>{const r=await api("lotBalance",{q:$("#bq").value});if(!r.ok)return msg("#bOut",esc(r.error),"bad");if(!r.lots.length)return msg("#bOut","لاتی با این مشخصات پیدا نشد.","warn");
   $("#bOut").innerHTML=r.lots.map(L=>`<div class="balbox"><h3>لات <span class="mono">${esc(L.lot)}</span> <span class="hint" style="font-weight:400">${esc(L.product||"")} · تاریخ تولید <span class="mono">${esc(L.date||"—")}</span></span></h3>
     <div class="balflow">${L.steps.map((s,i)=>`${i?`<div class="balwait${s.wait>0?" on":s.wait<0?" neg":""}${s.wait?" clk":""}" ${s.wait?`role="button" tabindex="0" data-diff="${esc(L.lot)}|${i}"`:""} title="تاییدشده‌ی ${esc(L.steps[i-1].name)} منهای ثبت‌های ${esc(s.name)}${s.wait?" — برای دیدن جزئیات بزنید":""}"><small>مانده</small><b>${fa(Math.abs(s.wait))}</b><small>${s.wait>0?`در ${esc(L.steps[i-1].name)}`:s.wait<0?"بیشتر ثبت شده":"—"}</small></div>`:""}
       <div class="balst${s.all?"":" off"}"><div class="bt">${i+1}. ${esc(s.name)}</div><b>${fa(s.ok)}</b><small>تاییدشده</small>${s.rej?`<span class="pill p-bad">ریجکت ${fa(s.rej)}</span>`:""}<small class="hint">${fa(s.n)} ثبت${s.last?" · آخرین: "+esc(s.last.slice(5)):""}</small></div>`).join("")}</div><div class="baldet"></div></div>`).join("");};
+// نمای کلی همه‌ی لات‌ها
+function baInit(){if(!$("#baF").value){const t=META.prodDay||META.today;$("#baF").value=t.slice(0,8)+"01";$("#baT").value=t;}
+  if(!$("#baP").options.length){$("#baP").innerHTML=`<option value="">همه‌ی محصولات</option>`+(META.products||[]).filter(p=>p.active!=="خیر").map(p=>`<option value="${esc(p.code)}">${esc(p.name)} (${esc(p.code)})</option>`).join("");if(typeof comboSync==="function")comboSync($("#baP"));}}
+$("#baGo").onclick=async()=>{const o=$("#baOut");o.innerHTML='<p class="hint">در حال محاسبه…</p>';const r=await api("lotBalAll",{from:$("#baF").value,to:$("#baT").value,code:$("#baP").value,open:$("#baOpen").checked});if(!r.ok)return msg("#baOut",esc(r.error),"bad");
+  if(!r.groups.length){o.innerHTML=`<div class="msg ok">از ${esc(r.from)} تا ${esc(r.to)} ${$("#baOpen").checked?"لاتِ دارای مانده‌ای نیست؛ همه‌ی لات‌ها تا آخرین مرحله رفته‌اند.":"لاتی ثبت نشده."}</div>`;return;}
+  const cell=(L,k)=>{const i=L.steps.findIndex(x=>x.k===k);if(i<0)return'<td class="n hint">—</td>';const s0=L.steps[i];const pd=s0.pend?`<br><small class="hint">QC در انتظار ${fa(s0.pend)}</small>`:"";
+    if(i===0)return`<td class="n"><b>${fa(s0.ok)}</b>${s0.rej?`<br><small style="color:var(--bad)">ریجکت ${fa(s0.rej)}</small>`:""}${pd}</td>`;
+    const w=s0.wait;return`<td class="n">${w?`<span class="bacell ${w>0?"on":"neg"}" role="button" tabindex="0" data-bdiff="${esc(L.lot)}|${i}" title="${w>0?`تاییدشده‌ی ${esc(L.steps[i-1].name)} که هنوز در ${esc(s0.name)} ثبت نشده`:`در ${esc(s0.name)} بیشتر از تاییدشده‌ی ${esc(L.steps[i-1].name)} ثبت شده`} — برای جزئیات بزنید">${w<0?"−":""}${fa(Math.abs(w))}</span>`:'<span class="hint">۰</span>'}${pd}</td>`;};
+  o.innerHTML=`<p class="hint">${esc(r.from)} تا ${esc(r.to)} · ${fa(r.n)} لات${r.cut?" (فقط ۱۵۰۰ لات اول؛ بازه را کوتاه‌تر کنید)":""}</p>`+r.groups.map(g=>{const st=g.steps,last=st[st.length-1];
+    const sum=st.slice(1).map(x=>g.tot[x.k].wait?`منتظر ${esc(x.name)}: <b>${fa(g.tot[x.k].wait)}</b>`:"").filter(Boolean).join(" · ")||"بدون مانده";
+    return`<details class="bagrp"${r.groups.length<=4?" open":""}><summary><b>${esc(g.name)}</b> <span class="hint mono">${esc(g.code)}</span> · ${fa(g.lots.length)} لات · <span class="hint">${sum}</span></summary>
+    <div class="tw"><table><thead><tr><th>لات نامبر</th><th>تاریخ تولید</th>${st.map((x,i)=>`<th class="n">${i?`منتظر ${esc(x.name)}`:`${esc(x.name)} (تاییدشده)`}</th>`).join("")}<th class="n">خروجی ${esc(last.name)}</th><th>آخرین ثبت</th></tr></thead><tbody>
+    ${g.lots.map(L=>{const ls=L.steps.find(x=>x.k===last.k);return`<tr${L.open?"":' class="hint"'}><td class="mono"><b>${esc(L.lot)}</b></td><td class="mono">${esc(L.date||"—")}</td>${st.map(x=>cell(L,x.k)).join("")}<td class="n">${ls?fa(ls.ok):"—"}</td><td class="mono hint">${esc((L.last||"").slice(5))}</td></tr>`;}).join("")}
+    <tr class="subtot"><td>جمع</td><td></td>${st.map((x,i)=>`<td class="n"><b>${i?fa(g.tot[x.k].wait):fa(g.tot[x.k].ok)}</b></td>`).join("")}<td class="n"><b>${fa(g.tot[last.k].ok)}</b></td><td></td></tr></tbody></table></div><div class="baldet"></div></details>`;}).join("");};
+$("#baOut").addEventListener("click",e=>{const w=e.target.closest("[data-bdiff]");if(!w)return;const box=w.closest(".bagrp").querySelector(".baldet");const[l,i]=w.dataset.bdiff.split("|");$$("#baOut [data-bdiff].sel").forEach(x=>x.classList.remove("sel"));w.classList.add("sel");openDiff(box,l,i,w);});
+$("#baOut").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest("[data-bdiff]")){e.preventDefault();e.target.click();}});
 $("#bOut").addEventListener("click",e=>{const w=e.target.closest("[data-diff]");if(!w)return;const box=w.closest(".balbox").querySelector(".baldet");const[l,i]=w.dataset.diff.split("|");openDiff(box,l,i,w);});
 $("#bOut").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest("[data-diff]")){e.preventDefault();e.target.click();}});
 // جزئیات یک مغایرت (بین دو مرحله‌ی یک لات)
