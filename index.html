@@ -774,7 +774,7 @@ const stCanon=s=>{const t=String(s||"").trim(),k=stKey_(t);return BUILT_ST.find(
 const hasTest_=c=>{const L=pStations(c);return !L||L.includes("تست");};
 // «محدودیت سریال» محصول (تنظیمات): تیک‌دار = سریال پیچش اجباری و تکرارش محدود؛ بی‌تیک = اختیاری. خالی (محصول قدیمی) = مثل قبل: محصول بدون تست اختیاری
 const serReq_=c=>{const p=(DB.products||[]).find(x=>x.code===c);const v=p?String(p.ser||""):"";return v==="بله"?true:v==="خیر"?false:hasTest_(c);};
-const SERVER_VER="1405.09.21-a";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.21-b";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1544,7 +1544,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.21-a";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.21-b";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -2617,13 +2617,15 @@ $("#gpEndX").addEventListener("click",()=>{$("#gpEnd").value="";});
 $("#gpPdf").addEventListener("click",()=>{if(!TG)return;const D=$("#gDate").value,E=$("#gpEnd").value.trim(),rows=[];
   TG.products.filter(p=>gpSt(p.code).length).forEach(p=>{const tr=$(`#gpRows tr[data-gp="${p.code}"]`);if(!tr)return;const V=new Map();TG.shifts.forEach(sh=>{const i=tr.querySelector(`[data-gps="${sh}"]`);let v=i?i.value.trim():"";if(!i){const x=(()=>{const L=gpSt(p.code).map(st=>TG.plans[st+"|"+p.code+"|"+sh]).filter(x=>x!==undefined&&x!=="");return L.length?gpPcs(gpSt(p.code)[0],p.code,+L[0]):"";})();v=String(x);}if(v!==""&&+v>0){if(!V.has(v))V.set(v,[]);V.get(v).push(sh);}});
     const pr=($(`#gpRows [data-gpp="${p.code}"]`)||{}).value||((TG.planInfo.meta||{})[p.code]||{}).pr||"",nt=($(`#gpRows [data-gpn="${p.code}"]`)||{}).value||((TG.planInfo.meta||{})[p.code]||{}).note||"";
-    [...V.entries()].forEach(([v,shs],gi)=>rows.push({name:p.name,hall:gpSt(p.code).join("-"),pr:pr||"",qty:+v,shifts:shs.join("-"),note:nt||"هر شیفت در نظر گرفته شده است.",gi}));});
+    // یک ردیف برای هر محصول: شیفت‌ها در همان ستون؛ اگر عدد شیفت‌ها فرق کند، عدد هر شیفت کنار نامش
+    const G=[...V.entries()];if(!G.length)return;const same=G.length===1,shs=TG.shifts.filter(sh=>G.some(g=>g[1].includes(sh)));
+    rows.push({name:p.name,hall:gpSt(p.code).join("-"),pr:pr||"",qty:same?fa(+G[0][0]):"",qtyL:same?null:shs.map(sh=>fa(+(G.find(g=>g[1].includes(sh))[0]))),shifts:same?shs.join("-"):"",shL:same?null:shs,note:nt||"هر شیفت در نظر گرفته شده است.",gi:0});});
   if(!rows.length)return msg("#gMsg","برای این روز برنامه‌ای در «برنامه‌ی کلی» وارد نشده.","warn");
   rows.sort((a,b)=>(+a.pr||99)-(+b.pr||99)||a.name.localeCompare(b.name,"fa")||a.gi-b.gi);const n=Math.max(16,rows.length),en=x=>String(x).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
   const td=(x,c)=>`<td${c?` class="${c}"`:""}>${x}</td>`;
-  const body=Array.from({length:n},(_,i)=>{const r=rows[i];return`<tr>${td(fa(i+1),"c")}${r?td(esc(r.name),"c nm")+td(esc(r.hall),"c sm")+td(r.pr?fa(r.pr):"","c")+td(fa(r.qty),"c b")+td("عدد","c")+td(esc(r.shifts),"c sm")+td(esc(D),"c sm mono")+td(esc(E),"c sm mono")+td(esc(r.note),"c sm"):td("")+td("")+td("")+td("")+td("")+td("")+td("")+td("")+td("")}</tr>`;}).join("");
+  const body=Array.from({length:n},(_,i)=>{const r=rows[i];return`<tr>${td(fa(i+1),"c")}${r?td(esc(r.name),"c nm")+td(esc(r.hall),"c sm")+td(r.pr?fa(r.pr):"","c")+td(r.qtyL?r.qtyL.join("<br>"):r.qty,"c b")+td("عدد","c")+td(r.shL?r.shL.map(esc).join("<br>"):esc(r.shifts),"c sm")+td(esc(D),"c sm mono")+td(esc(E),"c sm mono")+td(esc(r.note),"c sm"):td("")+td("")+td("")+td("")+td("")+td("")+td("")+td("")+td("")}</tr>`;}).join("");
   $("#printArea").innerHTML=`<style>@page{size:A4 landscape;margin:8mm}
-  .bspF{width:277mm;margin:0 auto;box-sizing:border-box;font-family:Vazirmatn,Tahoma,sans-serif;color:#000;direction:rtl}.bspF table{width:100%;border-collapse:collapse;table-layout:fixed}.bspF td,.bspF th{border:1px solid #000;padding:1.2mm 1.5mm;font-size:9.5pt;height:7.4mm;overflow:hidden}
+  .bspF{width:277mm;margin:0 auto;box-sizing:border-box;font-family:Vazirmatn,Tahoma,sans-serif;color:#000;direction:rtl}.bspF table{width:100%;border-collapse:collapse;table-layout:fixed}.bspF td,.bspF th{border:1px solid #000;padding:1.2mm 1.5mm;font-size:9.5pt;height:7.4mm;line-height:1.5;word-break:break-word}
   .bspF th{font-weight:700;background:#f2f2f2}.bspF .c{text-align:center}.bspF .sm{font-size:8.5pt}.bspF .b{font-weight:700}.bspF .nm{font-size:9.5pt}.bspF .mono{font-family:Vazirmatn,monospace;direction:ltr}
   .bspF .hd td{height:20mm;border-width:1.5px}.bspF .ttl{font-size:16pt;font-weight:800;text-align:center}.bspF .code{font-size:8.5pt;line-height:1.7;text-align:right}.bspF .ft td{height:16mm;vertical-align:top;font-size:9pt;border-width:1.5px}</style>
   <div class="bspF"><table><colgroup><col style="width:4%"><col style="width:20%"><col style="width:13%"><col style="width:7%"><col style="width:8%"><col style="width:5%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:18%"></colgroup>
