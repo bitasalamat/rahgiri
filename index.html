@@ -137,6 +137,7 @@ tr.sthead td{background:var(--acc-soft)}
 .balwait{flex:0 0 86px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;border:1px dashed var(--line);font-size:12px;color:var(--muted);padding:6px 4px;text-align:center}
 .balwait b{font-size:18px;color:var(--fg)}.balwait.on{background:#fff4e0;border-color:#e9a23b}
 .bacell{display:inline-block;min-width:44px;padding:3px 8px;border-radius:8px;font-weight:800;cursor:pointer}.bacell.on{background:#fff4e0;color:#b06a00;border:1px solid #e9a23b}.bacell.neg{background:#fdecec;color:var(--bad);border:1px solid #f1b4b4}.bacell.sel{outline:2px solid #1f2f57}
+.mpG th,.mpG td{padding:3px 2px;text-align:center;font-size:12px;min-width:30px}.mpG th.nm,.mpG td.nm{text-align:right;min-width:130px;padding-inline-start:8px}.mpG .off{background:#f1f2f5}
 .bagrp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px}.bagrp summary{cursor:pointer;padding:4px 0}.balwait.on b{color:#b06a00}.balwait.neg{background:#fde8e8;border-color:#e57373}.balwait.neg b{color:#c62828}
 @media (prefers-color-scheme:dark){.balwait.on{background:#3a2a10}.balwait.neg{background:#3a1515}}
 .sorth{all:unset;cursor:pointer;font-weight:700;white-space:nowrap}.sorth i{font-style:normal;font-size:11px;color:var(--muted);margin-inline-start:2px}.sorth.on,.sorth.on i{color:var(--acc)}.sorth:focus-visible{outline:2px solid var(--acc);border-radius:4px}
@@ -505,6 +506,44 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
         <div class="actions"><button class="btn p" id="itSave" type="button">ذخیره‌ی کالاها</button></div><div id="itMsg"></div>
       </div>
     </section>
+    <section id="v-mps" class="view" hidden>
+      <div class="card">
+        <h2>MPS · برنامه‌ریزی تولید</h2>
+        <p class="sub">برنامه‌ی سالانه‌ی هر محصول (با شروع و پایان خودش) خودکار به ماه، هفته و روز شکسته می‌شود — به نسبت روزهای کاری. هر ماه را می‌توانید دستی عوض کنید؛ باقی‌مانده‌ی سال بین ماه‌های دیگر پخش می‌شود. ظرفیت از نفرات هر شیفت × ساعت مفید × راندمان، و نیاز هر محصول از «زمان‌سنجی» (جمع ثانیه‌ی ایستگاه‌هایش برای هر عدد) حساب می‌شود.</p>
+        <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
+          <div class="f"><label for="mpY">سال</label><input id="mpY" class="ltr mono" style="width:90px"></div>
+          <button class="btn" id="mpLoad" type="button">باز کردن</button>
+          <span id="mpHeads" class="row" style="gap:8px;align-items:flex-end"></span>
+          <div class="f"><label for="mpShH">ساعت مفید شیفت</label><input id="mpShH" type="number" step="0.25" min="1" style="width:90px"></div>
+          <div class="f"><label for="mpEff">راندمان ٪</label><input id="mpEff" type="number" min="1" max="100" style="width:80px"></div>
+          <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input type="checkbox" id="mpFri" checked style="width:auto"> جمعه تعطیل</label>
+          <div class="f" style="flex:1;min-width:220px"><label for="mpHol">تعطیلات دیگر (تاریخ‌ها با ویرگول)</label><input id="mpHol" class="ltr mono" placeholder="1405/12/29، 1406/01/01"></div>
+        </div>
+        <p class="hint" id="mpCapTxt" style="margin-top:6px"></p>
+        <h3 style="margin-top:14px">برنامه‌ی سالانه‌ی محصولات</h3>
+        <div class="tw"><table class="nosortT"><thead><tr><th>محصول</th><th>مقدار سالانه (عدد)</th><th>شروع</th><th>پایان</th><th>اولویت</th><th>سالن</th><th title="جمع زمان استاندارد ایستگاه‌های محصول برای هر عدد (از تب زمان‌سنجی)">ثانیه برای هر عدد</th><th title="اگر همه‌ی نیرو فقط روی همین محصول باشد">حداکثر روزانه (تنها)</th><th>روزانه‌ی برنامه</th><th></th></tr></thead><tbody id="mpItems"></tbody></table></div>
+        <div class="actions"><button class="btn sm" id="mpAdd" type="button">+ محصول</button><button class="btn p" id="mpSave" type="button">ذخیره‌ی MPS</button></div><div id="mpMsg"></div>
+      </div>
+      <div class="card">
+        <h2>ماهانه</h2>
+        <p class="sub">عدد کم‌رنگ = تقسیم خودکار؛ اگر عددی بنویسید، همان ماه ثابت می‌شود و باقی سال بین ماه‌های دیگر پخش می‌شود (بعد از تغییر «ذخیره‌ی MPS» بزنید). ردیف آخر بار ظرفیت هر ماه است.</p>
+        <div id="mpMonths"></div>
+        <h3 style="margin-top:16px">گانت سالانه</h3><div id="mpYG"></div>
+      </div>
+      <div class="card">
+        <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap"><h2 style="margin:0">هفتگی، روزانه و گانت ماه</h2>
+          <div class="f"><label for="mpM">ماه</label><select id="mpM" style="width:150px"></select></div>
+          <button class="btn" id="mpGPdf" type="button" style="margin-inline-start:auto">⎙ گانت ماهانه (PDF)</button></div>
+        <div id="mpWeeks"></div>
+        <h3 style="margin-top:16px">گانت ماه</h3><div id="mpGantt"></div>
+      </div>
+      <div class="card">
+        <h2>ماشین‌حساب ظرفیت (چه محصولی چقدر ران باشد)</h2>
+        <p class="sub">عددهای روزانه از MPS همان روز پر می‌شوند؛ هر عدد را عوض کنید تا فوراً ببینید چند نفر لازم است، چقدر ظرفیت مانده و از هر محصول دیگر چقدر دیگر می‌شود زد. (جابه‌جایی نفرات بین ایستگاه‌ها مجاز فرض شده.)</p>
+        <div class="row" style="align-items:flex-end;gap:10px"><div class="f"><label for="mpDay">روز</label><input id="mpDay" class="ltr mono" style="width:120px" data-future="1"></div><button class="btn ghost sm" id="mpDayZero" type="button">همه صفر</button></div>
+        <div id="mpCalc"></div>
+      </div>
+    </section>
     <section id="v-lv" class="view" hidden>
       <div class="card">
         <h2>ثبت مرخصی</h2>
@@ -754,7 +793,7 @@ window.Backend=(function(){
 const PWA=(()=>{try{return JSON.parse(localStorage.getItem("rahgiri-pwa")||"null");}catch(e){return null;}})();
 const BAKED=PWA&&PWA.data?PWA.data:{at:"",me:"",username:"",users:[],products:[],shifts:["صبح"]};
 const KEY="rahgiri-offline-"+(BAKED.username||"form");
-const PERMS=[["entry","ثبت تولید"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["log","لاگ فعالیت"],["set","تنظیمات"],["xlsx","دریافت اکسل"],["qc","QC و کاردکس کالا"],["waste","ضایعات"],["hr","آنالیز پرسنل"],["leave","ثبت مرخصی"]],PERM_KEYS=PERMS.map(x=>x[0]);
+const PERMS=[["entry","ثبت تولید"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["log","لاگ فعالیت"],["set","تنظیمات"],["xlsx","دریافت اکسل"],["qc","QC و کاردکس کالا"],["waste","ضایعات"],["hr","آنالیز پرسنل"],["leave","ثبت مرخصی"],["mps","MPS برنامه‌ریزی تولید"]],PERM_KEYS=PERMS.map(x=>x[0]);
 const ROLES=["اپراتور","آمار","مدیر"],STATIONS=["مونتاژ","تست","QC","پیچش"];
 const p2=n=>String(n).padStart(2,"0");
 function g2j(gy,gm,gd){const g=[0,31,59,90,120,151,181,212,243,273,304,334];const gy2=gm>2?gy+1:gy;let days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+g[gm-1];let jy=-1595+33*Math.floor(days/12053);days%=12053;jy+=4*Math.floor(days/1461);days%=1461;if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365;}let jm,jd;if(days<186){jm=1+Math.floor(days/31);jd=1+days%31;}else{jm=7+Math.floor((days-186)/30);jd=1+(days-186)%30;}return[jy,jm,jd];}
@@ -774,7 +813,7 @@ const stCanon=s=>{const t=String(s||"").trim(),k=stKey_(t);return BUILT_ST.find(
 const hasTest_=c=>{const L=pStations(c);return !L||L.includes("تست");};
 // «محدودیت سریال» محصول (تنظیمات): تیک‌دار = سریال پیچش اجباری و تکرارش محدود؛ بی‌تیک = اختیاری. خالی (محصول قدیمی) = مثل قبل: محصول بدون تست اختیاری
 const serReq_=c=>{const p=(DB.products||[]).find(x=>x.code===c);const v=p?String(p.ser||""):"";return v==="بله"?true:v==="خیر"?false:hasTest_(c);};
-const SERVER_VER="1405.09.21-c";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.22-a";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1325,6 +1364,21 @@ const H={
     DB.leaves.push(r);logEv(u.name,"ثبت مرخصی",`${n} · ${kind} · ${r.dFrom}${r.dTo!==r.dFrom?" تا "+r.dTo:""}${kind==="ساعتی"?` · ${r.hFrom} تا ${r.hTo} (${r.hours} ساعت)`:` · ${r.days} روز`}`);save();return ok({rec:r});});},
   leaveDel(d){return needAny_(["hr","leave"],u=>{const i=DB.leaves.findIndex(x=>+x.id===+d.id);if(i<0)return err("مرخصی پیدا نشد.");const r=DB.leaves[i];DB.leaves=DB.leaves.filter((x,j)=>j!==i);
     logEv(u.name,"حذف مرخصی",`${r.name} · ${r.kind} · ${r.dFrom}${r.dTo!==r.dFrom?" تا "+r.dTo:""}`);save();return ok();});},
+  // MPS: برنامه‌ی سالانه‌ی هر محصول → ماه → هفته → روز، با ظرفیت نفرات و زمان‌سنجی (محاسبه در مرورگر)
+  mpsGet(d){return needAny_(["mps","set"],u=>{const pd=prodDay(),y=/^\d{4}$/.test(String(d.year||""))?String(d.year):pd.slice(0,4);const CT=DB.ctimes,C=DB.leaveCfg,H=DB.workStHall;
+    const ops=DB.users.filter(x=>active(x)&&x.role==="اپراتور"&&!(has(x,"QC")&&ustations(x).length===1)),heads={};DB.shifts.forEach(sh=>heads[sh]=ops.filter(o=>o.shift===sh).length);
+    const products=DB.products.filter(active).map(p=>{const st=(pStations(p.code)||OWN_ST).filter(x=>!String(x).startsWith("QC"));const ct={};st.forEach(x=>{const v=+CT[x+"|"+p.code]||0;if(v)ct[x]=v;});
+      return{code:p.code,name:p.name,st,halls:[...new Set(st.map(x=>H[x]||"2"))].sort(),ct,ctSum:Object.values(ct).reduce((a,b)=>a+b,0),ctMissing:st.filter(x=>!ct[x])};});
+    return ok({year:y,data:DB.mps[y]||{cfg:{},items:[]},years:Object.keys(DB.mps||{}),products,shifts:DB.shifts,heads,mid:C.mid||{},shH:C.shH,eff:C.eff,today:pd});});},
+  mpsSave(d){return needAny_(["mps","set"],u=>{const y=String(d.year||"");if(!/^\d{4}$/.test(y))return err("سال معتبر نیست.");const c=d.cfg||{},items=[];
+    for(const x of(Array.isArray(d.items)?d.items:[])){const p=prod(String(x.code||""));if(!p)continue;const q=Number(x.qty);if(!(q>=0))return err(`مقدار سالانه‌ی ${p.name} باید عدد باشد.`);
+      const f=String(x.from||"").trim()?normDate(x.from):"",t=String(x.to||"").trim()?normDate(x.to):"";if((String(x.from||"").trim()&&!f)||(String(x.to||"").trim()&&!t))return err(`تاریخ شروع/پایان ${p.name} معتبر نیست.`);if(f&&t&&t<f)return err(`پایان ${p.name} قبل از شروعش است.`);
+      const mo={};Object.entries(x.mo||{}).forEach(([m,v])=>{const s0=String(v??"").trim();if(/^\d{2}$/.test(m)&&s0!==""&&Number(s0)>=0)mo[m]=Number(s0);});
+      items.push({code:p.code,qty:q,from:f,to:t,pr:Number(x.pr)>0?Number(x.pr):"",mo});}
+    const heads={};Object.entries(c.heads||{}).forEach(([sh,v])=>{if(DB.shifts.includes(sh)&&String(v??"").trim()!==""&&Number(v)>=0)heads[sh]=Number(v);});
+    const hol=String(c.hol||"").split(/[،,\s]+/).map(x=>normDate(x)).filter(Boolean);const shH=Number(c.shH),eff=Number(c.eff);
+    const M=Object.assign({},DB.mps);M[y]={cfg:{heads,hol,shH:shH>0&&shH<=24?shH:"",eff:eff>0&&eff<=100?eff:"",fri:c.fri===false?false:true},items};DB.mps=M;
+    logEv(u.name,"ذخیره‌ی MPS",`سال ${y} · ${items.length} محصول · جمع سالانه ${items.reduce((a,x)=>a+x.qty,0)}`);save();return ok();});},
   leaveMid(d){return needP("set",u=>{const C=DB.leaveCfg,m={};for(const sh of DB.shifts){const t=String((d.mid||{})[sh]??"").trim();if(t==="")continue;const x=Number(t);if(!(Number.isInteger(x)&&x>=0&&x<=500))return err(`وسط کار شیفت ${sh} باید عدد صحیح باشد.`);if(x)m[sh]=x;}
     DB.leaveCfg=Object.assign({},C,{mid:m});logEv(u.name,"وسط کار هر شیفت",DB.shifts.map(sh=>`${sh} ${m[sh]||0}`).join(" · "));save();return ok();});},
   // محصولاتی که در بازه برنامه‌ی تولید (یا تارگت مخصوص خودشان) داشته‌اند؛ برای نقطه‌ی سبز/قرمز فهرست محصول در گزارش
@@ -1546,7 +1600,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.21-c";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.22-a";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -1561,16 +1615,16 @@ $("#lPin").addEventListener("keydown",e=>{if(e.key==="Enter")$("#lGo").click();}
 // خروج: هر چه از کاربر قبلی روی صفحه مانده پاک می‌شود
 $("#logout").onclick=async()=>{await api("logout");["#recent","#qOut","#rOut","#lgRows","#gRows","#lRows","#uRows","#pRows"].forEach(x=>{const e=$(x);if(e)e.innerHTML="";});$$("[id$=_msg]").forEach(x=>x.innerHTML="");current="entry";boot();};
 
-const TABS=[["entry","ثبت تولید"],["att","ساعت کار"],["lv","ثبت مرخصی"],["hr","آنالیز پرسنل"],["rework","دوباره‌کاری"],["qck","QC و کاردکس"],["waste","ضایعات"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["ct","زمان‌سنجی"],["log","لاگ فعالیت"],["set","تنظیمات"]];
+const TABS=[["entry","ثبت تولید"],["att","ساعت کار"],["lv","ثبت مرخصی"],["mps","MPS"],["hr","آنالیز پرسنل"],["rework","دوباره‌کاری"],["qck","QC و کاردکس"],["waste","ضایعات"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["ct","زمان‌سنجی"],["log","لاگ فعالیت"],["set","تنظیمات"]];
 const can=p=>!!ME&&ME.perms.includes(p);
 const ONLINE=!!document.getElementById("cOff");   // اپ گوشی: بخش بررسی QC ندارد؛ ساعت کار و دوباره‌کاری روی خود گوشی ثبت و بعد ارسال می‌شوند
 let current="entry";
 function showApp(){verCheck();setTimeout(()=>{if(typeof offResume==="function")offResume();},300);$("#loginView").hidden=true;$("#appView").hidden=false;$("#whoName").textContent=`${ME.name} · ${ME.role}`;
-  const mine=TABS.filter(t=>t[0]==="rework"||t[0]==="att"?can("entry"):t[0]==="ct"?((can("report")||can("target"))&&ONLINE):t[0]==="hr"?(can("hr")&&ONLINE):t[0]==="lv"?((can("leave")||can("hr"))&&ONLINE):t[0]==="qck"?((can("qc")||can("set"))&&ONLINE):t[0]==="waste"?((can("waste")||can("set"))&&ONLINE):can(t[0]));if(!mine.length){$("#tabs").innerHTML="";$$(".view").forEach(x=>x.hidden=true);return;}$("#tabs").innerHTML=mine.map(t=>`<button class="tab" role="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
+  const mine=TABS.filter(t=>t[0]==="rework"||t[0]==="att"?can("entry"):t[0]==="ct"?((can("report")||can("target"))&&ONLINE):t[0]==="hr"?(can("hr")&&ONLINE):t[0]==="lv"?((can("leave")||can("hr"))&&ONLINE):t[0]==="mps"?((can("mps")||can("set"))&&ONLINE):t[0]==="qck"?((can("qc")||can("set"))&&ONLINE):t[0]==="waste"?((can("waste")||can("set"))&&ONLINE):can(t[0]));if(!mine.length){$("#tabs").innerHTML="";$$(".view").forEach(x=>x.hidden=true);return;}$("#tabs").innerHTML=mine.map(t=>`<button class="tab" role="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
   $("#xlsx").hidden=false;if(!mine.some(t=>t[0]===current))current="entry";open(current);}
 $("#xlsx").onclick=exportXlsx;
 $("#tabs").onclick=e=>{const b=e.target.closest(".tab");if(b)open(b.dataset.v);};
-function open(v){current=v;$$(".view").forEach(x=>x.hidden=x.id!=="v-"+v);$$(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));({entry:initEntry,att:initAtt,rework:initRework,trace:()=>($("#trBal").hidden?$("#q"):$("#bq")).focus(),report:initReport,target:initTarget,ct:initCt,hr:initHr,lv:initLv,qck:initQck,waste:initWaste,log:initLog,set:initSet})[v]();}
+function open(v){current=v;$$(".view").forEach(x=>x.hidden=x.id!=="v-"+v);$$(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));({entry:initEntry,att:initAtt,rework:initRework,trace:()=>($("#trBal").hidden?$("#q"):$("#bq")).focus(),report:initReport,target:initTarget,ct:initCt,hr:initHr,lv:initLv,mps:initMps,qck:initQck,waste:initWaste,log:initLog,set:initSet})[v]();}
 
 /* ---------- فرم‌ها ---------- */
 const FORMS={a:{card:"#cAsm",fn:"addAsm",ok:"مونتاژ ثبت شد",label:"ثبت مونتاژ",st:["مونتاژ"]},t:{card:"#cTest",fn:"addTest",ok:"تست و QC ثبت شد",label:"ثبت تست و QC",st:["تست","QC"]},c:{card:"#cCoil",fn:"addCoil",ok:"پیچش ثبت شد",label:"ثبت پیچش",st:["پیچش"]},j:{card:"#cJet",fn:"addJet",ok:"جت پرینتر ثبت شد",label:"ثبت جت پرینتر",st:["جت پرینتر"]},w:{card:"#cSew",fn:"addSew",ok:"دوخت ثبت شد",label:"ثبت دوخت",st:["دوخت"]},x:{card:"#cCarton",fn:"addCarton",ok:"کارتن‌گذاری ثبت شد",label:"ثبت کارتن‌گذاری",st:["کارتن‌گذاری"]},n:{card:"#cGen",fn:"addGen",ok:"ثبت شد",label:"ثبت",st:[],gen:true}};
@@ -1665,7 +1719,7 @@ document.addEventListener("mousedown",e=>{if(!JC)return;if(JC.el.contains(e.targ
     else if(b.dataset.jm){let{y,m}=JC;m+=+b.dataset.jm;if(m<1){m=12;y--;}if(m>12){m=1;y++;}JC.y=y;JC.m=m;jDraw();}return;}if(e.target!==JC.inp)jClose();});
 document.addEventListener("keydown",e=>{if(JC&&e.key==="Escape"){jClose();}});
 addEventListener("resize",jPlace);addEventListener("scroll",jPlace,true);
-const JIDS=["gpEnd","baF","baT","hcDay","kxDate","kxF","kxT","zwDate","zwF","zwT","mvD1","mvD2","lvF","lvT","lvDay","rsFrom","rsTo","qcFrom","qcTo","a_date","t_date","c_date","j_date","w_date","x_date","rw_fday","recDate","gDate","rFrom","rTo","mFrom","mTo","lgFrom","lgTo","atrFrom","atrTo"];
+const JIDS=["mpDay","gpEnd","baF","baT","hcDay","kxDate","kxF","kxT","zwDate","zwF","zwT","mvD1","mvD2","lvF","lvT","lvDay","rsFrom","rsTo","qcFrom","qcTo","a_date","t_date","c_date","j_date","w_date","x_date","rw_fday","recDate","gDate","rFrom","rTo","mFrom","mTo","lgFrom","lgTo","atrFrom","atrTo"];
 if(document.getElementById("gDate"))document.getElementById("gDate").dataset.future="1";   // تارگت فردا را هم می‌شود از قبل زد
 function jdpAttach(i){if(!i||i.dataset.jdp)return;i.dataset.jdp="1";i.dataset.future="1";i.classList.add("jdate");i.setAttribute("autocomplete","off");i.addEventListener("focus",()=>jOpen(i));i.addEventListener("click",()=>jOpen(i));
   i.addEventListener("input",()=>{if(JC&&JC.inp===i){const p=jparse(i.value);if(p&&(p[0]!==JC.y||p[1]!==JC.m)){JC.y=p[0];JC.m=p[1];}jDraw();}});i.addEventListener("blur",()=>setTimeout(()=>{if(JC&&JC.inp===i&&document.activeElement!==i)jClose();},150));}
@@ -2602,6 +2656,7 @@ async function initTarget(date){const r=await api("targets",{date:date||$("#gDat
 // برنامه‌ی کلی: ایستگاه‌های هر محصول به ترتیب جدول‌های برنامه
 function gpSt(c){const A=[...TG.stations.map(x=>x.st),...(TG.h3||[])].filter(st=>(TG.stCodes[st]||[]).includes(c)),o=(TG.products.find(x=>x.code===c)||{}).st;return o?o.filter(st=>A.includes(st)).concat(A.filter(st=>!o.includes(st))):A;}   // به ترتیب ایستگاه‌های محصول در تنظیمات
 function gpUnit(st){if((TG.h3||[]).includes(st))return"عدد";const e=$(`#gRows [data-stu="${st}"]`);return e?e.value:((TG.stT[st]||{}).u||"عدد");}
+function gpHall(c){const H=(META&&META.stHall)||{},L=[...new Set(gpSt(c).map(st=>(TG.h3||[]).includes(st)?"3":(H[st]||"2")))].sort();return L.length?"سالن "+L.map(x=>fa(x)).join(" و "):"—";}
 function gpPcs(st,c,v){const p=TG.products.find(x=>x.code===c)||{};return gpUnit(st)==="بسته"?v*(p.pack||1):v;}
 function gpDraw(canEdit){const PI=TG.planInfo||{end:"",meta:{}},D=$("#gDate").value,ended=PI.end&&D>PI.end;if(ended)TG.planInfo={end:"",meta:{}};
   $("#gpStart").textContent=D||"—";$("#gpEnd").value=ended?"":(PI.end||"");$("#gpEnd").disabled=!canEdit;$("#gpEndX").hidden=!canEdit;
@@ -2610,8 +2665,8 @@ function gpDraw(canEdit){const PI=TG.planInfo||{end:"",meta:{}},D=$("#gDate").va
   const cell=(c,sh)=>{const L=gpSt(c).map(st=>{const v=TG.plans[st+"|"+c+"|"+sh];return v===undefined||v===""?null:gpPcs(st,c,+v);});const set=[...new Set(L.filter(x=>x!==null))];const all=L.every(x=>x!==null);
     return set.length===1&&all?{v:set[0]}:set.length?{v:"",diff:true}:{v:""};};
   const last=c=>{const L=gpSt(c);return L[L.length-1];};
-  $("#gpRows").innerHTML=`<div class="tw"><table class="nosortT"><thead><tr><th>محصول</th>${TG.shifts.map(sh=>`<th>شیفت ${esc(sh)}</th>`).join("")}<th>جمع روز</th><th title="خالی = تاریخ شروع بازه">شروع دوره</th><th title="خالی = تاریخ پایان بازه؛ بعد از این روز برنامه‌ی این محصول حساب نمی‌شود">پایان دوره</th><th title="اولویت تولید در فرم برنامه (۱ = بالاترین)">اولویت</th><th>توضیحات فرم</th><th>ایستگاه‌ها</th></tr></thead><tbody>
-  ${P.map(p=>`<tr data-gp="${esc(p.code)}"><td><b>${esc(p.name)}</b> <span class="hint mono">${esc(p.code)}</span></td>${TG.shifts.map(sh=>{const x=cell(p.code,sh);return`<td>${canEdit?`<input type="number" min="0" data-gps="${esc(sh)}" value="${esc(x.v)}" placeholder="${x.diff?"متفاوت":"—"}" title="${x.diff?"ایستگاه‌های این محصول در این شیفت عددهای متفاوت دارند؛ عدد بزنید تا همه یکی شوند":""}" style="width:100px">`:(x.v===""?(x.diff?'<span class="hint">متفاوت</span>':'<span class="hint">—</span>'):fa(x.v))}<small class="gpa"></small></td>`;}).join("")}<td class="gpt"></td>${(()=>{const m=(TG.planInfo.meta||{})[p.code]||{};return canEdit?`<td><input class="ltr mono gpD" data-gpf="${esc(p.code)}" value="${esc(m.from||"")}" placeholder="${esc(D)}" style="width:108px"></td><td><input class="ltr mono gpD" data-gpt="${esc(p.code)}" value="${esc(m.to||"")}" placeholder="${esc(PI.end||"—")}" style="width:108px"></td><td><input type="number" min="1" max="99" data-gpp="${esc(p.code)}" value="${esc(m.pr??"")}" placeholder="—" style="width:64px"></td><td><input data-gpn="${esc(p.code)}" value="${esc(m.note||"")}" placeholder="هر شیفت در نظر گرفته شده است." style="min-width:170px"></td>`:`<td class="mono">${esc(m.from||D)}</td><td class="mono">${esc(m.to||PI.end||"—")}</td><td class="n">${m.pr?fa(m.pr):"—"}</td><td>${esc(m.note||"")}</td>`;})()}<td class="hint" style="white-space:normal">${gpSt(p.code).map(esc).join("، ")}</td></tr>`).join("")}</tbody></table></div>`;
+  $("#gpRows").innerHTML=`<div class="tw"><table class="nosortT"><thead><tr><th>محصول</th>${TG.shifts.map(sh=>`<th>شیفت ${esc(sh)}</th>`).join("")}<th>جمع روز</th><th title="خالی = تاریخ شروع بازه">شروع دوره</th><th title="خالی = تاریخ پایان بازه؛ بعد از این روز برنامه‌ی این محصول حساب نمی‌شود">پایان دوره</th><th title="اولویت تولید در فرم برنامه (۱ = بالاترین)">اولویت</th><th>توضیحات فرم</th><th>سالن</th></tr></thead><tbody>
+  ${P.map(p=>`<tr data-gp="${esc(p.code)}"><td><b>${esc(p.name)}</b> <span class="hint mono">${esc(p.code)}</span></td>${TG.shifts.map(sh=>{const x=cell(p.code,sh);return`<td>${canEdit?`<input type="number" min="0" data-gps="${esc(sh)}" value="${esc(x.v)}" placeholder="${x.diff?"متفاوت":"—"}" title="${x.diff?"ایستگاه‌های این محصول در این شیفت عددهای متفاوت دارند؛ عدد بزنید تا همه یکی شوند":""}" style="width:100px">`:(x.v===""?(x.diff?'<span class="hint">متفاوت</span>':'<span class="hint">—</span>'):fa(x.v))}<small class="gpa"></small></td>`;}).join("")}<td class="gpt"></td>${(()=>{const m=(TG.planInfo.meta||{})[p.code]||{};return canEdit?`<td><input class="ltr mono gpD" data-gpf="${esc(p.code)}" value="${esc(m.from||"")}" placeholder="${esc(D)}" style="width:108px"></td><td><input class="ltr mono gpD" data-gpt="${esc(p.code)}" value="${esc(m.to||"")}" placeholder="${esc(PI.end||"—")}" style="width:108px"></td><td><input type="number" min="1" max="99" data-gpp="${esc(p.code)}" value="${esc(m.pr??"")}" placeholder="—" style="width:64px"></td><td><input data-gpn="${esc(p.code)}" value="${esc(m.note||"")}" placeholder="هر شیفت در نظر گرفته شده است." style="min-width:170px"></td>`:`<td class="mono">${esc(m.from||D)}</td><td class="mono">${esc(m.to||PI.end||"—")}</td><td class="n">${m.pr?fa(m.pr):"—"}</td><td>${esc(m.note||"")}</td>`;})()}<td class="hint" title="${esc(gpSt(p.code).join("، "))}">${gpHall(p.code)}</td></tr>`).join("")}</tbody></table></div>`;
   P.forEach(p=>gpSum(p.code));if(typeof jdpAttach==="function")$$("#gpRows .gpD").forEach(jdpAttach);}
 function gpSum(c){const tr=$(`#gpRows tr[data-gp="${c}"]`);if(!tr)return;const st=gpSt(c),ls=st[st.length-1];let tot=0,has=false,ta=0;
   $$("[data-gps]",tr).forEach(i=>{const sh=i.dataset.gps;if(i.value!==""){tot+=+i.value;has=true;}const o=TG.planAct[ls+"|"+c+"|"+sh];const a=o?o.pcs:0;ta+=a;const sm=i.parentNode.querySelector(".gpa");if(sm)sm.innerHTML=a||i.value!==""?`<br>عملکرد ${fa(a)}${i.value!==""&&+i.value?" · "+tgPct(a,+i.value):""}`:"";});
@@ -2624,11 +2679,11 @@ $("#gpPdf").addEventListener("click",()=>{if(!TG)return;const D=$("#gDate").valu
     // یک ردیف برای هر محصول: شیفت‌ها در همان ستون؛ اگر عدد شیفت‌ها فرق کند، عدد هر شیفت کنار نامش
     const G=[...V.entries()];if(!G.length)return;const same=G.length===1,shs=TG.shifts.filter(sh=>G.some(g=>g[1].includes(sh)));
     const MM=(TG.planInfo.meta||{})[p.code]||{},pf=($(`#gpRows [data-gpf="${p.code}"]`)||{}).value||MM.from||"",pt=($(`#gpRows [data-gpt="${p.code}"]`)||{}).value||MM.to||"";
-    rows.push({from:pf.trim()||D,to:pt.trim()||E,name:p.name,hall:gpSt(p.code).join("، "),pr:pr||"",qty:same?fa(+G[0][0]):"",qtyL:same?null:shs.map(sh=>fa(+(G.find(g=>g[1].includes(sh))[0]))),shifts:same?shs.join("-"):"",shL:same?null:shs,note:nt||"هر شیفت در نظر گرفته شده است.",gi:0});});
+    rows.push({from:pf.trim()||D,to:pt.trim()||E,name:p.name,hall:gpHall(p.code),pr:pr||"",qty:same?fa(+G[0][0]):"",qtyL:same?null:shs.map(sh=>fa(+(G.find(g=>g[1].includes(sh))[0]))),shifts:same?shs.join("-"):"",shL:same?null:shs,note:nt||"هر شیفت در نظر گرفته شده است.",gi:0});});
   if(!rows.length)return msg("#gMsg","برای این روز برنامه‌ای در «برنامه‌ی کلی» وارد نشده.","warn");
   rows.sort((a,b)=>(+a.pr||99)-(+b.pr||99)||a.name.localeCompare(b.name,"fa")||a.gi-b.gi);const n=Math.max(16,rows.length),en=x=>String(x).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
   const td=(x,c)=>`<td${c?` class="${c}"`:""}>${x}</td>`;
-  const body=Array.from({length:n},(_,i)=>{const r=rows[i];return`<tr>${td(fa(i+1),"c")}${r?td(esc(r.name),"c nm")+td(esc(r.hall),"c hl")+td(r.pr?fa(r.pr):"","c")+td(r.qtyL?r.qtyL.join("<br>"):r.qty,"c b")+td("عدد","c")+td(r.shL?r.shL.map(esc).join("<br>"):esc(r.shifts),"c sm")+td(esc(r.from),"c sm mono")+td(esc(r.to),"c sm mono")+td(esc(r.note),"c sm"):td("")+td("")+td("")+td("")+td("")+td("")+td("")+td("")+td("")}</tr>`;}).join("");
+  const body=Array.from({length:n},(_,i)=>{const r=rows[i];return`<tr>${td(fa(i+1),"c")}${r?td(esc(r.name),"c nm")+td(esc(r.hall),"c sm")+td(r.pr?fa(r.pr):"","c")+td(r.qtyL?r.qtyL.join("<br>"):r.qty,"c b")+td("عدد","c")+td(r.shL?r.shL.map(esc).join("<br>"):esc(r.shifts),"c sm")+td(esc(r.from),"c sm mono")+td(esc(r.to),"c sm mono")+td(esc(r.note),"c sm"):td("")+td("")+td("")+td("")+td("")+td("")+td("")+td("")+td("")}</tr>`;}).join("");
   $("#printArea").innerHTML=`<style>@page{size:A4 landscape;margin:8mm}
   .bspF{width:277mm;margin:0 auto;box-sizing:border-box;font-family:Vazirmatn,Tahoma,sans-serif;color:#000;direction:rtl}.bspF table{width:100%;border-collapse:collapse;table-layout:fixed}.bspF td,.bspF th{border:1px solid #000;padding:1.2mm 1.5mm;font-size:9.5pt;height:6.6mm;line-height:1.45;white-space:normal!important;overflow-wrap:anywhere;word-break:break-word;overflow:hidden}.bspF td.hl{font-size:7.5pt;line-height:1.35}.bspF td,.bspF th{border:1px solid #000!important}.bspF tr.hd td,.bspF tr.ft td{border:1.5px solid #000!important}
   .bspF th{font-weight:700;background:#f2f2f2!important;color:#000!important}.bspF .c{text-align:center}.bspF .sm{font-size:8.5pt}.bspF .b{font-weight:700}.bspF .nm{font-size:9.5pt}.bspF .mono{font-family:Vazirmatn,monospace;direction:ltr}
@@ -2750,6 +2805,96 @@ $("#itAdd").addEventListener("click",()=>{$("#itRows").insertAdjacentHTML("befor
 $("#itRows").addEventListener("click",e=>{const x=e.target.closest(".itX");if(x)x.closest("tr").remove();});
 $("#itSave").addEventListener("click",async()=>{const items=$$("#itRows tr").map(tr=>({id:tr.dataset.id,code:tr.querySelector(".itC").value,name:tr.querySelector(".itN").value,unit:tr.querySelector(".itU").value,group:tr.querySelector(".itG").value,min:tr.querySelector(".itM").value,active:tr.querySelector(".itA").value,note:tr.querySelector(".itNt").value}));
   const r=await api("itemSave",{items,wasteReasons:$("#zwReasons").value});if(!r.ok)return msg("#itMsg",esc(r.error),"bad");await itLoad();msg("#itMsg","کالاها ذخیره شد.","ok");});
+/* ---- MPS: برنامه‌ی سالانه → ماه → هفته → روز، ظرفیت، ماشین‌حساب و گانت ---- */
+let MP=null,MS={cfg:{},items:[]};const MPWD=["ش","ی","د","س","چ","پ","ج"];
+const MPCOL=["#2563eb","#16a34a","#d97706","#9333ea","#dc2626","#0891b2","#65a30d","#c026d3","#ea580c","#4f46e5","#0d9488","#b45309"];
+const mp2=n=>String(n).padStart(2,"0"),mpP=c=>(MP&&MP.products.find(x=>x.code===c))||{code:c,name:c,ctSum:0,ct:{},st:[],halls:[],ctMissing:[]};
+const mpHallTxt=h=>!h||!h.length?"—":"سالن "+h.map(x=>fa(x)).join(" و ");
+function mpCfg(){const c=MS.cfg||{},sh=MP.shifts,heads={};sh.forEach(s=>{const v=(c.heads||{})[s];heads[s]=v!==undefined&&v!==""?+v:Math.max(0,(MP.heads[s]||0)-(+(MP.mid||{})[s]||0));});
+  return{heads,shH:+c.shH||MP.shH||8,eff:+c.eff||MP.eff||85,fri:c.fri!==false,hol:new Set(c.hol||[])};}
+function mpDays(y){const o=[];for(let m=1;m<=12;m++){const n=jMonLen(+y,m);for(let d=1;d<=n;d++)o.push({d:`${y}/${mp2(m)}/${mp2(d)}`,m,dn:d,wk:jWeek(+y,m,d)});}return o;}
+const mpWork=(x,C)=>!(C.fri&&x.wk===6)&&!C.hol.has(x.d);
+const iDist=(t,n)=>{const a=[];for(let i=0;i<n;i++)a.push(Math.round(t*(i+1)/n)-Math.round(t*i/n));return a;};
+function mpAlloc(it,DAYS,C){const y=MP.year,f=it.from||`${y}/01/01`,t=it.to||`${y}/12/${mp2(jMonLen(+y,12))}`,R=DAYS.filter(x=>x.d>=f&&x.d<=t&&mpWork(x,C)),out={},warn=[];
+  const mo=it.mo||{},byM={};R.forEach(x=>(byM[x.m]=byM[x.m]||[]).push(x));let fixed=0;const fm=new Set();
+  Object.entries(mo).forEach(([m,v])=>{if(byM[+m]){fm.add(+m);fixed+=+v;}else warn.push(`ماه ${JMN[+m-1]} در بازه‌ی کاری این محصول نیست`);});
+  let rem=(+it.qty||0)-fixed;if(rem<0){warn.push("جمع ماه‌های دستی از مقدار سالانه بیشتر است");rem=0;}
+  const auto=R.filter(x=>!fm.has(x.m));if(rem>0&&!auto.length)warn.push("باقی‌مانده‌ی سال ماهی برای پخش ندارد");
+  iDist(rem,auto.length).forEach((v,i)=>{if(v)out[auto[i].d]=v;});fm.forEach(m=>iDist(+mo[mp2(m)],byM[m].length).forEach((v,i)=>{if(v)out[byM[m][i].d]=(out[byM[m][i].d]||0)+v;}));
+  return{out,warn,nDays:R.length,from:f,to:t};}
+function mpCompute(){const C=mpCfg(),DAYS=mpDays(MP.year),capH=Object.values(C.heads).reduce((a,b)=>a+b,0)*C.shH*C.eff/100;
+  const A=MS.items.map((it,i)=>Object.assign({i,it,p:mpP(it.code),col:MPCOL[i%MPCOL.length]},mpAlloc(it,DAYS,C)));
+  const needH={};A.forEach(a=>Object.entries(a.out).forEach(([d,q])=>{needH[d]=(needH[d]||0)+q*a.p.ctSum/3600;}));return{C,DAYS,capH,A,needH};}
+let MPBUSY=false;const mpYr=()=>String(MP.year).replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+function mpDraw(){if(!MP||MPBUSY)return;MPBUSY=true;try{mpDraw0();}finally{MPBUSY=false;}}
+function mpDraw0(){const K=mpCompute(),{C,capH,A}=K,heads=C.heads;window.MPK=K;
+  const ppl=Object.values(heads).reduce((a,b)=>a+b,0);$("#mpCapTxt").innerHTML=`ظرفیت هر روز کاری: <b>${fa(ppl)} نفر</b> × ${fd(C.shH)} ساعت × ${fa(C.eff)}٪ = <b>${fd(capH)} نفر‌ساعت</b> · روزهای کاری سال: ${fa(K.DAYS.filter(x=>mpWork(x,C)).length)}`;
+  // جدول محصولات
+  const opts=c=>`<option value="">انتخاب کنید</option>`+MP.products.map(p=>`<option value="${esc(p.code)}"${p.code===c?" selected":""}>${esc(p.name)} (${esc(p.code)})</option>`).join("");
+  $("#mpItems").innerHTML=A.length?A.map(a=>{const p=a.p,mx=p.ctSum?capH*3600/p.ctSum:0,avg=a.nDays?(+a.it.qty||0)/a.nDays:0;return`<tr data-i="${a.i}"><td><span class="pdot" style="background:${a.col}"></span><select class="mpC" data-search style="width:200px">${opts(a.it.code)}</select></td>
+    <td><input class="mpQ" type="number" min="0" value="${esc(a.it.qty??"")}" style="width:120px"></td><td><input class="mpF ltr mono" value="${esc(a.it.from||"")}" placeholder="${esc(a.from)}" style="width:110px"></td><td><input class="mpT ltr mono" value="${esc(a.it.to||"")}" placeholder="${esc(a.to)}" style="width:110px"></td>
+    <td><input class="mpPr" type="number" min="1" value="${esc(a.it.pr||"")}" style="width:60px"></td><td class="hint">${mpHallTxt(p.halls)}</td>
+    <td class="n">${p.ctSum?fd(p.ctSum):'<span style="color:var(--bad)">زمان‌سنجی ندارد</span>'}${p.ctMissing.length&&p.ctSum?`<br><small class="hint" title="${esc(p.ctMissing.join("، "))}">بدون زمان: ${fa(p.ctMissing.length)} ایستگاه</small>`:""}</td>
+    <td class="n">${mx?fa(Math.floor(mx)):"—"}</td><td class="n"><b>${fa(Math.round(avg))}</b>${mx&&avg?` <small class="hint">(${fa(Math.round(avg/mx*100))}٪ ظرفیت)</small>`:""}${a.warn.length?`<br><small style="color:var(--bad)">${a.warn.map(esc).join("؛ ")}</small>`:""}</td><td><button class="btn sm ghost mpX" type="button" title="حذف">✕</button></td></tr>`;}).join(""):`<tr><td colspan="10" class="hint">هنوز محصولی اضافه نشده؛ «+ محصول» را بزنید.</td></tr>`;
+  if(typeof comboSync==="function")$$("#mpItems select[data-search]").forEach(comboSync);$$("#mpItems .mpF,#mpItems .mpT").forEach(jdpAttach);
+  // ماهانه
+  const mTot=(a,m)=>Object.entries(a.out).reduce((s,[d,q])=>+d.slice(5,7)===m?s+q:s,0),mWD=m=>K.DAYS.filter(x=>x.m===m&&mpWork(x,C)).length;
+  const mNeed=m=>Object.entries(K.needH).reduce((s,[d,h])=>+d.slice(5,7)===m?s+h:s,0);
+  $("#mpMonths").innerHTML=A.length?`<div class="tw"><table class="nosortT"><thead><tr><th>محصول</th>${JMN.map((n,i)=>`<th class="n">${n}<br><small class="hint">${fa(mWD(i+1))} روز</small></th>`).join("")}<th class="n">جمع</th></tr></thead><tbody>
+    ${A.map(a=>{let tot=0;return`<tr data-i="${a.i}"><td><span class="pdot" style="background:${a.col}"></span><b>${esc(a.p.name)}</b></td>${JMN.map((n,i)=>{const m=mp2(i+1),v=mTot(a,i+1);tot+=v;const ov=(a.it.mo||{})[m];return`<td><input class="mpMo" data-m="${m}" type="number" min="0" value="${ov!==undefined?esc(ov):""}" placeholder="${v?fa(v):"—"}" style="width:84px${ov!==undefined?";font-weight:800;border-color:#1f2f57":""}"></td>`;}).join("")}<td class="n"><b>${fa(tot)}</b>${tot!==(+a.it.qty||0)?`<br><small style="color:var(--bad)">سالانه ${fa(+a.it.qty||0)}</small>`:""}</td></tr>`;}).join("")}
+    <tr class="subtot"><td>بار ظرفیت</td>${JMN.map((n,i)=>{const cap=capH*mWD(i+1),nd=mNeed(i+1),pc=cap?nd/cap*100:0;return`<td class="n" style="color:${pc>100?"var(--bad)":pc>85?"#b06a00":"var(--ok)"}"><b>${cap?fa(Math.round(pc))+"٪":"—"}</b><br><small class="hint">${fd(Math.round(nd))} از ${fd(Math.round(cap))} ن‌س</small></td>`;}).join("")}<td></td></tr></tbody></table></div>`:"";
+  // گانت سالانه
+  $("#mpYG").innerHTML=A.length?`<div class="tw"><table class="nosortT mpG"><thead><tr><th>محصول</th>${JMN.map(n=>`<th>${n}</th>`).join("")}</tr></thead><tbody>${A.map(a=>`<tr><td><b>${esc(a.p.name)}</b></td>${JMN.map((n,i)=>{const v=mTot(a,i+1);return`<td style="${v?`background:${a.col};color:#fff`:""}" class="c">${v?`<small>${fa(v)}</small>`:""}</td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`:"";
+  mpMonth();mpCalc();}
+function mpMonth(){if(!MP||!window.MPK)return;const K=window.MPK,{C,A,capH}=K,m=+$("#mpM").value||1,days=K.DAYS.filter(x=>x.m===m);
+  const W=[];days.forEach(x=>{if(!W.length||x.wk===0)W.push([]);W[W.length-1].push(x);});
+  const q=(a,d)=>a.out[d]||0,wq=(a,w)=>w.reduce((s,x)=>s+q(a,x.d),0);
+  $("#mpWeeks").innerHTML=A.length?`<h3 style="margin-top:10px">هفتگی · ${JMN[m-1]} ${mpYr()}</h3><div class="tw"><table class="nosortT"><thead><tr><th>محصول</th>${W.map((w,i)=>`<th class="n">هفته ${fa(i+1)}<br><small class="hint">${fa(w[0].dn)} تا ${fa(w[w.length-1].dn)} · ${fa(w.filter(x=>mpWork(x,C)).length)} روز کاری</small></th>`).join("")}<th class="n">جمع ماه</th></tr></thead><tbody>
+    ${A.map(a=>`<tr><td><span class="pdot" style="background:${a.col}"></span>${esc(a.p.name)}</td>${W.map(w=>`<td class="n">${wq(a,w)?fa(wq(a,w)):'<span class="hint">—</span>'}</td>`).join("")}<td class="n"><b>${fa(days.reduce((s,x)=>s+q(a,x.d),0))}</b></td></tr>`).join("")}
+    <tr class="subtot"><td>بار ظرفیت</td>${W.map(w=>{const cap=capH*w.filter(x=>mpWork(x,C)).length,nd=w.reduce((s,x)=>s+(K.needH[x.d]||0),0),pc=cap?nd/cap*100:0;return`<td class="n" style="color:${pc>100?"var(--bad)":"inherit"}"><b>${cap?fa(Math.round(pc))+"٪":"—"}</b></td>`;}).join("")}<td></td></tr></tbody></table></div>`:"";
+  $("#mpGantt").innerHTML=A.length?mpGanttHtml(m,false):"";}
+function mpGanttHtml(m,pr){const K=window.MPK,{C,A,capH}=K,days=K.DAYS.filter(x=>x.m===m);
+  return`<div class="tw"><table class="nosortT mpG${pr?" pr":""}"><thead><tr><th class="nm">محصول</th>${days.map(x=>`<th class="${mpWork(x,C)?"":"off"}">${fa(x.dn)}<br><small>${MPWD[x.wk]}</small></th>`).join("")}<th class="tot">جمع</th></tr></thead><tbody>
+  ${A.map(a=>{let t=0;return`<tr><td class="nm"><b>${esc(a.p.name)}</b></td>${days.map(x=>{const v=a.out[x.d]||0;t+=v;return`<td class="${mpWork(x,C)?"":"off"}" style="${v?`background:${a.col};color:#fff`:""}">${v?`<small>${v>=1000?fd(Math.round(v/100)/10)+"k":fa(v)}</small>`:""}</td>`;}).join("")}<td class="n"><b>${fa(t)}</b></td></tr>`;}).join("")}
+  <tr class="subtot"><td class="nm">بار ٪</td>${days.map(x=>{const pc=mpWork(x,C)&&capH?(K.needH[x.d]||0)/capH*100:0;return`<td class="${mpWork(x,C)?"":"off"}" style="${pc>100?"color:#dc2626;font-weight:800":""}"><small>${pc?fa(Math.round(pc)):""}</small></td>`;}).join("")}<td></td></tr></tbody></table></div>`;}
+function mpCalc(){if(!MP||!window.MPK)return;const ae=document.activeElement;if(ae&&$("#mpCalc").contains(ae)&&ae!==document.body)ae.blur();const K=window.MPK,{C,A,capH}=K,day=$("#mpDay").value.trim()||MP.today,P=MP.products.filter(p=>p.ctSum>0);
+  window.MPDAYR=day;const keep={};$$("#mpCalc .mpcQ").forEach(i=>{if(i.dataset.touched)keep[i.dataset.c]=i.value;});const planQ=c=>A.filter(a=>a.it.code===c).reduce((s,a)=>s+(a.out[day]||0),0);
+  const ppl=Object.values(C.heads).reduce((a,b)=>a+b,0),pH=C.shH*C.eff/100;
+  $("#mpCalc").innerHTML=`<div class="tw" style="margin-top:8px"><table class="nosortT"><thead><tr><th>محصول</th><th class="n">مقدار روز</th><th class="n">ثانیه/عدد</th><th class="n">نیاز (نفر‌ساعت)</th><th class="n">نفر</th><th class="n" title="با ظرفیت باقی‌مانده‌ی همین روز">چقدر دیگر می‌شود زد</th></tr></thead><tbody>
+    ${P.map(p=>{const v=keep[p.code]!==undefined?keep[p.code]:planQ(p.code);return`<tr data-c="${esc(p.code)}"><td><b>${esc(p.name)}</b> <span class="hint">${mpHallTxt(p.halls)}</span></td><td><input class="mpcQ" data-c="${esc(p.code)}"${keep[p.code]!==undefined?' data-touched="1"':""} type="number" min="0" value="${v||""}" placeholder="۰" style="width:110px"></td><td class="n">${fd(p.ctSum)}</td><td class="n mpcH"></td><td class="n mpcP"></td><td class="n mpcR"></td></tr>`;}).join("")||'<tr><td colspan="6" class="hint">هیچ محصولی زمان‌سنجی ندارد؛ اول تب «زمان‌سنجی» را پر کنید.</td></tr>'}
+    <tr class="subtot"><td>جمع</td><td></td><td></td><td class="n" id="mpcTH"></td><td class="n" id="mpcTP"></td><td id="mpcTR" class="hint"></td></tr></tbody></table></div>
+    <div class="kpis" id="mpcK" style="margin-top:10px"></div>`;mpCalcUpd();}
+function mpCalcUpd(){const K=window.MPK;if(!K)return;const{C,capH}=K,ppl=Object.values(C.heads).reduce((a,b)=>a+b,0),pH=C.shH*C.eff/100;let tH=0;
+  $$("#mpCalc tr[data-c]").forEach(tr=>{const p=mpP(tr.dataset.c),q=+tr.querySelector(".mpcQ").value||0,h=q*p.ctSum/3600;tH+=h;tr.querySelector(".mpcH").textContent=h?fd(Math.round(h*10)/10):"—";tr.querySelector(".mpcP").textContent=h?fd(Math.round(h/pH*100)/100):"—";});
+  const rem=capH-tH;$$("#mpCalc tr[data-c]").forEach(tr=>{const p=mpP(tr.dataset.c),x=rem>0?Math.floor(rem*3600/p.ctSum):0;tr.querySelector(".mpcR").innerHTML=rem>0?`<b style="color:var(--ok)">+${fa(x)}</b>`:'<span style="color:var(--bad)">ظرفیت پر است</span>';});
+  $("#mpcTH").textContent=fd(Math.round(tH*10)/10);$("#mpcTP").textContent=fd(Math.round(tH/pH*100)/100);$("#mpcTR").textContent=rem>0?"هر عدد ستون آخر جداگانه است (اگر فقط همان محصول اضافه شود)":"";
+  const need=tH/pH,pc=capH?tH/capH*100:0;$("#mpcK").innerHTML=`<div class="kpi"><span>نفرات در دسترس</span><b>${fa(ppl)} نفر</b><small>${fd(capH)} نفر‌ساعت</small></div><div class="kpi"><span>نیروی لازم</span><b>${fd(Math.round(need*10)/10)} نفر</b><small>${fa(Math.round(pc))}٪ ظرفیت</small></div><div class="kpi"><span>نیروی باقی‌مانده</span><b style="color:${rem>=0?"var(--ok)":"var(--bad)"}">${fd(Math.round((ppl-need)*10)/10)} نفر</b><small>${rem>=0?"آزاد برای محصول دیگر":"کمبود نیرو"}</small></div>`;}
+function mpRead(){MS.items=$$("#mpItems tr[data-i]").map(tr=>{const o=MS.items[+tr.dataset.i]||{};return Object.assign({},o,{code:tr.querySelector(".mpC").value,qty:tr.querySelector(".mpQ").value,from:tr.querySelector(".mpF").value.trim(),to:tr.querySelector(".mpT").value.trim(),pr:tr.querySelector(".mpPr").value});});
+  const heads={};$$("#mpHeads input").forEach(i=>{if(i.value!=="")heads[i.dataset.sh]=i.value;});MS.cfg={heads,shH:$("#mpShH").value,eff:$("#mpEff").value,fri:$("#mpFri").checked,hol:$("#mpHol").value.split(/[،,\s]+/).map(x=>x.trim()).filter(Boolean)};}
+async function initMps(){if(!$("#mpY").value)$("#mpY").value=String(META.prodDay||META.today).slice(0,4);const r=await api("mpsGet",{year:$("#mpY").value.trim()});if(!r.ok)return msg("#mpMsg",esc(r.error),"bad");MP=r;
+  MS={cfg:Object.assign({},r.data.cfg||{}),items:(r.data.items||[]).map(x=>Object.assign({},x,{mo:Object.assign({},x.mo||{})}))};$("#mpY").value=r.year;
+  $("#mpHeads").innerHTML=r.shifts.map(sh=>`<div class="f"><label>نفرات ${esc(sh)}</label><input type="number" min="0" data-sh="${esc(sh)}" value="${esc((MS.cfg.heads||{})[sh]??"")}" placeholder="${fa(Math.max(0,(r.heads[sh]||0)-(+(r.mid||{})[sh]||0)))}" style="width:80px" title="خالی = اپراتورهای این شیفت منهای وسط کار"></div>`).join("");
+  $("#mpShH").value=MS.cfg.shH||"";$("#mpShH").placeholder=r.shH;$("#mpEff").value=MS.cfg.eff||"";$("#mpEff").placeholder=r.eff;$("#mpFri").checked=MS.cfg.fri!==false;$("#mpHol").value=(MS.cfg.hol||[]).join("، ");
+  const cm=+String(r.today).slice(5,7)||1;if(!$("#mpM").options.length)$("#mpM").innerHTML=JMN.map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");if(!$("#mpM").dataset.set){$("#mpM").value=String(r.year===r.today.slice(0,4)?cm:1);$("#mpM").dataset.set="1";}
+  if(!$("#mpDay").value)$("#mpDay").value=r.today;mpDraw();}
+$("#mpLoad").addEventListener("click",initMps);$("#mpY").addEventListener("keydown",e=>{if(e.key==="Enter")initMps();});
+["#mpShH","#mpEff","#mpHol"].forEach(id=>$(id).addEventListener("change",()=>{mpRead();mpDraw();}));$("#mpFri").addEventListener("change",()=>{mpRead();mpDraw();});$("#mpHeads").addEventListener("change",()=>{mpRead();mpDraw();});
+// بعد از هر تغییر جدول دوباره ساخته می‌شود؛ فوکوس روی همان خانه برمی‌گردد
+function mpRedraw(){const a=document.activeElement,tr=a&&a.closest&&a.closest("#mpItems tr[data-i],#mpMonths tr[data-i]"),key=tr?[tr.closest("tbody").id||tr.closest("#mpMonths")&&"mpMonths",tr.dataset.i,[...a.classList].find(c=>/^mp/.test(c)),a.dataset.m||""]:null;mpDraw();
+  if(key){const sel=key[0]==="mpMonths"?`#mpMonths tr[data-i="${key[1]}"] .${key[2]}${key[3]?`[data-m="${key[3]}"]`:""}`:`#mpItems tr[data-i="${key[1]}"] .${key[2]}`;const el=document.querySelector(sel);if(el&&el.tagName==="INPUT")el.focus();}}
+$("#mpItems").addEventListener("change",e=>{if(e.target.matches("input,select")){mpRead();mpRedraw();}});
+$("#mpItems").addEventListener("click",e=>{const x=e.target.closest(".mpX");if(!x)return;mpRead();MS.items.splice(+x.closest("tr").dataset.i,1);mpDraw();});
+$("#mpAdd").addEventListener("click",()=>{mpRead();MS.items.push({code:"",qty:"",from:"",to:"",pr:"",mo:{}});mpDraw();});
+$("#mpMonths").addEventListener("change",e=>{const i=e.target.closest(".mpMo");if(!i)return;mpRead();const it=MS.items[+i.closest("tr").dataset.i];if(!it)return;it.mo=Object.assign({},it.mo||{});if(i.value==="")delete it.mo[i.dataset.m];else it.mo[i.dataset.m]=i.value;mpRedraw();});
+$("#mpM").addEventListener("change",mpMonth);$("#mpDay").addEventListener("change",()=>{if($("#mpDay").value.trim()===window.MPDAYR)return;$$("#mpCalc .mpcQ").forEach(i=>delete i.dataset.touched);mpCalc();});
+$("#mpDayZero").addEventListener("click",()=>{$$("#mpCalc .mpcQ").forEach(i=>{i.value="";i.dataset.touched="1";});mpCalcUpd();});
+$("#mpCalc").addEventListener("input",e=>{if(e.target.classList.contains("mpcQ")){e.target.dataset.touched="1";mpCalcUpd();}});
+$("#mpSave").addEventListener("click",async()=>{mpRead();const items=MS.items.filter(x=>x.code);const r=await api("mpsSave",{year:MP.year,cfg:MS.cfg,items});if(!r.ok)return msg("#mpMsg",esc(r.error),"bad");msg("#mpMsg",`MPS سال ${esc(MP.year)} ذخیره شد (${fa(items.length)} محصول).`,"ok");});
+$("#mpGPdf").addEventListener("click",()=>{if(!window.MPK||!window.MPK.A.length)return msg("#mpMsg","اول محصولی به MPS اضافه کنید.","warn");const m=+$("#mpM").value||1;
+  $("#printArea").innerHTML=`<style>@page{size:A4 landscape;margin:7mm}.mpPr{font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;color:#000;width:281mm}.mpPr .hd{display:flex;align-items:center;justify-content:space-between;border:1.5px solid #000;padding:2mm 4mm;margin-bottom:2mm}.mpPr .hd b{font-size:15pt}
+  .mpPr table{width:100%;border-collapse:collapse;table-layout:fixed}.mpPr th,.mpPr td{border:1px solid #000!important;font-size:6.8pt;padding:.6mm .3mm;text-align:center;white-space:normal!important;height:7mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mpPr th.nm,.mpPr td.nm{width:30mm;text-align:right;padding-inline-start:1.5mm;font-size:8pt}.mpPr .off{background:#e5e7eb}.mpPr th{background:#f2f2f2}.mpPr small{font-size:6pt}.mpPr th.tot{width:15mm}</style>
+  <div class="mpPr"><div class="hd"><img src="${BSP_LOGO}" style="height:12mm"><b>گانت چارت برنامه تولید — ${JMN[m-1]} ${mpYr()}</b><span style="font-size:8pt">ظرفیت روزانه: ${fd(window.MPK.capH)} نفر‌ساعت<br>تهیه: ${esc(ME.name)} · ${esc(MP.today)}</span></div>${mpGanttHtml(m,true).replace('<div class="tw">','<div>')}</div>`;
+  document.body.classList.add("printing");const done=()=>{document.body.classList.remove("printing");$("#printArea").innerHTML="";window.removeEventListener("afterprint",done);};window.addEventListener("afterprint",done);setTimeout(()=>{window.print();setTimeout(()=>{if(document.body.classList.contains("printing"))done();},1500);},120);});
 /* ---- آنالیز پرسنل: مرخصی ---- */
 let HR=null,HRQ="",HRQF="";
 function lvKindSet(v){$("#lvKind").dataset.v=v;$$("#lvKind button").forEach(b=>b.className=b.dataset.v===v?"on-ok":"");$$(".lvD").forEach(e=>e.hidden=v!=="روزانه");$$(".lvH").forEach(e=>e.hidden=v==="روزانه");$("#lvFL").firstChild.textContent=v==="روزانه"?"از تاریخ":"تاریخ";lvAmt();}
