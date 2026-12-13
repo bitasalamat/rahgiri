@@ -822,7 +822,7 @@ const stCanon=s=>{const t=String(s||"").trim(),k=stKey_(t);return BUILT_ST.find(
 const hasTest_=c=>{const L=pStations(c);return !L||L.includes("تست");};
 // «محدودیت سریال» محصول (تنظیمات): تیک‌دار = سریال پیچش اجباری و تکرارش محدود؛ بی‌تیک = اختیاری. خالی (محصول قدیمی) = مثل قبل: محصول بدون تست اختیاری
 const serReq_=c=>{const p=(DB.products||[]).find(x=>x.code===c);const v=p?String(p.ser||""):"";return v==="بله"?true:v==="خیر"?false:hasTest_(c);};
-const SERVER_VER="1405.09.22-d";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.22-e";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1461,7 +1461,7 @@ const H={
       if(!DB.targets[date])DB.targets[date]=Object.assign({},DB.targets[src]||{});DB.pTargets[date]=pn;DB.plans[date]=pl;
       if(d.planEnd!==undefined||d.planMeta!==undefined){const end=String(d.planEnd||"").trim()?normDate(d.planEnd):"";if(String(d.planEnd||"").trim()&&!end)return err("تاریخ پایان بازه معتبر نیست.");if(end&&end<date)return err("تاریخ پایان بازه نباید قبل از تاریخ شروع باشد.");
         const pm={};for(const[c,o]of Object.entries(d.planMeta||{})){if(!prod(c))continue;const pr=String((o||{}).pr??"").trim(),nt=String((o||{}).note??"").trim().slice(0,200);if(pr&&!(Number(pr)>=1&&Number(pr)<=99))return err(`اولویت ${(prod(c)||{}).name} باید عددی بین ۱ تا ۹۹ باشد.`);const f0=String((o||{}).from||"").trim(),t0=String((o||{}).to||"").trim(),fr=f0?normDate(f0):"",to=t0?normDate(t0):"";if((f0&&!fr)||(t0&&!to))return err(`تاریخ شروع/پایان دوره‌ی ${(prod(c)||{}).name} معتبر نیست.`);if(fr&&to&&to<fr)return err(`پایان دوره‌ی ${(prod(c)||{}).name} قبل از شروعش است.`);
-          if(pr||nt||fr||to)pm[c]={pr:pr?Number(pr):"",note:nt,from:fr,to};}
+          const hl=["2","3"].includes(String((o||{}).hall||""))?String(o.hall):"";if(pr||nt||fr||to||hl)pm[c]={pr:pr?Number(pr):"",note:nt,from:fr,to,hall:hl};}
         const PI=Object.assign({},DB.planInfo);const oe=(PI[date]||{}).end||"";PI[date]={end,meta:pm};DB.planInfo=PI;if(oe!==end)ch.push(`پایان بازه‌ی برنامه: از ${oe||"—"} به ${end||"—"}`);}}
     DB.stTargets[date]=stT;
     logEv(me().name,"ذخیره‌ی تارگت",`روز ${date}${Object.keys(stT).length?" · تارگت ایستگاه: "+Object.entries(stT).map(([s,o])=>s+" "+o.v+" "+o.u).join("، "):""} · ${ch.length?ch.length+" تغییر: "+ch.slice(0,12).join(" | ")+(ch.length>12?" …":""):"بدون تغییر عدد"}`);save();return ok();});},
@@ -1612,7 +1612,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.22-d";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.22-e";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -2668,19 +2668,27 @@ async function initTarget(date){const r=await api("targets",{date:date||$("#gDat
 // برنامه‌ی کلی: ایستگاه‌های هر محصول به ترتیب جدول‌های برنامه
 function gpSt(c){const A=[...TG.stations.map(x=>x.st),...(TG.h3||[])].filter(st=>(TG.stCodes[st]||[]).includes(c)),o=(TG.products.find(x=>x.code===c)||{}).st;return o?o.filter(st=>A.includes(st)).concat(A.filter(st=>!o.includes(st))):A;}   // به ترتیب ایستگاه‌های محصول در تنظیمات
 function gpUnit(st){if((TG.h3||[]).includes(st))return"عدد";const e=$(`#gRows [data-stu="${st}"]`);return e?e.value:((TG.stT[st]||{}).u||"عدد");}
-function gpHall(c){const H=(META&&META.stHall)||{},L=[...new Set(gpSt(c).map(st=>(TG.h3||[]).includes(st)?"3":(H[st]||"2")))].sort();return L.length?"سالن "+L.map(x=>fa(x)).join(" و "):"—";}
+const gpStHall=st=>(TG.h3||[]).includes(st)?"3":(((META&&META.stHall)||{})[st]||"2");
+const gpHalls=c=>[...new Set(gpSt(c).map(gpStHall))].sort();
+// سالنِ انتخاب‌شده برای برنامه‌ی کلی هر محصول ("" = همه‌ی سالن‌های محصول)
+function gpSel(c){const e=$(`#gpRows [data-gph="${c}"]`);if(e)return e.value;return((TG.planInfo.meta||{})[c]||{}).hall||"";}
+function gpStH(c){const h=gpSel(c);return h?gpSt(c).filter(st=>gpStHall(st)===h):gpSt(c);}
+function gpHall(c){const h=gpSel(c),L=h?[h]:gpHalls(c);return L.length?"سالن "+L.map(x=>fa(x)).join(" و "):"—";}
+function gpApply(c){const tr=$(`#gpRows tr[data-gp="${c}"]`);if(!tr)return;const p=TG.products.find(x=>x.code===c)||{},on=new Set(gpStH(c));
+  $$("[data-gps]",tr).forEach(i=>{const sh=i.dataset.gps;gpSt(c).forEach(st=>{const el=$(`#plRows [data-pl="${st}|${c}|${sh}"]`);if(!el)return;const v=on.has(st)?i.value:"";el.value=v===""?"":String(gpUnit(st)==="بسته"?Math.round(+v/(p.pack||1)):+v);const b=el.closest(".stbox");if(b){if((TG.h3||[]).includes(st))plSt(st,"عدد");else tgSt(st);}});});gpSum(c);}
 function gpPcs(st,c,v){const p=TG.products.find(x=>x.code===c)||{};return gpUnit(st)==="بسته"?v*(p.pack||1):v;}
 function gpDraw(canEdit){const PI=TG.planInfo||{end:"",meta:{}},D=$("#gDate").value,ended=PI.end&&D>PI.end;if(ended)TG.planInfo={end:"",meta:{}};
   $("#gpStart").textContent=D||"—";$("#gpEnd").value=ended?"":(PI.end||"");$("#gpEnd").disabled=!canEdit;$("#gpEndX").hidden=!canEdit;
   $("#gpRange").innerHTML=ended?`برنامه‌ی قبلی (از ${esc(TG.planSrc)}) در ${esc(PI.end)} تمام شده؛ برای این روز برنامه‌ی تازه بزنید.`:(TG.planSrc&&TG.planSrc!==D&&Object.keys(TG.plans||{}).length?`این برنامه از ${esc(TG.planSrc)} ادامه دارد${PI.end?` و تا ${esc(PI.end)} معتبر است`:""}؛ با ذخیره، برای ${esc(D)} ثبت می‌شود.`:(PI.end?`برنامه از ${esc(D)} تا ${esc(PI.end)} معتبر است؛ بعد از آن ادامه پیدا نمی‌کند.`:"بدون تاریخ پایان: برنامه هر روز ادامه دارد تا برنامه‌ی جدیدی ثبت شود."));
   const P=TG.products.filter(p=>gpSt(p.code).length);if(!P.length){$("#gpRows").innerHTML='<p class="hint">برای هیچ محصولی ایستگاه تعریف نشده (تنظیمات › محصولات).</p>';return;}
-  const cell=(c,sh)=>{const L=gpSt(c).map(st=>{const v=TG.plans[st+"|"+c+"|"+sh];return v===undefined||v===""?null:gpPcs(st,c,+v);});const set=[...new Set(L.filter(x=>x!==null))];const all=L.every(x=>x!==null);
+  const cell=(c,sh)=>{const L=gpStH(c).map(st=>{const v=TG.plans[st+"|"+c+"|"+sh];return v===undefined||v===""?null:gpPcs(st,c,+v);});const set=[...new Set(L.filter(x=>x!==null))];const all=L.every(x=>x!==null);
     return set.length===1&&all?{v:set[0]}:set.length?{v:"",diff:true}:{v:""};};
   const last=c=>{const L=gpSt(c);return L[L.length-1];};
   $("#gpRows").innerHTML=`<div class="tw"><table class="nosortT"><thead><tr><th>محصول</th>${TG.shifts.map(sh=>`<th>شیفت ${esc(sh)}</th>`).join("")}<th>جمع روز</th><th title="خالی = تاریخ شروع بازه">شروع دوره</th><th title="خالی = تاریخ پایان بازه؛ بعد از این روز برنامه‌ی این محصول حساب نمی‌شود">پایان دوره</th><th title="اولویت تولید در فرم برنامه (۱ = بالاترین)">اولویت</th><th>توضیحات فرم</th><th>سالن</th></tr></thead><tbody>
-  ${P.map(p=>`<tr data-gp="${esc(p.code)}"><td><b>${esc(p.name)}</b> <span class="hint mono">${esc(p.code)}</span></td>${TG.shifts.map(sh=>{const x=cell(p.code,sh);return`<td>${canEdit?`<input type="number" min="0" data-gps="${esc(sh)}" value="${esc(x.v)}" placeholder="${x.diff?"متفاوت":"—"}" title="${x.diff?"ایستگاه‌های این محصول در این شیفت عددهای متفاوت دارند؛ عدد بزنید تا همه یکی شوند":""}" style="width:100px">`:(x.v===""?(x.diff?'<span class="hint">متفاوت</span>':'<span class="hint">—</span>'):fa(x.v))}<small class="gpa"></small></td>`;}).join("")}<td class="gpt"></td>${(()=>{const m=(TG.planInfo.meta||{})[p.code]||{};return canEdit?`<td><input class="ltr mono gpD" data-gpf="${esc(p.code)}" value="${esc(m.from||"")}" placeholder="${esc(D)}" style="width:108px"></td><td><input class="ltr mono gpD" data-gpt="${esc(p.code)}" value="${esc(m.to||"")}" placeholder="${esc(PI.end||"—")}" style="width:108px"></td><td><input type="number" min="1" max="99" data-gpp="${esc(p.code)}" value="${esc(m.pr??"")}" placeholder="—" style="width:64px"></td><td><input data-gpn="${esc(p.code)}" value="${esc(m.note||"")}" placeholder="هر شیفت در نظر گرفته شده است." style="min-width:170px"></td>`:`<td class="mono">${esc(m.from||D)}</td><td class="mono">${esc(m.to||PI.end||"—")}</td><td class="n">${m.pr?fa(m.pr):"—"}</td><td>${esc(m.note||"")}</td>`;})()}<td class="hint" title="${esc(gpSt(p.code).join("، "))}">${gpHall(p.code)}</td></tr>`).join("")}</tbody></table></div>`;
+  ${P.map(p=>`<tr data-gp="${esc(p.code)}"><td><b>${esc(p.name)}</b> <span class="hint mono">${esc(p.code)}</span></td>${TG.shifts.map(sh=>{const x=cell(p.code,sh);return`<td>${canEdit?`<input type="number" min="0" data-gps="${esc(sh)}" value="${esc(x.v)}" placeholder="${x.diff?"متفاوت":"—"}" title="${x.diff?"ایستگاه‌های این محصول در این شیفت عددهای متفاوت دارند؛ عدد بزنید تا همه یکی شوند":""}" style="width:100px">`:(x.v===""?(x.diff?'<span class="hint">متفاوت</span>':'<span class="hint">—</span>'):fa(x.v))}<small class="gpa"></small></td>`;}).join("")}<td class="gpt"></td>${(()=>{const m=(TG.planInfo.meta||{})[p.code]||{};return canEdit?`<td><input class="ltr mono gpD" data-gpf="${esc(p.code)}" value="${esc(m.from||"")}" placeholder="${esc(D)}" style="width:108px"></td><td><input class="ltr mono gpD" data-gpt="${esc(p.code)}" value="${esc(m.to||"")}" placeholder="${esc(PI.end||"—")}" style="width:108px"></td><td><input type="number" min="1" max="99" data-gpp="${esc(p.code)}" value="${esc(m.pr??"")}" placeholder="—" style="width:64px"></td><td><input data-gpn="${esc(p.code)}" value="${esc(m.note||"")}" placeholder="هر شیفت در نظر گرفته شده است." style="min-width:170px"></td>`:`<td class="mono">${esc(m.from||D)}</td><td class="mono">${esc(m.to||PI.end||"—")}</td><td class="n">${m.pr?fa(m.pr):"—"}</td><td>${esc(m.note||"")}</td>`;})()}<td>${(()=>{const H=gpHalls(p.code),cur=((TG.planInfo.meta||{})[p.code]||{}).hall||"";if(!canEdit||H.length<2)return`<span class="hint" title="${esc(gpSt(p.code).join("، "))}">${H.length?"سالن "+H.map(x=>fa(x)).join(" و "):"—"}</span>`;
+    return`<select data-gph="${esc(p.code)}" style="width:120px" title="برنامه‌ی این محصول فقط برای ایستگاه‌های سالن انتخاب‌شده">${[["","سالن "+H.map(x=>fa(x)).join(" و ")],...H.map(h=>[h,"فقط سالن "+fa(h)])].map(([v,t])=>`<option value="${v}"${v===cur?" selected":""}>${t}</option>`).join("")}</select>`;})()}</td></tr>`).join("")}</tbody></table></div>`;
   P.forEach(p=>gpSum(p.code));if(typeof jdpAttach==="function")$$("#gpRows .gpD").forEach(jdpAttach);}
-function gpSum(c){const tr=$(`#gpRows tr[data-gp="${c}"]`);if(!tr)return;const st=gpSt(c),ls=st[st.length-1];let tot=0,has=false,ta=0;
+function gpSum(c){const tr=$(`#gpRows tr[data-gp="${c}"]`);if(!tr)return;const st=gpStH(c),ls=st[st.length-1];let tot=0,has=false,ta=0;
   $$("[data-gps]",tr).forEach(i=>{const sh=i.dataset.gps;if(i.value!==""){tot+=+i.value;has=true;}const o=TG.planAct[ls+"|"+c+"|"+sh];const a=o?o.pcs:0;ta+=a;const sm=i.parentNode.querySelector(".gpa");if(sm)sm.innerHTML=a||i.value!==""?`<br>عملکرد ${fa(a)}${i.value!==""&&+i.value?" · "+tgPct(a,+i.value):""}`:"";});
   tr.querySelector(".gpt").innerHTML=has||ta?`<b>${has?fa(tot):"—"}</b>${ta?`<br><small>عملکرد ${fa(ta)} <span class="hint">(${esc(ls)})</span></small>`:""}`:"";}
 $("#gpEndX").addEventListener("click",()=>{$("#gpEnd").value="";});
@@ -2707,7 +2715,8 @@ $("#gpPdf").addEventListener("click",()=>{if(!TG)return;const D=$("#gDate").valu
   document.body.classList.add("printing");const done=()=>{document.body.classList.remove("printing");$("#printArea").innerHTML="";window.removeEventListener("afterprint",done);};
   window.addEventListener("afterprint",done);setTimeout(()=>{window.print();setTimeout(()=>{if(document.body.classList.contains("printing"))done();},1500);},120);});
 $("#gpRows").addEventListener("input",e=>{const i=e.target.closest("[data-gps]");if(!i)return;const c=i.closest("tr").dataset.gp,sh=i.dataset.gps,p=TG.products.find(x=>x.code===c)||{};
-  gpSt(c).forEach(st=>{const el=$(`#plRows [data-pl="${st}|${c}|${sh}"]`);if(!el)return;el.value=i.value===""?"":String(gpUnit(st)==="بسته"?Math.round(+i.value/(p.pack||1)):+i.value);const b=el.closest(".stbox");if(b){if((TG.h3||[]).includes(st))plSt(st,"عدد");else tgSt(st);}});gpSum(c);});
+  gpApply(c);});
+$("#gpRows").addEventListener("change",e=>{const h=e.target.closest("[data-gph]");if(h)gpApply(h.dataset.gph);});
 const tgPct=(a,t)=>t?`${fa(Math.round(a/t*1000)/10)}٪`:'<span class="hint">—</span>';
 const tgDash='<span class="hint">—</span>';
 // محاسبه‌ی زنده با عددها و واحد واردشده (بدون ذخیره)
@@ -2741,7 +2750,7 @@ $("#gRows").addEventListener("change",e=>{const b=e.target.closest(".stbox");if(
 $("#plRows").addEventListener("input",e=>{const b=e.target.closest(".stbox");if(!b)return;const st=b.dataset.pst;if((TG.h3||[]).includes(st))plSt(st,"عدد");else tgSt(st);});
 $("#gPrev").onclick=()=>TG&&initTarget(TG.prev);$("#gNext").onclick=()=>TG&&initTarget(TG.next);
 $("#gDate").addEventListener("change",()=>initTarget($("#gDate").value));
-$("#gSave").onclick=async()=>{const st={},pt={},plans={};$$("#gRows [data-stv]").forEach(i=>st[i.dataset.stv]={v:i.value,u:$(`#gRows [data-stu="${i.dataset.stv}"]`).value});$$("#gRows [data-pt]").forEach(i=>pt[i.dataset.pt]=i.value);$$("#plRows [data-pl]").forEach(i=>plans[i.dataset.pl]=i.value);const planMeta={};$$("#gpRows [data-gpp]").forEach(i=>{const c=i.dataset.gpp,n=$(`#gpRows [data-gpn="${c}"]`);planMeta[c]={pr:i.value,note:n?n.value:"",from:($(`#gpRows [data-gpf="${c}"]`)||{}).value||"",to:($(`#gpRows [data-gpt="${c}"]`)||{}).value||""};});
+$("#gSave").onclick=async()=>{const st={},pt={},plans={};$$("#gRows [data-stv]").forEach(i=>st[i.dataset.stv]={v:i.value,u:$(`#gRows [data-stu="${i.dataset.stv}"]`).value});$$("#gRows [data-pt]").forEach(i=>pt[i.dataset.pt]=i.value);$$("#plRows [data-pl]").forEach(i=>plans[i.dataset.pl]=i.value);const planMeta={};$$("#gpRows [data-gpp]").forEach(i=>{const c=i.dataset.gpp,n=$(`#gpRows [data-gpn="${c}"]`);planMeta[c]={pr:i.value,note:n?n.value:"",from:($(`#gpRows [data-gpf="${c}"]`)||{}).value||"",to:($(`#gpRows [data-gpt="${c}"]`)||{}).value||"",hall:($(`#gpRows [data-gph="${c}"]`)||{}).value||""};});
   const r=await api("setTargets",{date:$("#gDate").value,st,pt,plans,planEnd:$("#gpEnd").value.trim(),planMeta});if(!r.ok)return msg("#gMsg",esc(r.error),"bad");await initTarget($("#gDate").value);msg("#gMsg","تارگت و برنامه‌ی "+esc($("#gDate").value)+" ذخیره شد.","ok");};
 $("#gCopy").onclick=async()=>{const r=await api("copyTargets",{date:$("#gDate").value});if(!r.ok)return msg("#gMsg",esc(r.error),"bad");await initTarget($("#gDate").value);msg("#gMsg","تارگت‌های روز قبل کپی و ذخیره شد.","ok");};
 
