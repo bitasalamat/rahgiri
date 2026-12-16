@@ -471,6 +471,22 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
         <div id="kxOut"></div>
       </div>
     </section>
+    <section id="v-doc" class="view" hidden>
+      <div class="card">
+        <h2>گزارش سند عملکرد</h2>
+        <p class="sub">محصول، بازه‌ی تاریخ ثبت و ایستگاه کاری را انتخاب کنید. برای هر نفر: شروع و پایان کار در این ایستگاه (از ساعت کار)، عملکرد ثبت‌شده و توقف‌ها. روی توقف بزنید تا ساعت‌هایش را ببینید.</p>
+        <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
+          <div class="f"><label for="pdCode">محصول<span class="req">*</span></label><select id="pdCode" data-search style="width:220px"></select></div>
+          <div class="f"><label for="pdF">از تاریخ<span class="req">*</span></label><input id="pdF" class="ltr mono" style="width:120px"></div>
+          <div class="f"><label for="pdT">تا تاریخ<span class="req">*</span></label><input id="pdT" class="ltr mono" style="width:120px"></div>
+          <div class="f"><label for="pdSt">ایستگاه کاری<span class="req">*</span></label><select id="pdSt" style="width:160px"></select></div>
+          <div class="f"><label for="pdLot">لات نامبر (اختیاری)</label><input id="pdLot" class="ltr mono" style="width:130px" placeholder="مثلاً IS261208"></div>
+          <button class="btn p" id="pdGo" type="button">نمایش</button>
+          <button class="btn" id="pdPrint" type="button" hidden>⎙ چاپ / PDF</button>
+        </div>
+        <div id="pdOut" style="margin-top:14px"></div>
+      </div>
+    </section>
     <section id="v-waste" class="view" hidden>
       <div class="card">
         <h2>ثبت ضایعات</h2>
@@ -805,8 +821,8 @@ window.Backend=(function(){
 const PWA=(()=>{try{return JSON.parse(localStorage.getItem("rahgiri-pwa")||"null");}catch(e){return null;}})();
 const BAKED=PWA&&PWA.data?PWA.data:{at:"",me:"",username:"",users:[],products:[],shifts:["صبح"]};
 const KEY="rahgiri-offline-"+(BAKED.username||"form");
-const PERMS=[["entry","ثبت تولید"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["log","لاگ فعالیت"],["set","تنظیمات"],["xlsx","دریافت اکسل"],["qc","QC و کاردکس کالا"],["waste","ضایعات"],["hr","آنالیز پرسنل"],["leave","ثبت مرخصی"],["mps","MPS برنامه‌ریزی تولید"]],PERM_KEYS=PERMS.map(x=>x[0]);
-const ROLES=["اپراتور","آمار","مدیر"],STATIONS=["مونتاژ","تست","QC","پیچش"];
+const PERMS=[["entry","ثبت تولید"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["log","لاگ فعالیت"],["set","تنظیمات"],["xlsx","دریافت اکسل"],["qc","QC و کاردکس کالا"],["waste","ضایعات"],["hr","آنالیز پرسنل"],["leave","ثبت مرخصی"],["mps","MPS برنامه‌ریزی تولید"],["att","ساعت کار"],["rework","دوباره‌کاری"],["ct","زمان‌سنجی"],["doc","گزارش سند عملکرد"]],PERM_KEYS=PERMS.map(x=>x[0]);
+const ROLES=["اپراتور","آمار","کارشناس","مدیر"],LOGIN_ROLES=["مدیر","آمار","کارشناس"],STATIONS=["مونتاژ","تست","QC","پیچش"];
 const p2=n=>String(n).padStart(2,"0");
 function g2j(gy,gm,gd){const g=[0,31,59,90,120,151,181,212,243,273,304,334];const gy2=gm>2?gy+1:gy;let days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+g[gm-1];let jy=-1595+33*Math.floor(days/12053);days%=12053;jy+=4*Math.floor(days/1461);days%=1461;if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365;}let jm,jd;if(days<186){jm=1+Math.floor(days/31);jd=1+days%31;}else{jm=7+Math.floor((days-186)/30);jd=1+(days-186)%30;}return[jy,jm,jd];}
 function j2g(jy,jm,jd){jy+=1595;let days=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:((jm-7)*30)+186);let gy=400*Math.floor(days/146097);days%=146097;if(days>36524){gy+=100*Math.floor(--days/36524);days%=36524;if(days>=365)days++;}gy+=4*Math.floor(days/1461);days%=1461;if(days>365){gy+=Math.floor((days-1)/365);days=(days-1)%365;}let gd=days+1;const sal=[31,(gy%4===0&&gy%100!==0)||gy%400===0?29:28,31,30,31,30,31,31,30,31,30,31];let gm=0;while(gm<12&&gd>sal[gm]){gd-=sal[gm];gm++;}return[gy,gm+1,gd];}
@@ -825,7 +841,7 @@ const stCanon=s=>{const t=String(s||"").trim(),k=stKey_(t);return BUILT_ST.find(
 const hasTest_=c=>{const L=pStations(c);return !L||L.includes("تست");};
 // «محدودیت سریال» محصول (تنظیمات): تیک‌دار = سریال پیچش اجباری و تکرارش محدود؛ بی‌تیک = اختیاری. خالی (محصول قدیمی) = مثل قبل: محصول بدون تست اختیاری
 const serReq_=c=>{const p=(DB.products||[]).find(x=>x.code===c);const v=p?String(p.ser||""):"";return v==="بله"?true:v==="خیر"?false:hasTest_(c);};
-const SERVER_VER="1405.09.24-a";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.25-a";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -856,7 +872,7 @@ const ok=o=>Object.assign({ok:true},o||{});
 // لاگ فعالیت: فقط اضافه می‌شود، هیچ‌وقت ویرایش یا حذف نمی‌شود
 let QUIET=false;
 function logEv(by,action,detail){if(QUIET)return;const id=(DB.events.length?DB.events[DB.events.length-1].id:0)+1;DB.events.push({id,t:nowJ(),by:by||"—",action,detail:detail||""});if(DB.events.length>20000)DB.events.splice(0,DB.events.length-20000);}
-const canLogin=u=>["مدیر","آمار"].includes(u.role);
+const canLogin=u=>LOGIN_ROLES.includes(u.role);
 // اطلاعات لازم برای ثبت بدون اینترنت (فرم آفلاین و اپ گوشی): محصولات، اپراتورها، شیفت‌ها — بدون هیچ رمزی
 function bakedFor(u){const ops=DB.users.filter(x=>active(x)&&x.role==="اپراتور").map(x=>({name:x.name,role:"اپراتور",shift:x.shift||"",pin:"",st:x.st||{},active:"بله"}));
   return{at:nowJ(),me:u.name,username:u.username||"",users:[{name:u.name,role:"آمار",username:u.username||"",pin:"",perms:["entry"],st:{},active:"بله"},...ops],products:DB.products.filter(realP),shifts:DB.shifts,rwReasons:DB.rwReasons,attPos:DB.attPos,shiftStart:DB.shiftStart,
@@ -867,7 +883,8 @@ const active=x=>String(x.active)!=="خیر";
 const me=()=>DB.users.find(u=>u.name===DB.session&&active(u))||null;
 function need(roles,fn){const u=me();if(!u)return err("ابتدا وارد سامانه شوید.",401);if(roles&&!roles.includes(u.role))return err("این بخش برای نقش شما فعال نیست.",403);return fn(u);}
 // دسترسی به هر تب را مدیر در تنظیمات برای هر کاربر تعیین می‌کند
-const permsOf=u=>u?(Array.isArray(u.perms)?u.perms:(u.role==="مدیر"?PERM_KEYS:["entry","trace","report"])):[];
+const permImply_=P=>{const S=new Set(P);if(S.has("entry")){S.add("att");S.add("rework");}if(S.has("report")||S.has("target"))S.add("ct");if(S.has("report"))S.add("doc");if(S.has("set")){S.add("mps");S.add("qc");S.add("waste");}if(S.has("hr"))S.add("leave");return PERM_KEYS.filter(k=>S.has(k));};
+const permsOf=u=>{if(!u)return[];if(!Array.isArray(u.perms))return u.role==="مدیر"?PERM_KEYS.slice():permImply_(["entry","trace","report"]);return (typeof meta_==="function"&&meta_().permV==="2")?u.perms:permImply_(u.perms);};
 // هر کدام از دسترسی‌ها کافی است (مثلاً تنظیمات یا QC)
 const KT=[["ورود (رسید انبار)",1,true],["برگشت از تولید",1,false],["خروج به تولید",-1,false],["مرجوعی به تامین‌کننده",-1,false],["اصلاح موجودی (+/−)",0,false]];
 const KUNITS=["عدد","بسته","کارتن","کیلوگرم","گرم","متر","رول","لیتر","ورق","جفت"],KGROUPS=["مواد اولیه","قطعه","بسته‌بندی","محصول","سایر"];
@@ -881,7 +898,7 @@ const stOf=u=>(u&&u.st)||{};
 const has=(u,s)=>Object.prototype.hasOwnProperty.call(stOf(u),s);
 // هر اپراتور فعال در هر ایستگاهی قابل انتخاب است؛ ایستگاه‌های تنظیمات فقط ترتیب فهرست و تارگت را تعیین می‌کنند
 const isUser=(n,s)=>DB.users.some(u=>u.name===n&&active(u)&&(u.role==="اپراتور"||has(u,s)));
-const admin=u=>["آمار","مدیر"].includes(u.role);
+const admin=u=>LOGIN_ROLES.includes(u.role);
 const SORD=Object.fromEntries(STATIONS.map((s,i)=>[s,i]));
 // ایستگاه‌های گزارش عملکرد: QC هر مرحله جدا حساب و نمایش داده می‌شود (جمع نمی‌شود)
 const RORD=new Proxy(Object.fromEntries(["مونتاژ","QC مونتاژ","تست","QC تست","پیچش","QC پیچش","QC","جت پرینتر","دوخت","کارتن‌گذاری"].map((s,i)=>[s,i])),{get:(o,k)=>k in o?o[k]:50});   // ایستگاه‌های تعریف‌شده‌ی محصولات بعد از همه
@@ -958,21 +975,21 @@ function attSummary(ev,now){let state="none",since="",station="",reason="",code=
     else if(e.type==="leave"){state="leave";since=e.at;leave=e.reason||"مرخصی روزانه";}});
   if(cur){if(now){cur.to="";cur.open=true;cur.min=Math.max(0,jMin(now)-jMin(cur.from));segs.push(cur);if(cur.kind==="work")byStation[cur.station]=(byStation[cur.station]||0)+cur.min;else byReason[cur.reason]=(byReason[cur.reason]||0)+cur.min;}else{cur.to="";cur.open=true;cur.min=0;segs.push(cur);}}
   const work=Object.values(byStation).reduce((a,b)=>a+b,0),stop=Object.values(byReason).reduce((a,b)=>a+b,0);return{code,state,since,station,reason,segs,byStation,byReason,work,stop,leave};}
-function actualsS(from,to,code,qs,basis){const m={};const Q=k=>!qs||qs.includes(k);const D=r=>basis==="prod"?r.date:recDay(r);const add=(date,st,name,sh,packs,per,rej,rc,pend)=>{if(!name||date<from||date>to||(code&&rc!==code))return;const k=date+"|"+st+"|"+name+"|"+sh;const o=m[k]||(m[k]={date,station:st,name,shift:sh,packs:0,pcs:0,rej:0,rejPcs:0,pend:0,pendPcs:0,by:{}});o.packs+=packs;o.pcs+=packs*per;o.rej+=rej||0;o.rejPcs+=(rej||0)*per;o.pend+=pend||0;o.pendPcs+=(pend||0)*per;const b=o.by[rc]||(o.by[rc]={packs:0,pcs:0});b.packs+=packs;b.pcs+=packs*per;};
-  DB.asm.forEach(r=>{const rj=r.result==="ریجکت",pd=r.result===PEND,per=perOf(r);add(D(r),"مونتاژ",r.asm,shiftOf(r,r.asm),rj||pd?0:r.packs,per,rj?r.packs:0,r.code,pd?r.packs:0);if(r.qc&&Q("asm"))add(D(r),"QC مونتاژ",r.qc,shiftOf(r,r.asm),pd?0:r.packs,per,rj?r.packs:0,r.code,pd?r.packs:0);});
-  DB.test.forEach(r=>{const d=D(r),per=perOf(r),sh=shiftOf(r,r.test),pd=r.result===PEND;add(d,"تست",r.test,sh,pd?0:r.packs,per,r.result==="ریجکت"?r.packs:0,r.code,pd?r.packs:0);if(Q("test"))add(d,"QC تست",r.qc,sh,pd?0:r.packs,per,r.result==="ریجکت"?r.packs:0,r.code,pd?r.packs:0);
+function actualsS(from,to,code,qs,basis,lot){const LT=lot?normLot(lot):"",OK=r=>!LT||normLot(r.lot)===LT;const m={};const Q=k=>!qs||qs.includes(k);const D=r=>basis==="prod"?r.date:recDay(r);const add=(date,st,name,sh,packs,per,rej,rc,pend)=>{if(!name||date<from||date>to||(code&&rc!==code))return;const k=date+"|"+st+"|"+name+"|"+sh;const o=m[k]||(m[k]={date,station:st,name,shift:sh,packs:0,pcs:0,rej:0,rejPcs:0,pend:0,pendPcs:0,by:{}});o.packs+=packs;o.pcs+=packs*per;o.rej+=rej||0;o.rejPcs+=(rej||0)*per;o.pend+=pend||0;o.pendPcs+=(pend||0)*per;const b=o.by[rc]||(o.by[rc]={packs:0,pcs:0});b.packs+=packs;b.pcs+=packs*per;};
+  DB.asm.forEach(r=>{if(!OK(r))return;const rj=r.result==="ریجکت",pd=r.result===PEND,per=perOf(r);add(D(r),"مونتاژ",r.asm,shiftOf(r,r.asm),rj||pd?0:r.packs,per,rj?r.packs:0,r.code,pd?r.packs:0);if(r.qc&&Q("asm"))add(D(r),"QC مونتاژ",r.qc,shiftOf(r,r.asm),pd?0:r.packs,per,rj?r.packs:0,r.code,pd?r.packs:0);});
+  DB.test.forEach(r=>{if(!OK(r))return;const d=D(r),per=perOf(r),sh=shiftOf(r,r.test),pd=r.result===PEND;add(d,"تست",r.test,sh,pd?0:r.packs,per,r.result==="ریجکت"?r.packs:0,r.code,pd?r.packs:0);if(Q("test"))add(d,"QC تست",r.qc,sh,pd?0:r.packs,per,r.result==="ریجکت"?r.packs:0,r.code,pd?r.packs:0);
     // ریجکت QC از عملکرد مونتاژکار همان لات کم می‌شود: در روز تولید و در شیفتی که مونتاژ شده
     if(r.result==="ریجکت"){const a=DB.asm.find(x=>x.lot===r.lot&&x.asm===r.asm);add(a?D(a):r.date,"مونتاژ",r.asm,a?shiftOf(a,r.asm):defShift(r.asm),-r.packs,per,r.packs,r.code);}});
-  DB.coil.forEach(r=>{const d=D(r),per=perOf(r),sh=shiftOf(r,r.coil),rj=r.result==="ریجکت",pd=r.result===PEND;
+  DB.coil.forEach(r=>{if(!OK(r))return;const d=D(r),per=perOf(r),sh=shiftOf(r,r.coil),rj=r.result==="ریجکت",pd=r.result===PEND;
     // ریجکت QC پیچش از عملکرد پیچش‌کار کم می‌شود؛ QC کار هم بابت بازرسی عملکرد می‌گیرد
     add(d,"پیچش",r.coil,sh,rj||pd?0:r.packs,per,rj?r.packs:0,r.code,pd?r.packs:0);if(r.qc&&Q("coil"))add(d,"QC پیچش",r.qc,sh,pd?0:r.packs,per,rj?r.packs:0,r.code,pd?r.packs:0);});
   // سالن ۳: عملکرد هر اپراتور جت پرینتر، دوخت و کارتن‌گذاری (به عدد)؛ ریجکت از عملکرد خودش کم می‌شود. ثبت‌های قدیمی کارتن‌گذاری بدون اپراتور فقط در عملکرد شیفت می‌آیند.
-  [["jet","جت پرینتر"],["sew","دوخت"],["carton","کارتن‌گذاری"]].forEach(([k,st])=>(DB[k]||[]).forEach(r=>{if(!r.op||!r.shift)return;const n=+r.packs||0,rj=r.result==="ریجکت",pd=r.result===PEND;add(D(r),st,r.op,r.shift,rj||pd?0:n,1,rj?n:0,r.code,pd?n:0);}));
+  [["jet","جت پرینتر"],["sew","دوخت"],["carton","کارتن‌گذاری"]].forEach(([k,st])=>(DB[k]||[]).forEach(r=>{if(!OK(r))return;if(!r.op||!r.shift)return;const n=+r.packs||0,rj=r.result==="ریجکت",pd=r.result===PEND;add(D(r),st,r.op,r.shift,rj||pd?0:n,1,rj?n:0,r.code,pd?n:0);}));
   // ایستگاه‌های تعریف‌شده‌ی هر محصول (مثل تیپ و پانچ): عملکرد اپراتور همان ایستگاه
-  (DB.gen||[]).forEach(r=>{if(!r.op||!r.station)return;const n=+r.packs||0,rj=r.result==="ریجکت",pd=r.result===PEND;add(D(r),stCanon(r.station),r.op,r.shift||defShift(r.op),rj||pd?0:n,perOf(r),rj?n:0,r.code,pd?n:0);});
+  (DB.gen||[]).forEach(r=>{if(!OK(r))return;if(!r.op||!r.station)return;const n=+r.packs||0,rj=r.result==="ریجکت",pd=r.result===PEND;add(D(r),stCanon(r.station),r.op,r.shift||defShift(r.op),rj||pd?0:n,perOf(r),rj?n:0,r.code,pd?n:0);});
   // دوباره‌کاری سالن ۲: از عملکرد فرد مقصر در روز تولید کم و به عملکرد انجام‌دهنده در روز دوباره‌کاری اضافه می‌شود
   const mk=(date,st,name,sh,f,v)=>{const o=m[date+"|"+st+"|"+name+"|"+sh];if(o)o[f]=(o[f]||0)+v;};
-  (DB.rework||[]).forEach(r=>{if(r.hall!=="2")return;const per=+r.per||1,n=+r.packs||0,fsh=r.fshift||defShift(r.fp);add(r.fday,r.fst,r.fp,fsh,-n,per,0,r.code);mk(r.fday,r.fst,r.fp,fsh,"rw",n*per);
+  (DB.rework||[]).forEach(r=>{if(!OK(r))return;if(r.hall!=="2")return;const per=+r.per||1,n=+r.packs||0,fsh=r.fshift||defShift(r.fp);add(r.fday,r.fst,r.fp,fsh,-n,per,0,r.code);mk(r.fday,r.fst,r.fp,fsh,"rw",n*per);
     if(r.dp&&r.dst){add(r.day,r.dst,r.dp,r.shift,n,per,0,r.code);mk(r.day,r.dst,r.dp,r.shift,"rwd",n*per);}});return m;}
 // تارگت هر نفر به تفکیک ایستگاه و محصول: تارگت همان محصول، وگرنه تارگت «همه‌ی محصولات» ایستگاه
 // لات نامبر باید با کد همان محصول شروع شود (میکروست ← MIS…، ست سرم ← IS…). بلندترین کد منطبق حساب می‌شود.
@@ -1013,7 +1030,7 @@ function actuals(from,to,code,qs,basis){const m={};Object.values(actualsS(from,t
 const mainShift=(a,n)=>{if(a&&Object.keys(a.sh).length)return Object.entries(a.sh).sort((x,y)=>y[1]-x[1])[0][0];return defShift(n);};
 
 const H={
-  meta(){const u=me();return ok({serOpt:DB.products.filter(p=>realP(p)&&!serReq_(p.code)).map(p=>p.code),noTest:DB.products.filter(p=>realP(p)&&!hasTest_(p.code)).map(p=>p.code),stHall:DB.workStHall,genSt:Object.fromEntries(DB.products.filter(realP).map(p=>[p.code,(pStations(p.code)||[]).filter(x=>!OWN_ST.includes(x))]).filter(x=>x[1].length)),ver:SERVER_VER,prodDay:prodDay(),rwReasons:DB.rwReasons,wdDays:[0,1,2,3,4,5,6,7].map(i=>addDays(prodDay(),-i)),serverUrl:typeof SERVER_URL_==="function"?SERVER_URL_():"",pwaUrl:typeof PWA_URL==="string"?PWA_URL:"",today:today(),weekday:weekday(today()),user:u?{name:u.name,role:u.role,st:ustations(u),shift:u.shift||"",perms:permsOf(u)}:null,perms:PERMS,roles:ROLES,stations:STATIONS,
+  meta(){const u=me();return ok({pSt:Object.fromEntries(DB.products.filter(realP).map(p=>[p.code,pStations(p.code)||ATT_ST.slice()])),serOpt:DB.products.filter(p=>realP(p)&&!serReq_(p.code)).map(p=>p.code),noTest:DB.products.filter(p=>realP(p)&&!hasTest_(p.code)).map(p=>p.code),stHall:DB.workStHall,genSt:Object.fromEntries(DB.products.filter(realP).map(p=>[p.code,(pStations(p.code)||[]).filter(x=>!OWN_ST.includes(x))]).filter(x=>x[1].length)),ver:SERVER_VER,prodDay:prodDay(),rwReasons:DB.rwReasons,wdDays:[0,1,2,3,4,5,6,7].map(i=>addDays(prodDay(),-i)),serverUrl:typeof SERVER_URL_==="function"?SERVER_URL_():"",pwaUrl:typeof PWA_URL==="string"?PWA_URL:"",today:today(),weekday:weekday(today()),user:u?{name:u.name,role:u.role,st:ustations(u),shift:u.shift||"",perms:permsOf(u)}:null,perms:PERMS,roles:ROLES,stations:STATIONS,
     users:DB.users.filter(x=>active(x)&&canLogin(x)).map(x=>x.name),people:Object.fromEntries(STATIONS.map(s=>[s,DB.users.filter(x=>has(x,s)&&active(x)).map(x=>x.name)])),ops:DB.users.filter(x=>active(x)&&x.role==="اپراتور").map(x=>x.name),
     products:DB.products.filter(realP),shifts:DB.shifts,shiftOf:Object.fromEntries(DB.users.filter(u=>u.shift).map(u=>[u.name,u.shift]))});},
   login(d){try{autoRotate();}catch(e){}const un=String(d.username||"").trim().toLowerCase();const u=DB.users.find(x=>active(x)&&canLogin(x)&&String(x.username||"").toLowerCase()===un);if(!u||(!u.pin||String(u.pin)!==String(d.pin||""))){logEv(u?u.name:(un||"—"),"ورود ناموفق",u?"رمز اشتباه":`نام کاربری «${un}» پیدا نشد`);save();return err("نام یا رمز درست نیست.",401);}DB.session=u.name;logEv(u.name,"ورود","");save();return ok();},
@@ -1132,10 +1149,10 @@ const H={
     logEv(u.name,"بررسی QC",`${QCN[k]} · لات ${r.lot}${r.serial?" · سریال "+r.serial:""} · ${bperson(k,r)||"—"} · ثبت ${r.t} · تایید ${okN} و ریجکت ${rjN} ${unit}${rjN?" · علت: "+reason:""}${note?" · "+note:""}`);save();return ok({okN,rjN});});},
   // ---------- ساعت کار نفرات ----------
   // هر رویداد: شروع / جابه‌جایی (ایستگاه) / توقف (علت) / ادامه / پایان / مرخصی روزانه. روز کاری از ساعت رویداد (۶ صبح تا ۶ صبح).
-  attBoard(d){return needP("entry",u=>{const day=normDate(d.day)||prodDay();const ops=DB.users.filter(x=>active(x)&&x.role==="اپراتور"&&!(has(x,"QC")&&ustations(x).length===1));   // نفراتی که فقط پوزیشن QC دارند ساعت کار ندارند
+  attBoard(d){return needAny_(["att","entry"],u=>{const day=normDate(d.day)||prodDay();const ops=DB.users.filter(x=>active(x)&&x.role==="اپراتور"&&!(has(x,"QC")&&ustations(x).length===1));   // نفراتی که فقط پوزیشن QC دارند ساعت کار ندارند
     const E=ATTL().filter(e=>e.day===day);const now=nowJ(),live=day===prodDay();
     return ok({day,live,now,shifts:DB.shifts,stations:attStations(),products:DB.products.filter(realP).map(p=>({code:p.code,name:p.name,st:pStations(p.code)||[]})),defSt:ATT_ST,pos:DB.attPos,shiftStart:DB.shiftStart,reasons:ATT_RS,rows:ops.map(o=>{const ev=E.filter(e=>e.name===o.name).sort(attSort);const s=attSummary(ev,live?now:null);return{name:o.name,shift:o.shift||"",state:s.state,since:s.since,station:s.station,code:s.code,reason:s.reason,work:s.work,stop:s.stop,events:ev};})});});},
-  attEvent(d){return needP("entry",u=>{const names=(Array.isArray(d.names)?d.names:[d.name]).map(x=>String(x||"").trim()).filter(Boolean);if(!names.length)return err("نفر را انتخاب کنید.");
+  attEvent(d){return needAny_(["att","entry"],u=>{const names=(Array.isArray(d.names)?d.names:[d.name]).map(x=>String(x||"").trim()).filter(Boolean);if(!names.length)return err("نفر را انتخاب کنید.");
     const type=String(d.type||"");if(!ATT_T[type])return err("نوع رویداد معتبر نیست.");const now=nowJ();let at=now;
     if(d.time){const m=String(d.time).match(/^(\d{1,2}):(\d{2})$/);if(!m||+m[1]>23||+m[2]>59)return err("ساعت را به شکل ۰۷:۳۰ بنویسید.");const hh=p2(+m[1])+":"+m[2];
       // ساعت دستی: امروزِ تقویمی، و اگر از الان جلوتر بود یعنی دیروز (مثلاً ساعت ۲۳ شیفت شب)
@@ -1152,11 +1169,11 @@ const H={
       const ids=ATTL().map(e=>+e.id||0);DB.att.push({oid:newOid(),id:(ids.length?Math.max(...ids):0)+1,t:now,at:at1,day:day1,shift:o.shift||"",name:n,type,station:(type==="start"||type==="move")?st:(type==="stop"?(attSummary(ev,null).station||""):""),reason:type==="stop"?rs:(type==="leave"?(rs||"مرخصی روزانه"):""),by:u.name,code:type==="stop"?(attSummary(ev,null).code||""):cd});done.push(n);});
     if(d.time&&done.length)logEv(u.name,"ساعت کار با ساعت دستی",`${ATT_T[type]}${st?" · "+st:""}${cd?" · "+cd:""}${rs?" · "+rs:""} · ساعت ${at} · ${done.join("، ")}`);
     save();return ok({done,bad,at,fromShift:type==="start"&&!d.time});});},
-  attDel(d){return needP("entry",u=>{const i=DB.att.findIndex(e=>e.id===+d.id);if(i<0)return err(ATTL().some(e=>e.id===+d.id)?"این رویداد قبلاً در سامانه ثبت شده؛ حذفش فقط از سامانه (کامپیوتر) ممکن است.":"رویداد پیدا نشد.");const e=DB.att[i];if(!isMgr(u)&&e.by!==u.name)return err("فقط رویدادهای ثبت خودتان را می‌توانید حذف کنید.",403);
+  attDel(d){return needAny_(["att","entry"],u=>{const i=DB.att.findIndex(e=>e.id===+d.id);if(i<0)return err(ATTL().some(e=>e.id===+d.id)?"این رویداد قبلاً در سامانه ثبت شده؛ حذفش فقط از سامانه (کامپیوتر) ممکن است.":"رویداد پیدا نشد.");const e=DB.att[i];if(!isMgr(u)&&e.by!==u.name)return err("فقط رویدادهای ثبت خودتان را می‌توانید حذف کنید.",403);
     const later=ATTL().some(x=>x.day===e.day&&x.name===e.name&&x.at>e.at);if(later&&!d.force)return err("بعد از این رویداد، رویداد دیگری برای همین نفر ثبت شده؛ اول آخرین رویداد را حذف کنید.");
     DB.att.splice(i,1);logEv(u.name,"حذف ساعت کار",`${e.name} · ${ATT_T[e.type]}${e.station?" · "+e.station:""}${e.reason?" · "+e.reason:""} · ${e.at} · ثبت اصلی: ${e.by}`);save();return ok({});});},
   // اصلاح یک رویداد: ساعت، و بسته به نوع، ایستگاه و محصول (شروع/جابه‌جایی) یا علت (توقف/مرخصی). ترتیب رویدادهای همان نفر نباید به هم بخورد
-  attEdit(d){return needP("entry",u=>{const e=DB.att.find(x=>x.id===+d.id);if(!e)return err(ATTL().some(x=>x.id===+d.id)?"این رویداد قبلاً در سامانه ثبت شده؛ اصلاحش فقط از سامانه (کامپیوتر) ممکن است.":"رویداد پیدا نشد.");if(!isMgr(u)&&e.by!==u.name)return err("فقط رویدادهای ثبت خودتان را می‌توانید اصلاح کنید.",403);
+  attEdit(d){return needAny_(["att","entry"],u=>{const e=DB.att.find(x=>x.id===+d.id);if(!e)return err(ATTL().some(x=>x.id===+d.id)?"این رویداد قبلاً در سامانه ثبت شده؛ اصلاحش فقط از سامانه (کامپیوتر) ممکن است.":"رویداد پیدا نشد.");if(!isMgr(u)&&e.by!==u.name)return err("فقط رویدادهای ثبت خودتان را می‌توانید اصلاح کنید.",403);
     const ch={};let at=e.at;
     if(d.time!==undefined&&String(d.time).trim()!==""){const m=String(d.time).trim().match(/^(\d{1,2}):(\d{2})$/);if(!m||+m[1]>23||+m[2]>59)return err("ساعت را به شکل ۰۷:۳۰ بنویسید.");
       at=(+m[1]<6?addDays(e.day,1):e.day)+" "+p2(+m[1])+":"+m[2];if(at>nowJ())return err("ساعت نمی‌تواند بعد از الان باشد.");
@@ -1169,7 +1186,7 @@ const H={
     const F={at:"ساعت",station:"ایستگاه",code:"محصول",reason:"علت"},sh=(k,v)=>k==="at"?String(v).slice(11):(v||"—");
     logEv(u.name,"اصلاح ساعت کار",`${e.name} · ${ATT_T[e.type]} ${e.at.slice(11)} · `+Object.keys(ch).map(k=>`${F[k]}: ${sh(k,e[k])} ← ${sh(k,ch[k])}`).join(" · ")+` · ثبت اصلی: ${e.by}`);save();return ok({});});},
   // ثبت یک‌جای چند ایستگاه یک نفر در یک شیفت (برای وقتی که لحظه‌ای ثبت نشده): هر ردیف = ایستگاه + از ساعت + تا ساعت
-  attSegs(d){return needP("entry",u=>{const n=String(d.name||"").trim(),o=DB.users.find(x=>x.name===n&&active(x));if(!o)return err("نفر را انتخاب کنید.");
+  attSegs(d){return needAny_(["att","entry"],u=>{const n=String(d.name||"").trim(),o=DB.users.find(x=>x.name===n&&active(x));if(!o)return err("نفر را انتخاب کنید.");
     const pd=prodDay(),day=normDate(d.day)||pd,mg=isMgr(u);if(day>pd)return err("روز آینده را نمی‌شود ثبت کرد.");if(day<addDays(pd,mg?-7:-1))return err(mg?"فقط تا ۷ روز کاری قبل.":"فقط امروز و دیروز (روز کاری).");
     const S=(Array.isArray(d.segs)?d.segs:[]).filter(x=>x&&(x.station||x.from||x.to));if(!S.length)return err("حداقل یک ایستگاه وارد کنید.");
     const T=v=>{const m=String(v||"").trim().match(/^(\d{1,2}):(\d{2})$/);if(!m||+m[1]>23||+m[2]>59)return null;return(+m[1]<6?addDays(day,1):day)+" "+p2(+m[1])+":"+m[2];};   // قبل از ساعت ۶ یعنی بامداد همان روز کاری
@@ -1202,7 +1219,7 @@ const H={
   // ---------- زمان‌سنجی و بالانس آنلاین خط ----------
   ctGet(){const u0=me();return needP(u0&&permsOf(u0).includes("target")?"target":"report",u=>{const DEF=["مونتاژ","تست","پیچش","جت پرینتر","دوخت","کارتن‌گذاری"];
     return ok({ct:DB.ctimes,canEdit:permsOf(u).includes("target"),products:DB.products.filter(active).map(p=>({trial:isTrial(p),code:p.code,name:p.name,st:(pStations(p.code)||DEF).filter(x=>x!=="QC"),own:!!pStations(p.code)}))});});},
-  ctSave(d){return needP("target",u=>{const o={},old=DB.ctimes;for(const[k,v]of Object.entries(d.ct||{})){const t=String(v??"").trim();if(t==="")continue;const n=Number(t);const[st,c]=k.split("|");
+  ctSave(d){return needAny_(["ct","target"],u=>{const o={},old=DB.ctimes;for(const[k,v]of Object.entries(d.ct||{})){const t=String(v??"").trim();if(t==="")continue;const n=Number(t);const[st,c]=k.split("|");
       if(!(n>0)||n>36000)return err(`زمان ${st} برای ${(prod(c)||{}).name||c} باید عددی بزرگ‌تر از صفر (ثانیه) باشد.`);o[k]=Math.round(n*10)/10;}
     const ch=[...new Set([...Object.keys(old),...Object.keys(o)])].filter(k=>old[k]!==o[k]).map(k=>`${k.replace("|"," / ")}: ${old[k]??"—"} ← ${o[k]??"—"}`);DB.ctimes=o;if(ch.length)logEv(u.name,"زمان‌سنجی",ch.join(" · "));save();return ok({n:Object.keys(o).length});});},
   // هر نفر در هر ایستگاه/محصول: زمان کار (از ساعت کار) در برابر زمانِ «کسب‌شده» = تولید × زمان استاندارد → چقدر جلو یا عقب است
@@ -1229,13 +1246,13 @@ const H={
     return ok({from:f,to:t,rows:out,products:Object.fromEntries(DB.products.map(p=>[p.code,p.name]))});});},
   // ---------- دوباره‌کاری ----------
   // پیشنهاد فرد مقصر: کسانی که در آن ایستگاه روی این لات کار کرده‌اند (با سریال، دقیقاً همان نفر) و روز کاری‌شان
-  reworkFind(d){return needP("entry",u=>{const st=String(d.st||""),k=RWK[st];if(!k)return err("ایستگاه معتبر نیست.");const lot=normLot(d.lot);if(!lot)return ok({cands:[]});const ser=serKey(d.serial||"");
+  reworkFind(d){return needAny_(["rework","entry"],u=>{const st=String(d.st||""),k=RWK[st];if(!k)return err("ایستگاه معتبر نیست.");const lot=normLot(d.lot);if(!lot)return ok({cands:[]});const ser=serKey(d.serial||"");
     let R=DB[k].filter(r=>r.lot===lot),exact=false;
     if(ser){if(k==="coil"||k==="sew"){const S=R.filter(r=>serKey(r.serial)===ser);if(S.length){R=S;exact=true;}}
       else if(k==="asm"||k==="test"){const c=DB.coil.find(r=>r.lot===lot&&serKey(r.serial)===ser);if(c){const nm=k==="asm"?c.asm:c.test;const S=R.filter(r=>bperson(k,r)===nm);if(S.length){R=S;exact=true;}}}}
     const m={};R.forEach(r=>{const name=bperson(k,r);if(!name)return;const day=recDay(r),key=name+"|"+day;const o=m[key]||(m[key]={name,day,shift:r.shift||"",n:0});o.n++;});
     const i0=lotInfo(lot)||{},p=prod(i0.code);return ok({cands:Object.values(m).sort((a,b)=>a.day<b.day?1:a.day>b.day?-1:b.n-a.n),exact,code:p?p.code:"",pack:p?(+p.pack||0):0});});},
-  addRework(d){return needP("entry",u=>{const hall=String(d.hall)==="3"?"3":"2",ST=RWH[hall];
+  addRework(d){return needAny_(["rework","entry"],u=>{const hall=String(d.hall)==="3"?"3":"2",ST=RWH[hall];
     const e=check(d,[["shift","شیفت"],["code","محصول"],["lot","لات نامبر"],["fst","ایستگاه مقصر"],["fp","فرد مقصر"],["fday","روز کاری مقصر","date"],["packs",hall==="2"?"تعداد بسته":"تعداد","int"],["reason","علت"]]);if(e)return e;
     if(!DB.shifts.includes(d.shift))return err("شیفت معتبر نیست.");const p=prod(d.code);if(!p)return err("محصول معتبر نیست.");
     if(hall==="2"){const le=lotCodeErr(p,d.lot);if(le)return err(le);}
@@ -1250,12 +1267,12 @@ const H={
   // روزهایی از یک ماه که ثبت تولید دارند (برای نقطه‌های تقویم)
   dataDays(d){const u=me();if(!u)return err("ابتدا وارد شوید.",401);const ym=String(d.month||"").slice(0,7);const S=new Set();RK.forEach(k=>DB[k].forEach(r=>{const x=recDay(r);if(x.startsWith(ym))S.add(x);}));return ok({days:[...S]});},
   // خلاصه‌ی دوباره‌کاری: چه محصولی، به چه علتی، چه مقدار (بر اساس روز دوباره‌کاری)
-  reworkSummary(d){return needP("entry",u=>{let f=normDate(d.from)||addDays(prodDay(),-29),t=normDate(d.to)||prodDay();if(f>t)[f,t]=[t,f];const hall=String(d.hall||"");
+  reworkSummary(d){return needAny_(["rework","entry"],u=>{let f=normDate(d.from)||addDays(prodDay(),-29),t=normDate(d.to)||prodDay();if(f>t)[f,t]=[t,f];const hall=String(d.hall||"");
     const R=(DB.rework||[]).filter(r=>r.day>=f&&r.day<=t&&(!hall||r.hall===hall));const m={},P={},C={},O={};
     R.forEach(r=>{const pr=r.product||r.code,rs=r.reason+(r.reason==="سایر"&&r.note?" ("+r.note+")":"");const k=pr+"|"+rs;const o=m[k]||(m[k]={product:pr,reason:rs,n:0,pcs:0});o.n++;o.pcs+=+r.pcs||0;P[pr]=(P[pr]||0)+(+r.pcs||0);C[rs]=(C[rs]||0)+(+r.pcs||0);const ok_=r.fp+"|"+r.fst;const q=O[ok_]||(O[ok_]={name:r.fp,station:r.fst,n:0,pcs:0,rs:{}});q.n++;q.pcs+=+r.pcs||0;q.rs[rs]=(q.rs[rs]||0)+1;});
     return ok({from:f,to:t,cells:Object.values(m),products:Object.entries(P).sort((a,b)=>b[1]-a[1]).map(x=>({name:x[0],pcs:x[1]})),reasons:Object.entries(C).sort((a,b)=>b[1]-a[1]).map(x=>({name:x[0],pcs:x[1]})),ops:Object.values(O).sort((a,b)=>b.pcs-a.pcs).map(o=>Object.assign(o,{top:Object.entries(o.rs).sort((a,b)=>b[1]-a[1])[0][0]})),total:R.reduce((a,r)=>a+(+r.pcs||0),0),count:R.length});});},
-  reworkList(d){return needP("entry",u=>{const day=normDate(d.day)||prodDay();return ok({day,rows:(DB.rework||[]).filter(r=>r.day===day&&mine(u,r)).sort((a,b)=>a.t<b.t?1:-1),all:isMgr(u)});});},
-  delRework(d){return needP("entry",u=>{const i=(DB.rework||[]).findIndex(r=>r.id===+d.id);if(i<0)return err("ثبت پیدا نشد.");const r=DB.rework[i];if(!mine(u,r))return err("فقط ثبت‌های خودتان را می‌توانید حذف کنید.",403);
+  reworkList(d){return needAny_(["rework","entry"],u=>{const day=normDate(d.day)||prodDay();return ok({day,rows:(DB.rework||[]).filter(r=>r.day===day&&mine(u,r)).sort((a,b)=>a.t<b.t?1:-1),all:isMgr(u)});});},
+  delRework(d){return needAny_(["rework","entry"],u=>{const i=(DB.rework||[]).findIndex(r=>r.id===+d.id);if(i<0)return err("ثبت پیدا نشد.");const r=DB.rework[i];if(!mine(u,r))return err("فقط ثبت‌های خودتان را می‌توانید حذف کنید.",403);
     DB.rework.splice(i,1);logEv(u.name,"حذف دوباره‌کاری",`لات ${r.lot} · ${r.pcs} عدد · مقصر ${r.fp} (${r.fst}) · ثبت اصلی: ${r.by} در ${r.t}`);save();return ok({});});},
   reworkReport(d){return needP("report",u=>{let f=normDate(d.from)||prodDay(),t=normDate(d.to)||f;if(f>t)[f,t]=[t,f];const m={};const B=(name,st)=>m[name+"|"+st]||(m[name+"|"+st]={name,station:st,fn:0,fpcs:0,dn:0,dpcs:0,rs:{}});
     const inR=x=>x>=f&&x<=t;const rows=(DB.rework||[]).filter(r=>inR(r.fday)||inR(r.day));
@@ -1480,6 +1497,21 @@ const H={
     DB.stTargets[date]=stT;
     logEv(me().name,"ذخیره‌ی تارگت",`روز ${date}${Object.keys(stT).length?" · تارگت ایستگاه: "+Object.entries(stT).map(([s,o])=>s+" "+o.v+" "+o.u).join("، "):""} · ${ch.length?ch.length+" تغییر: "+ch.slice(0,12).join(" | ")+(ch.length>12?" …":""):"بدون تغییر عدد"}`);save();return ok();});},
   copyTargets(d){return needP("target",()=>{const date=normDate(d.date);TDreset();const pd=TD(addDays(date,-1));const prev=DB.targets[pd]||{},prevS=DB.stTargets[pd]||{};if(!Object.keys(prev).length&&!Object.keys(prevS).length&&!Object.keys(PT(pd)).length&&!Object.keys(PL(pd)).length)return err("برای روز قبل تارگتی ثبت نشده.");DB.targets[date]=Object.assign({},prev);DB.stTargets[date]=Object.assign({},DB.stTargets[pd]||{});DB.pTargets[date]=Object.assign({},PT(pd));DB.plans[date]=Object.assign({},PL(pd));logEv(me().name,"کپی تارگت",`از ${pd} به ${date}`);save();return ok();});},
+  perfDoc(d){return needP("doc",()=>{const code=String(d.code||"").trim(),p=prod(code);if(!p||!realP(p))return err("محصول را انتخاب کنید.");
+    const from=normDate(d.from),to=normDate(d.to)||from;if(!from)return err("تاریخ را انتخاب کنید.");if(to<from)return err("«تا تاریخ» قبل از «از تاریخ» است.");
+    const st=stCanon(String(d.station||"").trim());if(!st)return err("ایستگاه کاری را انتخاب کنید.");const LT=d.lot?normLot(d.lot):"";
+    const isQC=st==="QC",K=stKey_(st),mSt=x=>isQC?/^QC/.test(String(x||"")):stKey_(stCanon(String(x||"")))===K;
+    const rows={},R=(day,name)=>rows[day+"|"+name]||(rows[day+"|"+name]={day,name,shift:"",start:"",end:"",open:false,work:0,qty:0,rej:0,pend:0,stops:[],stopMin:0,att:false});
+    Object.values(actualsS(from,to,code,null,"reg",LT)).forEach(o=>{if(!mSt(o.station))return;const r=R(o.date,o.name);r.shift=r.shift||o.shift;r.qty+=o.pcs;r.rej+=o.rejPcs;r.pend+=o.pendPcs;});
+    const pd=prodDay(),now=nowJ(),G={};DB.att.forEach(e=>{if(!e.day||e.day<from||e.day>to||!e.name)return;(G[e.day+"|"+e.name]||(G[e.day+"|"+e.name]=[])).push(e);});
+    Object.entries(G).forEach(([k,ev])=>{ev.sort(attSort);const[day,name]=k.split("|"),S=attSummary(ev,day===pd?now:""),sg=S.segs.filter(g=>String(g.code||"")===code&&mSt(g.station));
+      const W=sg.filter(g=>g.kind==="work");if(!W.length)return;const r=R(day,name);r.att=true;r.shift=r.shift||(ev.find(e=>e.shift)||{}).shift||"";
+      W.forEach(g=>{if(!r.start||g.from<r.start)r.start=g.from;if(g.open)r.open=true;else if(!r.end||g.to>r.end)r.end=g.to;r.work+=g.min;});if(r.open)r.end="";
+      sg.filter(g=>g.kind==="stop").forEach(g=>{r.stops.push({from:g.from,to:g.to||"",open:!!g.open,min:g.min,reason:g.reason||""});r.stopMin+=g.min;});});
+    let L=Object.values(rows);if(LT)L=L.filter(r=>r.qty||r.rej||r.pend);
+    L.sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:(a.start||"99")<(b.start||"99")?-1:(a.start||"99")>(b.start||"99")?1:a.name.localeCompare(b.name,"fa"));
+    const T=L.reduce((t,r)=>{t.qty+=r.qty;t.rej+=r.rej;t.pend+=r.pend;t.work+=r.work;t.stop+=r.stopMin;return t;},{qty:0,rej:0,pend:0,work:0,stop:0});
+    return ok({product:p.name,code,station:st,from,to,lot:LT,rows:L,total:T});});},
   report(d){return needP("report",()=>{let f=normDate(d.from)||prodDay(),t=normDate(d.to)||prodDay();if(f>t)[f,t]=[t,f];
     // فیلتر محصول: فقط عملکرد همان محصول؛ تارگت‌ها به تفکیک محصول نیستند، پس با فیلتر محصول تارگت/انحراف حساب نمی‌شود
     const code=prod(String(d.product||""))?String(d.product):"";
@@ -1582,7 +1614,7 @@ const H={
     const shifts=[...new Set(String(d.shifts||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean))];if(!shifts.length)return err("حداقل یک شیفت تعریف کنید.");
     const seenU=new Set(),users=[];for(const x of d.users){const name=String(x.name||"").trim();if(!name)continue;if(seenU.has(name))return err(`نام «${name}» تکراری است.`);if(!ROLES.includes(x.role))return err(`نقش «${name}» را انتخاب کنید.`);
       const st={};for(const[k,v]of Object.entries(x.st||{})){if(!STATIONS.includes(k))continue;const t=String(v??"").trim();if(t!==""&&!(Number(t)>=0))return err(`تارگت «${name}» در ${k} باید عدد باشد.`);st[k]=t;}
-      const login=["مدیر","آمار"].includes(x.role);const un=String(x.username||"").trim().toLowerCase();let oldPin="";
+      const login=LOGIN_ROLES.includes(x.role);const un=String(x.username||"").trim().toLowerCase();let oldPin="";
       if(login){if(!/^[a-z0-9._-]{3,}$/.test(un))return err(`نام کاربری «${name}» باید حداقل ۳ حرف انگلیسی/عدد باشد.`);if(users.some(y=>y.username===un))return err(`نام کاربری «${un}» تکراری است.`);
         const oldU=DB.users.find(y=>y.pin&&((y.username&&y.username===un)||y.name===name));oldPin=oldU?oldU.pin:"";
         if(x.pin?String(x.pin).length<4:!oldPin)return err(x.pin?`رمز عبور «${name}» باید حداقل ۴ کاراکتر باشد.`:`برای «${name}» رمز عبور بگذارید.`);}
@@ -1626,12 +1658,12 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.24-a";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.25-a";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
 function msg(el,text,kind){$(el).innerHTML=text?`<div class="msg ${kind||"ok"}">${text}</div>`:"";}
-const isAdmin=()=>ME&&["آمار","مدیر"].includes(ME.role);
+const isAdmin=()=>ME&&["آمار","کارشناس","مدیر"].includes(ME.role);
 
 async function boot(){META=await api("meta");ME=META.user;ME?showApp():showLogin();}
 function showLogin(){verCheck();$("#appView").hidden=true;$("#loginView").hidden=false;$("#lPin").value="";setTimeout(()=>$("#lUser").focus(),0);}
@@ -1641,16 +1673,16 @@ $("#lPin").addEventListener("keydown",e=>{if(e.key==="Enter")$("#lGo").click();}
 // خروج: هر چه از کاربر قبلی روی صفحه مانده پاک می‌شود
 $("#logout").onclick=async()=>{await api("logout");["#recent","#qOut","#rOut","#lgRows","#gRows","#lRows","#uRows","#pRows"].forEach(x=>{const e=$(x);if(e)e.innerHTML="";});$$("[id$=_msg]").forEach(x=>x.innerHTML="");current="entry";boot();};
 
-const TABS=[["entry","ثبت تولید"],["att","ساعت کار"],["lv","ثبت مرخصی"],["mps","MPS"],["hr","آنالیز پرسنل"],["rework","دوباره‌کاری"],["qck","QC و کاردکس"],["waste","ضایعات"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["target","تارگت روزانه"],["ct","زمان‌سنجی"],["log","لاگ فعالیت"],["set","تنظیمات"]];
+const TABS=[["entry","ثبت تولید"],["att","ساعت کار"],["lv","ثبت مرخصی"],["mps","MPS"],["hr","آنالیز پرسنل"],["rework","دوباره‌کاری"],["qck","QC و کاردکس"],["waste","ضایعات"],["trace","رهگیری لات"],["report","گزارش عملکرد"],["doc","گزارش سند عملکرد"],["target","تارگت روزانه"],["ct","زمان‌سنجی"],["log","لاگ فعالیت"],["set","تنظیمات"]];
 const can=p=>!!ME&&ME.perms.includes(p);
 const ONLINE=!!document.getElementById("cOff");   // اپ گوشی: بخش بررسی QC ندارد؛ ساعت کار و دوباره‌کاری روی خود گوشی ثبت و بعد ارسال می‌شوند
 let current="entry";
 function showApp(){verCheck();setTimeout(()=>{if(typeof offResume==="function")offResume();},300);$("#loginView").hidden=true;$("#appView").hidden=false;$("#whoName").textContent=`${ME.name} · ${ME.role}`;
-  const mine=TABS.filter(t=>t[0]==="rework"||t[0]==="att"?can("entry"):t[0]==="ct"?((can("report")||can("target"))&&ONLINE):t[0]==="hr"?(can("hr")&&ONLINE):t[0]==="lv"?((can("leave")||can("hr"))&&ONLINE):t[0]==="mps"?((can("mps")||can("set"))&&ONLINE):t[0]==="qck"?((can("qc")||can("set"))&&ONLINE):t[0]==="waste"?((can("waste")||can("set"))&&ONLINE):can(t[0]));if(!mine.length){$("#tabs").innerHTML="";$$(".view").forEach(x=>x.hidden=true);return;}$("#tabs").innerHTML=mine.map(t=>`<button class="tab" role="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
+  const TP={lv:"leave",qck:"qc"},ONL=["ct","hr","lv","mps","qck","waste","doc"];const mine=TABS.filter(t=>can(TP[t[0]]||t[0])&&(!ONL.includes(t[0])||ONLINE));if(!mine.length){$("#tabs").innerHTML="";$$(".view").forEach(x=>x.hidden=true);return;}$("#tabs").innerHTML=mine.map(t=>`<button class="tab" role="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
   $("#xlsx").hidden=false;if(!mine.some(t=>t[0]===current))current="entry";open(current);}
 $("#xlsx").onclick=exportXlsx;
 $("#tabs").onclick=e=>{const b=e.target.closest(".tab");if(b)open(b.dataset.v);};
-function open(v){current=v;$$(".view").forEach(x=>x.hidden=x.id!=="v-"+v);$$(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));({entry:initEntry,att:initAtt,rework:initRework,trace:()=>($("#trBal").hidden?$("#q"):$("#bq")).focus(),report:initReport,target:initTarget,ct:initCt,hr:initHr,lv:initLv,mps:initMps,qck:initQck,waste:initWaste,log:initLog,set:initSet})[v]();}
+function open(v){current=v;$$(".view").forEach(x=>x.hidden=x.id!=="v-"+v);$$(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));({entry:initEntry,att:initAtt,rework:initRework,trace:()=>($("#trBal").hidden?$("#q"):$("#bq")).focus(),report:initReport,target:initTarget,ct:initCt,hr:initHr,lv:initLv,mps:initMps,qck:initQck,waste:initWaste,doc:initDoc,log:initLog,set:initSet})[v]();}
 
 /* ---------- فرم‌ها ---------- */
 const FORMS={a:{card:"#cAsm",fn:"addAsm",ok:"مونتاژ ثبت شد",label:"ثبت مونتاژ",st:["مونتاژ"]},t:{card:"#cTest",fn:"addTest",ok:"تست و QC ثبت شد",label:"ثبت تست و QC",st:["تست","QC"]},c:{card:"#cCoil",fn:"addCoil",ok:"پیچش ثبت شد",label:"ثبت پیچش",st:["پیچش"]},j:{card:"#cJet",fn:"addJet",ok:"جت پرینتر ثبت شد",label:"ثبت جت پرینتر",st:["جت پرینتر"]},w:{card:"#cSew",fn:"addSew",ok:"دوخت ثبت شد",label:"ثبت دوخت",st:["دوخت"]},x:{card:"#cCarton",fn:"addCarton",ok:"کارتن‌گذاری ثبت شد",label:"ثبت کارتن‌گذاری",st:["کارتن‌گذاری"]},n:{card:"#cGen",fn:"addGen",ok:"ثبت شد",label:"ثبت",st:[],gen:true}};
@@ -1745,7 +1777,7 @@ document.addEventListener("mousedown",e=>{if(!JC)return;if(JC.el.contains(e.targ
     else if(b.dataset.jm){let{y,m}=JC;m+=+b.dataset.jm;if(m<1){m=12;y--;}if(m>12){m=1;y++;}JC.y=y;JC.m=m;jDraw();}return;}if(e.target!==JC.inp)jClose();});
 document.addEventListener("keydown",e=>{if(JC&&e.key==="Escape"){jClose();}});
 addEventListener("resize",jPlace);addEventListener("scroll",jPlace,true);
-const JIDS=["mpHolIn","sqStart","mpDay","gpEnd","baF","baT","hcDay","kxDate","kxF","kxT","zwDate","zwF","zwT","mvD1","mvD2","lvF","lvT","lvDay","rsFrom","rsTo","qcFrom","qcTo","a_date","t_date","c_date","j_date","w_date","x_date","rw_fday","recDate","gDate","rFrom","rTo","mFrom","mTo","lgFrom","lgTo","atrFrom","atrTo"];
+const JIDS=["mpHolIn","sqStart","mpDay","gpEnd","baF","baT","hcDay","kxDate","kxF","kxT","zwDate","zwF","zwT","mvD1","mvD2","lvF","lvT","lvDay","rsFrom","rsTo","qcFrom","qcTo","a_date","t_date","c_date","j_date","w_date","x_date","rw_fday","recDate","gDate","rFrom","rTo","mFrom","mTo","lgFrom","lgTo","atrFrom","atrTo","pdF","pdT"];
 if(document.getElementById("gDate"))document.getElementById("gDate").dataset.future="1";   // تارگت فردا را هم می‌شود از قبل زد
 function jdpAttach(i){if(!i||i.dataset.jdp)return;i.dataset.jdp="1";i.dataset.future="1";i.classList.add("jdate");i.setAttribute("autocomplete","off");i.addEventListener("focus",()=>jOpen(i));i.addEventListener("click",()=>jOpen(i));
   i.addEventListener("input",()=>{if(JC&&JC.inp===i){const p=jparse(i.value);if(p&&(p[0]!==JC.y||p[1]!==JC.m)){JC.y=p[0];JC.m=p[1];}jDraw();}});i.addEventListener("blur",()=>setTimeout(()=>{if(JC&&JC.inp===i&&document.activeElement!==i)jClose();},150));}
@@ -2804,6 +2836,25 @@ $("#kxCode").addEventListener("change",kxUnit);$("#zwCode").addEventListener("ch
 $("#kxRes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("#kxRes").dataset.v=b.dataset.v;$$("#kxRes button").forEach(x=>x.className=x===b?(b.dataset.v==="تایید"?"on-ok":b.dataset.v==="ریجکت"?"on-bad":"on-pend"):"");});
 async function initQck(){if(await itLoad())kxRun();}
 async function initWaste(){if(await itLoad())zwRun();}
+/* ---------- گزارش سند عملکرد ---------- */
+let PD=null;
+function initDoc(){const sel=$("#pdCode");if(!sel.options.length){sel.innerHTML='<option value="">— انتخاب محصول —</option>'+META.products.map(p=>`<option value="${p.code}">${esc(p.name)} (${p.code})</option>`).join("");if(typeof comboSync==="function")comboSync(sel);}
+  const t=META.prodDay||META.today;if(!$("#pdF").value)$("#pdF").value=t;if(!$("#pdT").value)$("#pdT").value=t;pdSt();}
+function pdSt(){const c=$("#pdCode").value,L=(META.pSt||{})[c]||[],cur=$("#pdSt").value;$("#pdSt").innerHTML=c?L.map(x=>`<option${x===cur?" selected":""}>${esc(x)}</option>`).join(""):'<option value="">اول محصول</option>';if(typeof comboSync==="function")comboSync($("#pdSt"));}
+$("#pdCode").addEventListener("change",pdSt);
+const pdHM=t=>t?String(t).slice(11,16):"";const pdDT=t=>t?`<span class="mono">${esc(String(t).slice(0,10))}</span> <b class="mono">${esc(pdHM(t))}</b>`:"—";
+const pdMin=m=>{m=Math.round(+m||0);return m?(m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,"0")} ساعت`:`${m} دقیقه`):"—";};
+async function pdRun(){const d={code:$("#pdCode").value,from:$("#pdF").value,to:$("#pdT").value,station:$("#pdSt").value,lot:$("#pdLot").value.trim()};
+  if(!d.code)return $("#pdOut").innerHTML='<div class="msg err">محصول را انتخاب کنید.</div>';$("#pdOut").innerHTML='<div class="sub">در حال دریافت…</div>';
+  const r=await api("perfDoc",d);if(!r.ok){$("#pdOut").innerHTML=`<div class="msg err">${esc(r.error)}</div>`;$("#pdPrint").hidden=true;return;}PD=r;pdDraw();}
+function pdDraw(){const r=PD,L=r.rows;$("#pdPrint").hidden=!L.length;
+  const head=`<div class="sub" style="margin-bottom:8px">${esc(r.product)} · ایستگاه <b>${esc(r.station)}</b> · ${r.from===r.to?esc(r.from):esc(r.from)+" تا "+esc(r.to)}${r.lot?` · لات <b class="mono">${esc(r.lot)}</b>`:""} · ${fa(L.length)} ردیف</div>`;
+  if(!L.length){$("#pdOut").innerHTML=head+'<div class="msg">در این بازه برای این محصول و ایستگاه نه ساعت کاری ثبت شده نه عملکردی.</div>';return;}
+  const multi=r.from!==r.to;
+  $("#pdOut").innerHTML=head+`<div class="tw"><table class="tbl" id="pdTbl"><thead><tr><th>#</th>${multi?"<th>روز کاری</th>":""}<th>نام پرسنل</th><th>شیفت</th><th>تاریخ و ساعت شروع کار</th><th>تاریخ و ساعت پایان کار</th><th>مدت کار</th><th>عملکرد (عدد)</th><th>میزان توقف</th></tr></thead><tbody>${L.map((x,i)=>`<tr><td>${fa(i+1)}</td>${multi?`<td class="mono">${esc(x.day)}</td>`:""}<td>${esc(x.name)}</td><td>${esc(x.shift||"—")}</td><td>${x.att?pdDT(x.start):'<span class="hint">ساعت کار ثبت نشده</span>'}</td><td>${x.att?(x.open?'<span class="pill p-pend">در حال کار</span>':pdDT(x.end)):"—"}</td><td>${x.att?pdMin(x.work):"—"}</td><td class="n"><b>${fa(x.qty)}</b>${x.rej?`<div class="hint" style="color:var(--bad)">ریجکت ${fa(x.rej)}</div>`:""}${x.pend?`<div class="hint">منتظر QC ${fa(x.pend)}</div>`:""}</td><td>${x.stops.length?`<button class="btn sm" type="button" data-pds="${i}">${pdMin(x.stopMin)} · ${fa(x.stops.length)} بار ▾</button><div class="pdStops" id="pds${i}" hidden>${x.stops.map(s=>`<div style="white-space:nowrap">از <b class="mono">${esc(pdHM(s.from))}</b> تا <b class="mono">${s.open?"اکنون":esc(pdHM(s.to))}</b> · ${pdMin(s.min)}${s.reason?` · ${esc(s.reason)}`:""}</div>`).join("")}</div>`:'<span class="hint">بدون توقف</span>'}</td></tr>`).join("")}</tbody><tfoot><tr><th colspan="${multi?6:5}">جمع</th><th>${pdMin(r.total.work)}</th><th class="n">${fa(r.total.qty)}${r.total.rej?`<div class="hint" style="color:var(--bad)">ریجکت ${fa(r.total.rej)}</div>`:""}</th><th>${pdMin(r.total.stop)}</th></tr></tfoot></table></div>${r.lot?'<p class="hint">با فیلتر لات، فقط کسانی آمده‌اند که برای این لات عملکرد ثبت کرده‌اند؛ ساعت کار و توقف‌ها مربوط به کل کار همان روز در این ایستگاه و محصول است.</p>':""}`;}
+$("#pdGo").onclick=pdRun;
+$("#pdOut").addEventListener("click",e=>{const b=e.target.closest("[data-pds]");if(!b)return;const el=$("#pds"+b.dataset.pds);el.hidden=!el.hidden;b.textContent=b.textContent.replace(/[▾▴]$/,el.hidden?"▾":"▴");});
+$("#pdPrint").onclick=()=>{if(!PD)return;$$("#pdOut .pdStops").forEach(x=>x.hidden=false);const pa=$("#printArea");pa.innerHTML=`<div class="bspF" style="direction:rtl"><div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">${typeof BSP_LOGO!=="undefined"?`<img src="${BSP_LOGO}" style="height:40px">`:""}<h2 style="margin:0">گزارش سند عملکرد</h2></div>${$("#pdOut").innerHTML.replace(/<button[^>]*data-pds[^>]*>([\s\S]*?)<\/button>/g,"<b>$1</b>").replace(/ hidden=""/g,"")}</div>`;document.body.classList.add("printing");setTimeout(()=>{window.print();document.body.classList.remove("printing");pa.innerHTML="";},50);};
 $("#kxGo").addEventListener("click",async()=>{const b=$("#kxGo");b.disabled=true;const r=await api("kdxAdd",{date:$("#kxDate").value,code:$("#kxCode").value,type:$("#kxType").value,qty:$("#kxQty").value,result:$("#kxRes").dataset.v||"",lot:$("#kxLot").value,party:$("#kxParty").value,ref:$("#kxRef").value,note:$("#kxNote").value});b.disabled=false;
   if(!r.ok)return msg("#kxMsg",esc(r.error),"bad");msg("#kxMsg",`ثبت شد: ${esc(r.rec.type)} · ${esc(r.rec.item)} · ${fq(r.rec.qty)} ${esc(r.rec.unit)}${r.rec.result?" · "+esc(r.rec.result):""}`,"ok");
   ["#kxQty","#kxLot","#kxRef","#kxNote"].forEach(id=>$(id).value="");delete $("#kxRes").dataset.v;$$("#kxRes button").forEach(x=>x.className="");$("#kxSel").value=r.rec.code;if(typeof comboSync==="function")comboSync($("#kxSel"));kxRun();});
@@ -2811,7 +2862,7 @@ async function kxRun(){const o=$("#kxOut");o.innerHTML='<p class="hint">در ح�
   const S=r.sum.filter(s=>s.active!=="خیر"||s.bal||s.inOk||s.out||s.waste);const low=s=>s.min!==""&&s.min!==undefined&&s.bal<+s.min;
   const sum=S.length?`<h3 style="margin-top:12px">موجودی تا ${esc(r.to)}${r.from?` <span class="hint" style="font-weight:400">(گردش از ${esc(r.from)})</span>`:""}</h3><div class="tw"><table><thead><tr><th>کد</th><th>کالا</th><th>واحد</th>${r.from?'<th class="n">مانده‌ی قبل</th>':""}<th class="n">ورود تاییدشده</th><th class="n">تحت بررسی QC</th><th class="n">ریجکت QC</th><th class="n">خروج</th><th class="n">ضایعات</th><th class="n">اصلاح</th><th class="n">موجودی</th><th></th></tr></thead><tbody>
     ${S.map(s=>`<tr data-kx="${esc(s.code)}" style="cursor:pointer"><td class="mono">${esc(s.code)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.unit)}</td>${r.from?`<td class="n">${fq(s.open)}</td>`:""}<td class="n">${fq(s.inOk)}</td><td class="n">${s.pend?`<span class="pill p-warn">${fq(s.pend)}</span>`:"—"}</td><td class="n">${s.rej?fq(s.rej):"—"}</td><td class="n">${fq(s.out)}</td><td class="n">${s.waste?fq(s.waste):"—"}</td><td class="n">${s.adj?fq(s.adj):"—"}</td><td class="n"><b>${fq(s.bal)}</b></td><td>${low(s)?`<span class="pill p-bad">کمتر از حداقل (${fq(s.min)})</span>`:s.bal<0?'<span class="pill p-bad">منفی</span>':""}</td></tr>`).join("")}</tbody></table></div>`:'<p class="hint" style="margin-top:12px">هنوز کالایی تعریف نشده؛ از تب «ضایعات» ▸ «تعریف کالاها» کالا اضافه کنید.</p>';
-  const it=code&&IT&&IT.items.find(x=>x.code===code);const canDel=x=>x.src==="kdx"&&(["آمار","مدیر"].includes(ME.role)||x.by===ME.name);
+  const it=code&&IT&&IT.items.find(x=>x.code===code);const canDel=x=>x.src==="kdx"&&(["آمار","کارشناس","مدیر"].includes(ME.role)||x.by===ME.name);
   const mv=r.rows.length?`<h3 style="margin-top:14px">${it?`کاردکس ${esc(it.name)} <span class="hint">(${esc(it.unit)})</span>`:"آخرین حرکت‌ها"}</h3><div class="tw"><table><thead><tr><th>تاریخ</th>${it?"":"<th>کالا</th>"}<th>نوع حرکت</th><th class="n">مقدار</th><th>نتیجه‌ی QC</th>${it?'<th class="n">مانده</th>':""}<th>لات</th><th>تامین‌کننده / مقصد</th><th>سند</th><th>توضیح</th><th>ثبت</th><th></th></tr></thead><tbody>
     ${r.rows.map(x=>{const I=IT&&IT.items.find(y=>y.code===x.code)||{};const sign=x.eff>0?"+":x.eff<0?"−":"";const resp=x.result==="تحت بررسی";return`<tr><td class="mono">${esc(x.date)}</td>${it?"":`<td>${esc(I.name||x.code)}</td>`}<td>${x.src==="waste"?'<span class="pill p-bad">ضایعات</span>':esc(x.type)}</td><td class="n" style="color:${x.eff>0?"var(--ok)":x.eff<0?"var(--bad)":"inherit"}">${sign}${fq(Math.abs(x.qty))}${x.eff===0&&x.qty?` <span class="hint">(${x.result==="ریجکت"?"ریجکت؛ در موجودی نیست":"تا تایید QC در موجودی نیست"})</span>`:""}</td>
       <td>${x.result?`<span class="pill ${x.result==="تایید"?"p-ok":x.result==="ریجکت"?"p-bad":"p-warn"}">${esc(x.result)}</span>${resp?` <button class="btn sm" data-kxrv="${x.id}" data-v="تایید">تایید</button> <button class="btn sm" data-kxrv="${x.id}" data-v="ریجکت">ریجکت</button>`:""}${x.rvBy?` <span class="hint">(${esc(x.rvBy)})</span>`:""}`:""}</td>${it?`<td class="n"><b>${fq(x.bal)}</b></td>`:""}<td class="mono">${esc(x.lot||"")}</td><td>${esc(x.party||"")}</td><td class="mono">${esc(x.ref||"")}</td><td style="white-space:normal">${esc(x.note||"")}</td><td class="hint">${esc(x.by||"")}</td><td>${canDel(x)?`<button class="btn sm ghost" data-kxdel="${x.id}" title="حذف">✕</button>`:""}</td></tr>`;}).join("")}</tbody></table></div>`:(code?'<p class="hint">برای این کالا حرکتی ثبت نشده.</p>':"");
@@ -2825,7 +2876,7 @@ $("#zwGo").addEventListener("click",async()=>{const b=$("#zwGo");b.disabled=true
   if(!r.ok)return msg("#zwMsg",esc(r.error),"bad");msg("#zwMsg",`ثبت شد: ${esc(r.rec.item)} · ${fq(r.rec.qty)} ${esc(r.rec.unit)} · ${esc(r.rec.reason)}`,"ok");["#zwQty","#zwNote"].forEach(id=>$(id).value="");zwRun();});
 async function zwRun(){const o=$("#zwOut");o.innerHTML='<p class="hint">در حال خواندن…</p>';const r=await api("wasteReport",{from:$("#zwF").value,to:$("#zwT").value,code:$("#zwSel").value});if(!r.ok)return msg("#zwOut",esc(r.error),"bad");
   if(!r.rows.length){o.innerHTML=`<p class="hint" style="margin-top:10px">از ${esc(r.from)} تا ${esc(r.to)} ضایعاتی ثبت نشده.</p>`;return;}
-  const canDel=x=>["آمار","مدیر"].includes(ME.role)||x.by===ME.name;
+  const canDel=x=>["آمار","کارشناس","مدیر"].includes(ME.role)||x.by===ME.name;
   o.innerHTML=`<div class="kpis" style="margin-top:12px">${r.byItem.slice(0,8).map(x=>`<div class="kpi"><span>${esc(x.item)}</span><b>${fq(x.qty)} <small>${esc(x.unit)}</small></b><small>${fa(x.n)} ثبت</small></div>`).join("")}</div>
   <h3 style="margin-top:14px">بر اساس علت</h3><div class="tw"><table><thead><tr><th>کالا</th><th>علت</th><th class="n">مقدار</th><th>واحد</th><th class="n">تعداد ثبت</th></tr></thead><tbody>${r.byReason.map(x=>`<tr><td>${esc(x.item)}</td><td><b>${esc(x.reason)}</b></td><td class="n">${fq(x.qty)}</td><td>${esc(x.unit)}</td><td class="n">${fa(x.n)}</td></tr>`).join("")}</tbody></table></div>
   <h3 style="margin-top:14px">بر اساس ایستگاه</h3><div class="tw"><table><thead><tr><th>کالا</th><th>ایستگاه</th><th class="n">مقدار</th><th>واحد</th><th class="n">تعداد ثبت</th></tr></thead><tbody>${r.byStation.map(x=>`<tr><td>${esc(x.item)}</td><td>${esc(x.station)}</td><td class="n">${fq(x.qty)}</td><td>${esc(x.unit)}</td><td class="n">${fa(x.n)}</td></tr>`).join("")}</tbody></table></div>
@@ -3135,9 +3186,9 @@ function drawH3t(){const sh=SET.shifts||[],H=SET.h3t||{};$("#h3tHead").innerHTML
 const readH3t=()=>{const o={};$$("#h3tRows [data-h3t]").forEach(i=>o[i.dataset.h3t]=i.value);return o;};
 const yn=v=>`<select data-f="active"><option${v!=="خیر"?" selected":""}>بله</option><option${v==="خیر"?" selected":""}>خیر</option></select>`;
 function drawSet(){$("#sShifts").value=SET.shifts.join("، ");$("#pRows").innerHTML=SET.products.map(p=>`<tr><td><input data-f="code" value="${esc(p.code)}" maxlength="10" class="ltr" style="width:120px;text-transform:uppercase"></td><td><input data-f="name" value="${esc(p.name)}" style="width:180px"></td><td><input data-f="pack" type="number" value="${esc(p.pack)}" style="width:90px"></td><td><input data-f="ctn" type="number" min="1" value="${esc(p.ctn||"")}" placeholder="—" style="width:90px" title="تعداد (عدد) در هر کارتن؛ در MPS برنامه‌ی روزانه به کارتن کامل گرد می‌شود"></td><td><input data-f="rep" type="number" min="1" max="20" value="${esc(p.rep??"")}" placeholder="${/میکرو\s*ست/.test(String(p.name||""))?"4":"—"}" style="width:80px"></td><td>${pStCell(p.st||"")}</td><td style="text-align:center"><input type="checkbox" data-f="ser" aria-label="محدودیت سریال ${esc(p.name||"")}"${(p.ser||(p.serDef?"بله":"خیر"))==="بله"?" checked":""} style="width:auto"></td><td style="text-align:center"><input type="checkbox" data-f="trial" aria-label="آزمایشی ${esc(p.name||"")}"${p.trial==="بله"?" checked":""} style="width:auto"></td><td>${yn(p.active)}</td></tr>`).join("");
-  const isL=u=>["مدیر","آمار"].includes(u.role);
+  const isL=u=>["مدیر","آمار","کارشناس"].includes(u.role);
   $("#lRows").innerHTML=SET.users.filter(isL).map(u=>{const pm=Array.isArray(u.perms)?u.perms:(u.role==="مدیر"?META.perms.map(x=>x[0]):["entry","trace","report"]);
-    return`<tr><td><input data-f="name" value="${esc(u.name)}" style="width:150px"></td><td><select data-f="role" style="width:90px">${["مدیر","آمار"].map(r=>`<option${r===u.role?" selected":""}>${r}</option>`).join("")}</select></td>
+    return`<tr><td><input data-f="name" value="${esc(u.name)}" style="width:150px"></td><td><select data-f="role" style="width:90px">${["مدیر","کارشناس","آمار"].map(r=>`<option${r===u.role?" selected":""}>${r}</option>`).join("")}</select></td>
     <td><input data-f="username" value="${esc(u.username||"")}" class="ltr" style="width:110px" autocomplete="off"></td>
     <td><input data-f="pin" type="password" value="${esc(u.pin||"")}" class="ltr pw" style="width:110px" autocomplete="new-password" placeholder="حداقل ۴ کاراکتر"></td>
     <td><div class="permcell">${META.perms.map(([k,l])=>`<label><input type="checkbox" data-perm="${k}"${pm.includes(k)?" checked":""}>${l}</label>`).join("")}</div></td><td>${yn(u.active)}</td></tr>`;}).join("");
