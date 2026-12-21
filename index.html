@@ -207,6 +207,7 @@ input.jdate{cursor:pointer;background-image:linear-gradient(transparent,transpar
 .atEd{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--soft);padding:4px 8px;border-radius:8px}.atEd label{display:inline-flex;gap:4px;align-items:center;font-size:12px;color:var(--muted)}.atEd input,.atEd select{width:auto;padding:2px 6px;font-size:13px}
 .atrT tr.atrFirst td{border-top:2px solid var(--line)}.atrT tr.atrRep td:nth-child(-n+3){color:transparent}.atrT tr.atrRep td:nth-child(-n+3) .pill{visibility:hidden}.amT td{vertical-align:middle}.atHist td .atEv{white-space:nowrap}
 .lnk{border:0;background:none;color:var(--bad);cursor:pointer;font:inherit;font-size:12px;padding:0 2px}
+.linkb{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start}.linkb:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -864,7 +865,7 @@ const stCanon=s=>{const t=String(s||"").trim(),k=stKey_(t);return BUILT_ST.find(
 const hasTest_=c=>{const L=pStations(c);return !L||L.includes("تست");};
 // «محدودیت سریال» محصول (تنظیمات): تیک‌دار = سریال پیچش اجباری و تکرارش محدود؛ بی‌تیک = اختیاری. خالی (محصول قدیمی) = مثل قبل: محصول بدون تست اختیاری
 const serReq_=c=>{const p=(DB.products||[]).find(x=>x.code===c);const v=p?String(p.ser||""):"";return v==="بله"?true:v==="خیر"?false:hasTest_(c);};
-const SERVER_VER="1405.09.30-a";   // نسخه‌ی کد سرور (Code.gs)
+const SERVER_VER="1405.09.30-b";   // نسخه‌ی کد سرور (Code.gs)
 const prodDay=()=>{const n=new Date();if(n.getHours()<6)n.setDate(n.getDate()-1);return jStr(n);};
 const nowJ=()=>{const n=new Date();return`${today()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;};
 function addDays(j,n){const[y,m,d]=j.split("/").map(Number);const[gy,gm,gd]=j2g(y,m,d);const dt=new Date(gy,gm-1,gd);dt.setDate(dt.getDate()+n);return jStr(dt);}
@@ -1441,7 +1442,8 @@ const H={
       const f=String(x.from||"").trim()?normDate(x.from):"",t=String(x.to||"").trim()?normDate(x.to):"";if((String(x.from||"").trim()&&!f)||(String(x.to||"").trim()&&!t))return err(`تاریخ شروع/پایان ${p.name} معتبر نیست.`);if(f&&t&&t<f)return err(`پایان ${p.name} قبل از شروعش است.`);
       const mo={};Object.entries(x.mo||{}).forEach(([m,v])=>{const s0=String(v??"").trim();if(/^\d{2}$/.test(m)&&s0!==""&&Number(s0)>=0)mo[m]=Number(s0);});
       const wk={};Object.entries(x.wk||{}).forEach(([k,v])=>{const s0=String(v??"").trim();if(normDate(k)&&s0!==""&&Number(s0)>=0)wk[normDate(k)]=Number(s0);});
-      items.push({code:p.code,qty:q,from:f,to:t,pr:Number(x.pr)>0?Number(x.pr):"",hall:["2","3"].includes(String(x.hall||""))?String(x.hall):"",mo,wk});}
+      const dy={};Object.entries(x.dy||{}).forEach(([k,v])=>{const s0=String(v??"").trim();if(normDate(k)&&s0!==""&&Number(s0)>=0)dy[normDate(k)]=Number(s0);});
+      items.push({code:p.code,qty:q,from:f,to:t,pr:Number(x.pr)>0?Number(x.pr):"",hall:["2","3"].includes(String(x.hall||""))?String(x.hall):"",mo,wk,dy});}
     const heads={};Object.entries(c.heads||{}).forEach(([sh,v])=>{if(DB.shifts.includes(sh)&&String(v??"").trim()!==""&&Number(v)>=0)heads[sh]=Number(v);});
     const hol=String(c.hol||"").split(/[،,\s]+/).map(x=>normDate(x)).filter(Boolean);const shH=Number(c.shH),eff=Number(c.eff);
     // توالی کمپین‌ها
@@ -1703,7 +1705,7 @@ const BAKED_AT=Backend.bakedAt,BAKED_ME=Backend.me;
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
-let META=null,ME=null;const CLIENT_VER="1405.09.30-a";   // نسخه‌ی صفحه (Index.html)
+let META=null,ME=null;const CLIENT_VER="1405.09.30-b";   // نسخه‌ی صفحه (Index.html)
 // اگر Code.gs و Index.html هم‌نسخه نباشند (یکی جایگزین نشده)، هشدار بده
 function verCheck(){const b=$("#verWarn");if(!b||!META)return;const sv=META.ver||"قدیمی";b.hidden=sv===CLIENT_VER;b.innerHTML=`نسخه‌ی Code.gs (<b class="mono">${esc(sv)}</b>) با Index.html (<b class="mono">${CLIENT_VER}</b>) یکی نیست؛ هر دو فایل را کامل جایگزین کنید و New version بزنید.`;$("#verTag").textContent="نسخه "+CLIENT_VER;}
 async function api(fn,data){const r=await Backend.run(fn,data);if(r.code===401&&ME){ME=null;showLogin();}if(r.ok&&/^(attEvent|attDel|attSegs|addRework|delRework)$/.test(fn))offRefresh();return r;}
@@ -2994,19 +2996,19 @@ const iDist=(t,n)=>{const a=[];for(let i=0;i<n;i++)a.push(Math.round(t*(i+1)/n)-
 // شروع هفته (شنبه) برای هر روز سال؛ کلید هفته = تاریخ اولین روز آن هفته در سال
 // هر روز: wkk = اولین روز هفته (شنبه تا جمعه) در سال؛ sgk = اولین روزِ همان هفته در همان ماه (واحد «هفته‌ی دستی» در جدول هفتگی ماه)
 function mpWeeks(DAYS){const W=[];let sg=null;DAYS.forEach((x,i)=>{if(!W.length||x.wk===0)W.push({k:x.d,days:[]});W[W.length-1].days.push(x);x.wkk=W[W.length-1].k;if(!sg||x.wk===0||x.m!==DAYS[i-1].m)sg=x.d;x.sgk=sg;});return W;}
+// اولویت: روزهای دستی (پنجره‌ی تولید) › هفته‌های دستی › ماه‌های دستی › تقسیم خودکار باقی سال
 function mpAlloc(it,DAYS,C){const y=MP.year,f=it.from||`${y}/01/01`,t=it.to||`${y}/12/${mp2(jMonLen(+y,12))}`,R=DAYS.filter(x=>x.d>=f&&x.d<=t&&mpWork(x,C)),out={},warn=[];
   const ct=+mpP(it.code).ctn||1,cU=v=>Math.ceil(v/ct),put=(L,v)=>iDist(cU(v),L.length).forEach((q,i)=>{if(q)out[L[i].d]=(out[L[i].d]||0)+q*ct;});
-  // ۱) هفته‌های دستی
-  const wk=it.wk||{},byW={};R.forEach(x=>(byW[x.sgk]=byW[x.sgk]||[]).push(x));const fw=new Set();
-  Object.entries(wk).forEach(([k,v])=>{if(byW[k]){fw.add(k);put(byW[k],+v);}else warn.push(`هفته‌ی ${k.slice(5)} در بازه‌ی کاری این محصول نیست`);});
-  // ۲) ماه‌های دستی (منهای آنچه هفته‌های دستی در همان ماه گرفته‌اند)
-  const mo=it.mo||{},byM={};R.forEach(x=>{if(!fw.has(x.sgk))(byM[x.m]=byM[x.m]||[]).push(x);});let fixedM=0;const fm=new Set();
-  Object.entries(mo).forEach(([m,v])=>{const inW=R.filter(x=>x.m===+m&&fw.has(x.sgk)).reduce((s,x)=>s+(out[x.d]||0),0),r=Math.max(0,+v-inW);
-    if(byM[+m]){fm.add(+m);fixedM+=+v;put(byM[+m],r);}else if(inW){fixedM+=+v;if(+v!==inW)warn.push(`ماه ${JMN[+m-1]}: همه‌ی روزهایش در هفته‌های دستی است`);}else warn.push(`ماه ${JMN[+m-1]} در بازه‌ی کاری این محصول نیست`);});
-  // ۳) باقی سال روی روزهای آزاد
-  const inWnotM=R.filter(x=>fw.has(x.sgk)&&!(String(+x.m).padStart(2,"0") in mo)).reduce((s,x)=>s+(out[x.d]||0),0);
-  let rem=(+it.qty||0)-fixedM-inWnotM;if(rem<0){warn.push("جمع ماه‌ها و هفته‌های دستی از مقدار سالانه بیشتر است");rem=0;}
-  const auto=R.filter(x=>!fw.has(x.sgk)&&!fm.has(x.m));if(rem>0&&!auto.length)warn.push("باقی‌مانده‌ی سال روزی برای پخش ندارد");put(auto,rem);
+  const dy=it.dy||{},WD=new Map(DAYS.filter(x=>mpWork(x,C)).map(x=>[x.d,x])),fd=new Set();
+  Object.entries(dy).forEach(([d,v])=>{if(WD.has(d)){fd.add(d);if(+v)out[d]=+v;}});
+  const wk=it.wk||{},byW={};R.forEach(x=>{if(!fd.has(x.d))(byW[x.sgk]=byW[x.sgk]||[]).push(x);});const fw=new Set();
+  Object.entries(wk).forEach(([k,v])=>{if(byW[k]){fw.add(k);put(byW[k],+v);}else if(!R.some(x=>x.sgk===k))warn.push(`هفته‌ی ${k.slice(5)} در بازه‌ی کاری این محصول نیست`);});
+  const isFix=x=>fd.has(x.d)||fw.has(x.sgk),sumM=m=>[...WD.values()].filter(x=>x.m===m).reduce((s,x)=>s+(out[x.d]||0),0);
+  const mo=it.mo||{},MS0=new Set(Object.keys(mo).map(Number));let fixedT=0;
+  MS0.forEach(m=>{const v=+mo[mp2(m)],already=sumM(m),av=R.filter(x=>x.m===m&&!isFix(x));if(av.length)put(av,Math.max(0,v-already));else if(!already)warn.push(`ماه ${JMN[m-1]} در بازه‌ی کاری این محصول نیست`);fixedT+=Math.max(v,sumM(m));});
+  fixedT+=[...WD.values()].filter(x=>!MS0.has(x.m)).reduce((s,x)=>s+(out[x.d]||0),0);
+  let rem=(+it.qty||0)-fixedT;if(rem<0){warn.push("جمع ماه‌ها/هفته‌ها/روزهای دستی از مقدار سالانه بیشتر است");rem=0;}
+  const auto=R.filter(x=>!isFix(x)&&!MS0.has(x.m));if(rem>0&&!auto.length)warn.push("باقی‌مانده‌ی سال روزی برای پخش ندارد");put(auto,rem);
   const tot=Object.values(out).reduce((a,b)=>a+b,0);if(ct>1&&tot!==(+it.qty||0))warn.push(`به کارتن کامل (${fa(ct)} عددی) گرد شد: ${fa(tot)} عدد = ${fa(tot/ct)} کارتن`);
   return{out,warn,nDays:R.length,from:f,to:t,ctn:ct};}
 function mpCompute(){const C=mpCfg(),DAYS=mpDays(MP.year),WEEKS=mpWeeks(DAYS),capH=Object.values(C.heads).reduce((a,b)=>a+b,0)*C.shH*C.eff/100;
@@ -3050,9 +3052,43 @@ function mpMonth(){if(!MP||!window.MPK)return;const K=window.MPK,{C,A,capH}=K,m=
   const q=(a,d)=>a.out[d]||0,wq=(a,w)=>w.reduce((s,x)=>s+q(a,x.d),0);
   if($("#mpWkM").value!=="m"){$("#mpWeeks").innerHTML=A.length?mpYearWeeksHtml():"";$("#mpGantt").innerHTML=A.length?mpGanttHtml(m,false):"";return;}
   mpPut("#mpWeeks",A.length?`<h3 style="margin-top:10px">هفتگی · ${JMN[m-1]} ${mpYr()}</h3><p class="hint" style="margin:2px 0 6px">عدد هر هفته را می‌شود دستی نوشت (کم‌رنگ = تقسیم خودکار). هفته‌ی دستی ثابت می‌ماند و باقی ماه/سال بین روزهای دیگر پخش می‌شود؛ برای برگشت به خودکار، خانه را خالی کنید.</p><div class="tw"><table class="nosortT mpWkT"><thead><tr><th>محصول</th>${W.map((w,i)=>`<th class="n">هفته ${fa(i+1)}<br><small class="hint">${fa(w[0].dn)} تا ${fa(w[w.length-1].dn)} · ${fa(w.filter(x=>mpWork(x,C)).length)} روز کاری</small></th>`).join("")}<th class="n">جمع ماه</th></tr></thead><tbody>
-    ${A.map(a=>`<tr data-i="${a.i}"><td><span class="pdot" style="background:${a.col}"></span>${esc(a.p.name)}</td>${W.map(w=>{const k=w[0].d,ov=(a.it.wk||{})[k],v=wq(a,w),wd=w.filter(x=>mpWork(x,C)).length;return`<td class="n"><input class="mpWkI num3 ltr" inputmode="numeric" data-k="${k}" value="${ov!==undefined?esc(n3f(ov)):""}" placeholder="${v?n3f(v):(wd?"0":"تعطیل")}" style="width:100px;${ov!==undefined?"font-weight:700;border-color:var(--brand,#2563eb)":""}"${wd?"":" disabled"}></td>`;}).join("")}<td class="n"><b>${fa(days.reduce((s,x)=>s+q(a,x.d),0))}</b></td></tr>`).join("")}
+    ${A.map(a=>`<tr data-i="${a.i}"><td><button type="button" class="linkb mpDyB" title="تعیین روزهای تولید این محصول"><span class="pdot" style="background:${a.col}"></span>${esc(a.p.name)} <small class="hint">📅</small></button>${Object.keys(a.it.dy||{}).some(d=>+d.slice(5,7)===m)?'<br><small class="hint">روزهای دستی دارد</small>':""}</td>${W.map(w=>{const k=w[0].d,ov=(a.it.wk||{})[k],v=wq(a,w),wd=w.filter(x=>mpWork(x,C)).length;return`<td class="n"><input class="mpWkI num3 ltr" inputmode="numeric" data-k="${k}" value="${ov!==undefined?esc(n3f(ov)):""}" placeholder="${v?n3f(v):(wd?"0":"تعطیل")}" style="width:100px;${ov!==undefined?"font-weight:700;border-color:var(--brand,#2563eb)":""}"${wd?"":" disabled"}></td>`;}).join("")}<td class="n"><b>${fa(days.reduce((s,x)=>s+q(a,x.d),0))}</b></td></tr>`).join("")}
     <tr class="subtot"><td>بار ظرفیت</td>${W.map(w=>{const cap=capH*w.filter(x=>mpWork(x,C)).length,nd=w.reduce((s,x)=>s+(K.needH[x.d]||0),0),pc=cap?nd/cap*100:0;return`<td class="n" style="color:${pc>100?"var(--bad)":"inherit"}"><b>${cap?fa(Math.round(pc))+"٪":"—"}</b></td>`;}).join("")}<td></td></tr></tbody></table></div>`:"");
+  if(!$("#mpDyP")){const d=document.createElement("div");d.id="mpDyP";$("#mpWeeks").after(d);}
+  if(window.MPDY!=null&&!MPSOFT)mpDyOpen(window.MPDY,true);
   $("#mpGantt").innerHTML=A.length?mpGanttHtml(m,false):"";}
+// پنجره‌ی تولید یک محصول: مقدار را در N روز کاری (از تاریخ تا تاریخ) به کارتن کامل پخش کن
+function mpDyWin(from,to,n){const K=window.MPK,C=K.C;let L=K.DAYS.filter(x=>mpWork(x,C)&&x.d>=from);if(to)L=L.filter(x=>x.d<=to);if(n>0)L=L.slice(0,n);return L;}
+function mpDyOpen(i,keep){const K=window.MPK;if(!K)return;const a=K.A.find(x=>x.i===+i);if(!a){window.MPDY=null;$("#mpDyP").innerHTML="";return;}window.MPDY=+i;const m=+$("#mpM").value||1,C=K.C;
+  const md=K.DAYS.filter(x=>x.m===m&&mpWork(x,C)),mt=md.reduce((s,x)=>s+(a.out[x.d]||0),0),P=$("#mpDyP"),old=keep&&P.querySelector(".mpDyQ")?{q:P.querySelector(".mpDyQ").value,f:P.querySelector(".mpDyF").value,t:P.querySelector(".mpDyT").value,n:P.querySelector(".mpDyN").value,z:P.querySelector(".mpDyZ").checked}:null;
+  P.innerHTML=`<div class="card" style="margin:10px 0;border:1.5px solid ${a.col}"><div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap"><h3 style="margin:0"><span class="pdot" style="background:${a.col}"></span>${esc(a.p.name)} · روزهای تولید</h3>
+    <div class="f"><label>مقدار (عدد)</label><input class="mpDyQ num3 ltr" inputmode="numeric" value="${esc(old?old.q:n3f(mt))}" style="width:130px"></div>
+    <div class="f"><label>از تاریخ</label><input class="mpDyF ltr mono" data-future="1" value="${esc(old?old.f:(md[0]||{}).d||"")}" style="width:115px"></div>
+    <div class="f"><label>تا تاریخ</label><input class="mpDyT ltr mono" data-future="1" value="${esc(old?old.t:"")}" placeholder="اختیاری" style="width:115px"></div>
+    <div class="f"><label>یا تعداد روز کاری</label><input class="mpDyN" type="number" min="1" value="${esc(old?old.n:"")}" placeholder="اختیاری" style="width:90px"></div>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input type="checkbox" class="mpDyZ"${!old||old.z?" checked":""}> بقیه‌ی روزهای ${JMN[m-1]} صفر شود</label></div>
+    <div class="mpDyPv hint" style="margin:8px 0"></div>
+    <div class="actions"><button class="btn p mpDyOk" type="button">اعمال</button><button class="btn mpDyClr" type="button">حذف روزهای دستی این محصول در ${JMN[m-1]}</button><button class="btn ghost mpDyX" type="button">بستن</button></div></div>`;
+  $$("#mpDyP .mpDyF,#mpDyP .mpDyT").forEach(jdpAttach);mpDyPv();}
+function mpDyCalc(){const K=window.MPK,a=K.A.find(x=>x.i===window.MPDY),P=$("#mpDyP"),ct=a.ctn||1,q=+n3v(P.querySelector(".mpDyQ").value)||0,f=P.querySelector(".mpDyF").value.trim(),t=P.querySelector(".mpDyT").value.trim(),n=+P.querySelector(".mpDyN").value||0;
+  if(!f)return{err:"تاریخ شروع را بزنید."};if(!t&&!n)return{err:"«تا تاریخ» یا «تعداد روز کاری» را بزنید."};if(t&&t<f)return{err:"«تا تاریخ» قبل از شروع است."};const L=mpDyWin(f,t,n);if(!L.length)return{err:"در این بازه روز کاری نیست."};
+  const cn=Math.ceil(q/ct),per=iDist(cn,L.length).map(v=>v*ct);return{a,L,per,cn,ct,q,tot:per.reduce((s,v)=>s+v,0),short:n&&L.length<n};}
+function mpDyPv(){const el=$("#mpDyP .mpDyPv");if(!el)return;const r=mpDyCalc();if(r.err){el.innerHTML=`<span style="color:var(--bad)">${esc(r.err)}</span>`;return;}
+  const mn=Math.min(...r.per),mx=Math.max(...r.per),need=mx*mpItCs(r.a.it)/3600,capH=window.MPK.capH;
+  el.innerHTML=`<b>${fa(r.L.length)} روز کاری</b> از ${esc(r.L[0].d)} تا ${esc(r.L[r.L.length-1].d)}${r.short?` <span style="color:var(--bad)">(تا آخر سال فقط ${fa(r.L.length)} روز کاری هست)</span>`:""} · ${r.ct>1?`${fa(r.cn)} کارتن (${fa(r.ct)} عددی) · `:""}روزانه <b>${mn===mx?fa(mn):fa(mn)+" تا "+fa(mx)}</b> عدد${r.ct>1?` (${mn===mx?fa(mn/r.ct):fa(mn/r.ct)+" تا "+fa(mx/r.ct)} کارتن)`:""} · جمع ${fa(r.tot)}${r.tot!==r.q?` <span class="hint">(گرد به کارتن کامل؛ ${fa(r.q)} خواسته شده)</span>`:""}${capH?` · این محصول به‌تنهایی ${fa(Math.round(need/capH*100))}٪ ظرفیت روزانه را می‌گیرد`:""}`;}
+document.addEventListener("click",e=>{if(!e.target.closest("#v-mps"))return;const b=e.target.closest(".mpDyB");if(b){mpDyOpen(b.closest("tr").dataset.i);$("#mpDyP").scrollIntoView({block:"nearest",behavior:"smooth"});return;}
+  if(!e.target.closest("#mpDyP"))return;if(e.target.closest(".mpDyX")){window.MPDY=null;$("#mpDyP").innerHTML="";return;}
+  const m=+$("#mpM").value||1;
+  if(e.target.closest(".mpDyClr")){mpRead();const it=MS.items[window.MPDY];if(!it)return;it.dy=Object.fromEntries(Object.entries(it.dy||{}).filter(([d])=>+d.slice(5,7)!==m));mpRedraw();msg("#mpMsg","روزهای دستی برداشته شد؛ برای ثبت «ذخیره‌ی MPS» را بزنید.","ok");return;}
+  if(e.target.closest(".mpDyOk")){const r=mpDyCalc();if(r.err)return alert(r.err);mpRead();const it=MS.items[window.MPDY];if(!it)return;const K=window.MPK,C=K.C,win=new Set(r.L.map(x=>x.d)),z=$("#mpDyP .mpDyZ").checked;
+    it.dy=Object.assign({},it.dy||{});it.wk=Object.assign({},it.wk||{});it.mo=Object.assign({},it.mo||{});
+    if(z)K.DAYS.filter(x=>x.m===m&&mpWork(x,C)&&!win.has(x.d)).forEach(x=>it.dy[x.d]=0);
+    r.L.forEach((x,i)=>it.dy[x.d]=r.per[i]);const segs=new Set(r.L.map(x=>x.sgk));
+    Object.keys(it.wk).forEach(k=>{if(segs.has(k)||(z&&+k.slice(5,7)===m))delete it.wk[k];});if(z)delete it.mo[mp2(m)];
+    mpRedraw();msg("#mpMsg",`${esc(r.a.p.name)}: ${fa(r.tot)} عدد در ${fa(r.L.length)} روز کاری چیده شد؛ برای ثبت «ذخیره‌ی MPS» را بزنید.`,"ok");}});
+document.addEventListener("input",e=>{if(e.target.closest("#mpDyP"))mpDyPv();});
+document.addEventListener("change",e=>{if(e.target.closest("#mpDyP"))mpDyPv();});
+
 function mpWkRead(i){const it=MS.items[+i.closest("tr").dataset.i];if(!it)return;it.wk=Object.assign({},it.wk||{});if(n3v(i.value)==="")delete it.wk[i.dataset.k];else it.wk[i.dataset.k]=n3v(i.value);}
 $("#mpWeeks").addEventListener("input",e=>{const i=e.target.closest(".mpWkI");if(i){i.dataset.dirty="1";mpWkRead(i);}});
 $("#mpWeeks").addEventListener("change",e=>{const i=e.target.closest(".mpWkI");if(!i)return;mpRead();mpWkRead(i);delete i.dataset.dirty;mpDraw(true);});
